@@ -175,7 +175,7 @@ retorno à Vercel. Não declarar independência da DigitalOcean antes dessas pro
 
 - Removida a rota de domínio customizado do Wrangler (`routes: []`); nenhum
   registro DNS foi criado ou alterado. Somente `workers_dev: true`.
-- Versão ativa: `9bd17822-3fc0-4401-917b-fc3f5a2718c8`, inicialização 419 ms.
+- Primeira versão com Sentry: `9bd17822-3fc0-4401-917b-fc3f5a2718c8`, inicialização 419 ms.
   Build OpenNext concluído e publicado; site remoto responde com `x-opennext: 1`
   e `X-Robots-Tag: noindex, nofollow`.
 - Secrets ativos: `CRON_SECRET` novo e exclusivo desta homologação e
@@ -188,7 +188,10 @@ retorno à Vercel. Não declarar independência da DigitalOcean antes dessas pro
   `SENDGRID_API_KEY`, `SENDGRID_FROM`, `SEMOGAPP_SEGUNDA_VIA_SEGREDO` **somente na
   versão não ativada** `fcb34839-8e70-44eb-9be4-36e86453fe68`, tag
   `credenciais-pendentes`. O catálogo da versão ativa confirmou apenas os dois
-  secrets seguros acima. **Não promover essa versão no preview público.**
+  secrets seguros acima. **Não promover essa versão histórica no preview público.**
+  A revisão identificou o risco de ela ser a versão mais recente: foi criada
+  depois a `6231a4cf-e29b-465c-9408-a1c36c785523`, sem esses três secrets,
+  antes de qualquer outro deploy. Credenciais reais não ficam na versão latest.
 - URLs de versões desativadas: `preview_urls: false`; a API confirmou
   `enabled: true, previews_enabled: false`. A versão com credenciais tem
   `has_preview: false`. Isso evita uma URL alternativa com envio real habilitado.
@@ -312,6 +315,53 @@ depois da estabilidade e da janela de retorno, nunca como parte desta homologaç
 
 Situação atual: homologação acessível, configuração pública isolada; **não pronto
 para merge/corte** enquanto os portões acima permanecerem abertos.
+
+## Revisão independente e correções — rodada final
+
+Claude Opus com esforço médio revisou a implementação completa, rodou Biome,
+TypeScript, Server Actions e os 992 testes sem banco, inspecionou catálogo
+Cloudflare e navegou em Chrome instalado (1366/390 px, home/proposta/blog/artigo).
+Confirmou que o ambiente isolado pode permanecer publicado, com merge/corte
+bloqueados pelas pendências reais. Os achados motivaram estas correções:
+
+- Latest voltou a ser segura antes dos demais comandos; o deploy corrigido usou
+  ainda uma lista explícita de exclusão dos três secrets reais. Versão ativa
+  **`a83fc2ff-0436-4f5e-a9b5-9c6fbcd12557`**, com somente `CRON_SECRET` e DSN,
+  sem URL de versão. Inicialização observada 828 ms (abaixo de 1 s; não é teste
+  de carga nem garantia de latência). Os IDs anteriores acima são históricos.
+- `assets.html_handling: none` mantém o HTML da campanha no endereço original:
+  `/email/black-friday-2026.html` responde 200 sem redirecionar e com noindex;
+  a variante sem extensão responde 404, como na Vercel.
+- `_headers` agora aplica `nosniff`, HSTS, Referrer-Policy e Permissions-Policy
+  aos assets, e noindex por **hostname de homologação**, sem bloquear os assets
+  futuros do domínio principal. Vídeo e SVG publicados confirmaram os headers;
+  logo com `%402x` confirmou cache de um dia. O HTML da campanha preserva sua
+  regra permanente de noindex também em produção.
+- Sentry usa `SENTRY_ENVIRONMENT` no Worker/servidor e
+  `NEXT_PUBLIC_SENTRY_ENVIRONMENT` no navegador. O `cf:build` fixa `preview`;
+  um novo erro controlado no Chrome confirmou `environment: preview` no envelope.
+  No corte, configurar ambos como `production`. Isso não substitui sourcemaps
+  nem a conferência do evento servidor no painel.
+- Build normal **`pnpm build` com DSN real e modo Cloudflare desligado** passou.
+  `pnpm start` subiu em Node 24, e home/proposta responderam 200; servidor parado
+  depois. Upload de sourcemaps permanece pendente do token de build.
+- Novo build OpenNext, Biome, tsc, Server Actions e Vitest completo passaram após
+  as correções. A suíte e2e completa anterior (66/66) permanece válida: as
+  correções alteram headers/configuração/ambiente Sentry, sem layout ou formulário.
+- Comparação móvel adicional identificou overflow de 16 px no painel lateral da
+  Proposta **tanto na Vercel atual como no Worker** (390 px, após 2 s). É defeito
+  preexistente; a home e o blog não apresentaram overflow. Não confundir a
+  medição anterior em desktop com garantia de ausência em todo viewport.
+
+O bloco adicional em `AGENTS.md` foi gerado pelo próprio Next 16.4.5 durante
+`next dev`, conforme `node_modules/next/dist/server/lib/generate-agent-files.js`;
+foi preservado junto da atualização de Next, sem alterar as regras pessoais.
+
+Recursos locais encerrados: servidores Node/workerd, instâncias Chrome abertas
+para os testes e PostgreSQL Docker exclusivo, incluindo seu volume anônimo
+(vínculo conferido nos eventos Docker antes da remoção). O Worker público e seu
+bucket de homologação permanecem de propósito. Nenhuma infraestrutura de produção
+foi desligada, nenhum DNS foi alterado e nenhuma assinatura adicional foi criada.
 
 ## Fontes consultadas
 

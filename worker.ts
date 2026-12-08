@@ -10,6 +10,7 @@ export default withSentry(
   () => ({
     dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
     enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
+    environment: process.env.SENTRY_ENVIRONMENT,
     tracesSampleRate: 0.1,
     beforeSend: ocultarChaveMarketing,
     beforeSendTransaction: ocultarChaveMarketing,

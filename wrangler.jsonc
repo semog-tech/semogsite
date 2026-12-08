@@ -10,7 +10,8 @@
   "routes": [],
   "assets": {
     "directory": ".open-next/assets",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    "html_handling": "none"
   },
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "semogsite-preview" }
@@ -27,6 +28,7 @@
   "triggers": { "crons": [] },
   "vars": {
     "CLOUDFLARE_WORKERS": "true",
+    "SENTRY_ENVIRONMENT": "preview",
     "SITE_ALLOW_INDEX": "false",
     "SITE_API_ATIVO": "false",
     "CRONS_ATIVOS": "false",

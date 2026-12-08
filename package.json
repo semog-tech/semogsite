@@ -16,7 +16,7 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "cf:build": "cross-env CLOUDFLARE_WORKERS=true SITE_ALLOW_INDEX=false NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA opennextjs-cloudflare build",
+    "cf:build": "cross-env CLOUDFLARE_WORKERS=true SITE_ALLOW_INDEX=false NEXT_PUBLIC_SENTRY_ENVIRONMENT=preview NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA opennextjs-cloudflare build",
     "cf:preview": "wrangler dev --ip 127.0.0.1 --port 8787 --test-scheduled",
     "cf:deploy": "opennextjs-cloudflare deploy",
     "content:build": "node scripts/build-mdx.mjs",
