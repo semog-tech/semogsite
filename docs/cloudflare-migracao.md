@@ -1,8 +1,8 @@
 # Migração Vercel → Cloudflare — 08/12/2026
 
-Status: implementação em branch, revisão concluída para homologação isolada.
-**Deploy bloqueado pelo Workers Free; Leandro precisa ativar Workers Paid.**
-Domínio principal e projeto Vercel preservados.
+Status: homologação publicada em **https://semogsite-preview.semog-ops.workers.dev**.
+Workers Paid ativado por Leandro em 08/12/2026; erro 100328 superado.
+**DNS, domínio principal, Vercel e crons de produção preservados. Corte pendente.**
 
 ## Plano e esforço
 
@@ -40,7 +40,7 @@ de estabilidade não estão incluídos nesse prazo. Nenhum corte antes da revis�
    Implementado com Sentry 11.24.0. `withSentryConfig` agora vem de
    `@sentry/nextjs/config`, e o entrypoint usa `@sentry/nextjs/cloudflare`.
 9. Rodar portões CI, e2e, build OpenNext, preview Wrangler e Chrome. Depois subir
-   `novo.semog.com.br` sem indexação nem credenciais de produção. Comparar páginas,
+   somente `workers.dev` sem indexação nem integrações de produção. Comparar páginas,
    redirecionamentos, canonical, CSP/consentimento, vídeos e formulários com Vercel.
    Envios só para identidade interna; CRM/Ads contra serviços isolados/fixtures.
 10. Revisão independente, plano de retorno conferido, corte de DNS/domínios e
@@ -112,7 +112,7 @@ filas. O cron ativo propaga status não-2xx como erro do agendador. Antes do cor
 validar também as funções contra dados isolados e serviços internos, depois
 habilitar `CRONS_ATIVOS=true` e os dois Cron Triggers ao desativar os antigos.
 
-## Acessos e publicação
+## Acessos e publicação — histórico da primeira tentativa
 
 `wrangler whoami` reconheceu o login existente. O token não permite consultar
 assinaturas (`GET accounts/:id/subscriptions`: 403). A tentativa de deploy confirmou
@@ -164,10 +164,154 @@ main ainda publica Vercel: não mergear esta frente antes da verificação compl
 - Tentativa de deploy preencheu 28 entradas no bucket de cache, mas o upload do
   Worker foi recusado pelo plano Free. Não há link de homologação publicado.
 
-Faltam: Workers Paid, publicação/checagem de `novo.semog.com.br`, credenciais e
+Na primeira entrega faltavam: Workers Paid, publicação/checagem do preview, credenciais e
 banco isolado, prova de gravação/envio interno/retries/cron efetivo/Sentry,
 Hyperdrive direto ao Supabase com TLS, configuração de produção e exercício do
 retorno à Vercel. Não declarar independência da DigitalOcean antes dessas provas.
+
+## Continuação após ativar Workers Paid — 08/12/2026
+
+### Publicação e proteção do ambiente
+
+- Removida a rota de domínio customizado do Wrangler (`routes: []`); nenhum
+  registro DNS foi criado ou alterado. Somente `workers_dev: true`.
+- Versão ativa: `9bd17822-3fc0-4401-917b-fc3f5a2718c8`, inicialização 419 ms.
+  Build OpenNext concluído e publicado; site remoto responde com `x-opennext: 1`
+  e `X-Robots-Tag: noindex, nofollow`.
+- Secrets ativos: `CRON_SECRET` novo e exclusivo desta homologação e
+  `NEXT_PUBLIC_SENTRY_DSN` recuperado da exportação Vercel. O DSN também entrou no
+  build para o SDK do navegador. Token OIDC Vercel não foi copiado.
+- `CRONS_ATIVOS=false`, lista de triggers vazia, banco e e-mail ausentes,
+  Turnstile de teste e 2ª via desligada continuam no ambiente público.
+- Recuperados do servidor autorizado, sem alteração nele: chave/remetente do
+  SendGrid e segredo compartilhado da 2ª via. Foram cadastrados como secrets
+  `SENDGRID_API_KEY`, `SENDGRID_FROM`, `SEMOGAPP_SEGUNDA_VIA_SEGREDO` **somente na
+  versão não ativada** `fcb34839-8e70-44eb-9be4-36e86453fe68`, tag
+  `credenciais-pendentes`. O catálogo da versão ativa confirmou apenas os dois
+  secrets seguros acima. **Não promover essa versão no preview público.**
+- URLs de versões desativadas: `preview_urls: false`; a API confirmou
+  `enabled: true, previews_enabled: false`. A versão com credenciais tem
+  `has_preview: false`. Isso evita uma URL alternativa com envio real habilitado.
+  Conferir novamente os bindings ativos após qualquer deploy futuro.
+- Uma service account Google do semogapp foi localizada, mas não cadastrada como
+  `GOOGLE_SA_JSON`: identidade/delegação equivalente à usada pelo site não foi
+  confirmada. Nenhuma chave foi emitida ou rotacionada.
+
+### Evidência da rodada
+
+- Biome: 346 arquivos; TypeScript e Server Actions: aprovados.
+- Integração: 992 testes aprovados. Os cinco antes pulados também passaram com
+  PostgreSQL 17 em contêiner exclusivo, escutando somente `127.0.0.1:55479`:
+  concorrência real, um POST por confirmação, retry, limite e migração por papel.
+  Não se trata de prova de Hyperdrive/Supabase remoto.
+- E2e completo: **66/66 aprovados**, incluindo vídeo e 2ª via contra o app falso.
+- Chrome instalado (`channel: chrome`, headless): home, Semog, Soluções,
+  Garante, Contato, Proposta, Blog, Privacidade e landing Recife responderam 200;
+  H1, canonical de produção, fontes e carregamento de imagens conferidos após
+  rolagem. Nenhuma imagem quebrada ou overflow nas páginas verificadas; home
+  também conferida em 390 px. Capturas inspecionadas fora do repositório.
+- Formulário remoto chamou a Server Action e exibiu erro, reabilitando o envio,
+  sem falso sucesso, banco de produção ou mensagem externa.
+- Formulário Contato no **workerd local**, com binding Hyperdrive de desenvolvimento
+  apontando só para Postgres Docker: gravou uma linha sintética, confirmada por
+  SELECT em `cms.leads`, e exibiu “Recebemos sua mensagem!”. E-mail e destinatário
+  foram restritos à identidade interna de Leandro (`lekocastro@gmail.com`);
+  CRM/Marketing permaneceram desligados. Essa prova não substitui Hyperdrive real.
+- Depois, o contêiner foi parado e o mesmo formulário foi reenviado somente à
+  identidade interna: o workerd registrou falha na gravação, percorreu o e-mail
+  de socorro e exibiu recebimento. Esse sucesso é o comportamento previsto para
+  Contato quando o SendGrid aceita o registro durável alternativo; o preview
+  público, sem SendGrid, continua exibindo erro. Nenhum banco remoto foi usado.
+- SendGrid aceitou também uma mensagem técnica interna com HTTP 202,
+  `x-message-id: og4JJtTcSMywkRYpBvx5mQ`. Aceite pelo provedor foi comprovado;
+  chegada à caixa de entrada ainda requer conferência pelo destinatário.
+- Sentry do navegador enviou envelopes com HTTP 200, inclusive após uma exceção
+  controlada. O formulário remoto percorreu o caminho servidor que captura a
+  ausência de Hyperdrive. Ainda faltam consulta do evento servidor no painel,
+  vínculo de release e sourcemaps; não declarar Sentry integralmente homologado.
+- Ambos os endpoints de cron remotos devolveram 401 sem segredo. No workerd,
+  os dois disparos agendados manuais com a trava desligada responderam `ok`;
+  com execução habilitada **apenas localmente**, as rotas sem configuração
+  Google/CRM devolveram falha, propagada como HTTP 500 pelo agendador.
+- Cache R2 e classe `DOQueueHandler` constam nos bindings da versão publicada.
+  Isso comprova provisionamento, **não** recuperação de filas CRM/Ads em execução
+  remota. Essa prova permanece obrigatória antes do corte.
+
+### Credenciais e configurações ainda necessárias (pedido único ao Leandro)
+
+Não enviar segredos pelo chat: fornecer por arquivo local protegido ou cofre.
+
+| Item | Onde obter / limite conhecido |
+| --- | --- |
+| Credencial `cms_user` e origem direta Supabase; banco remoto isolado | Cofre de criação do papel customizado + Supabase → projeto → Connect. O painel não revela senha antiga de `cms_user`; não redefinir a senha usada pela Vercel. A URI de produção não deve apontar para a VPS. |
+| `TURNSTILE_SECRET_KEY`, `NEXT_PUBLIC_TURNSTILE_SITE_KEY` reais | Cloudflare → Turnstile → widget do domínio → Settings. No preview continuam as chaves oficiais de teste. |
+| `SENTRY_AUTH_TOKEN` | Sentry → Settings → Developer Settings → Organization Tokens, organização Semog, upload de sourcemaps para `semogsite`. É credencial de build; não cadastrar no runtime/browser. |
+| `RD_MARKETING_API_KEY` | RD Station Marketing → Integrações → chave da conta usada pela API de conversões. Ativar somente após conferir automações em `docs/rd-station.md`. |
+| `GOOGLE_SA_JSON` do site e `GOOGLE_ADS_IMPERSONATED_EMAIL` | JSON original no cofre da service account; Google Cloud → IAM → Service Accounts → Keys não permite baixar chave antiga. Workspace Admin → Segurança → Controles de API → Delegação em todo o domínio confirma cliente/escopo; o e-mail é o usuário delegado, não o da service account. |
+| `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_CUSTOMER_ID` | Contas gerenciadora e anunciante no Google Ads, somente dígitos. |
+| `GOOGLE_ADS_CONVERSION_ACTION_ID`, `GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID` | Google Ads → Metas → Conversões → ações “Proposta (servidor) - gclid” e “WhatsApp (servidor) - gclid”. Os IDs de marcos RD já foram recuperados da Vercel. |
+| `NEXT_PUBLIC_GA_ID` | GA4 → Administrador → Fluxos de dados → fluxo web → ID de medição. Precisa entrar no build de produção. |
+| `CONTACT_TO`, `SEMOGAPP_API_URL` | Destinatário interno e URL pública da API atualmente configurados na Vercel/cofre de implantação. Não são credenciais criptográficas, mas vieram mascarados. |
+
+Não copiar KMS/OIDC, chaves Data API, Exact, Payload/S3 ou `DATABASE_URI_DIRECT`.
+`LEAD_OUTCOME_SECRET` não é lido pelo código atual. `GOOGLE_ADS_DEVELOPER_TOKEN`
+também não é lido pelo cron atual (usa Data Manager API com delegação).
+Tokens/configuração OAuth do RD CRM continuam nas fachadas privadas do banco;
+não precisam virar secrets duplicados no Worker. Host/caminho da credencial
+Hyperdrive ficam no binding; senha de banco não deve ir ao bundle nem aos vars.
+
+### Custo desta continuação
+
+Nenhuma assinatura contratada. Workers Paid já foi ativado por Leandro;
+preço-base oficial de **US$ 5/mês** e estimativa **US$ 5–10/mês** permanecem,
+sem constituir teto. R2/cache, Durable Objects e transformações de imagem podem
+gerar excedentes; a franquia é compartilhada com outros usos da conta. O binding
+Images não autoriza contratar Images Paid: não foi contratado nesta tarefa.
+Vercel continua ativa e cobrando conforme o plano existente. Retirar Vercel só
+depois da estabilidade e da janela de retorno, nunca como parte desta homologação.
+
+## Roteiro do corte — executar somente após aprovação explícita de Leandro
+
+1. **Portão de liberação:** revisão independente concluída; credenciais completas;
+   Hyperdrive direto ao Supabase com `cms_user`, cache de consultas desligado e
+   TLS `verify-full`; catálogo conferido. Provar leitura, gravação e transação no
+   ambiente remoto isolado, sem CRM/Ads/e-mail para clientes reais.
+2. Provar retry/lease após interrupção além dos 30 s de `waitUntil`, conciliação e
+   deduplicação CRM, fila Marketing e upload Ads contra fixtures. Conferir consumo,
+   latência, imagens/OG, vídeo, redirects, formulários, consentimento/CSP e ambos
+   os eventos Sentry com sourcemaps. Não habilitar fila/agendamento em paralelo
+   com produção Vercel. Medir ISR/DOQueue em execução remota, além do binding.
+3. Preparar configuração e build **de produção separados** do preview: chave
+   Turnstile real, GA/RD/Sentry públicos, `SITE_ALLOW_INDEX=true` no build e no
+   runtime, URL canonical `https://www.semog.com.br`, 2ª via conforme decisão de
+   produto. `pnpm cf:build` é exclusivo de preview e força noindex/chave de teste.
+   Não copiar a configuração atual às cegas. Manter secrets de build fora do Worker.
+4. Antes de qualquer alteração: exportar registros DNS atuais (valor, TTL e proxy),
+   domínios e deployment Vercel vigente, vars necessárias e configuração dos crons.
+   Guardar cópia segura para retorno. Confirmar a Vercel apta a servir a versão
+   anterior. Não desligar sua integração nem seu Deploy Hook nesta etapa.
+5. Apresentar a evidência e obter **aprovação explícita para o corte de domínio**.
+   Sem isso, parar antes de criar domínio customizado/rota ou mudar DNS.
+6. Na janela aprovada: suspender crons na Vercel; aguardar execução em curso acabar;
+   associar `www.semog.com.br` e o apex ao Worker conforme a configuração aprovada,
+   preservando redirect apex → www e TLS. Ativar os triggers Workers uma única vez:
+   `0 6 * * *`, `15 * * * *` (UTC), `CRONS_ATIVOS=true` e segredo exclusivo de produção.
+   Conferir o catálogo dos triggers nas duas plataformas, não apenas o arquivo.
+7. Conferir a resposta pública e assets realmente publicados, HTML/headers sem
+   noindex global, robots/sitemap/canonical, formulário interno controlado,
+   persistência, notificações, Ads/consentimento e logs de execução dos crons.
+   Só então mudar o fluxo de publicação: desligar o Deploy Hook Vercel e sua
+   configuração correspondente em conjunto; preparar deploy Workers verificado.
+   Merge desta PR ainda dispara Vercel hoje: **não mergear antes desse preparo**.
+8. **Retorno:** se houver erro em produção, desligar triggers Workers primeiro,
+   restaurar DNS/rotas da cópia, confirmar Vercel servindo o deployment preservado
+   e reativar somente seus crons. Não apagar leads nem zerar tentativas/conversões:
+   reconciliar IDs e estados antes de qualquer reenvio. Investigar depois de voltar.
+9. Acompanhar erros, leads, entregas, CPU, banco, cache e indexação durante a janela
+   combinada com Leandro. Não cancelar nem apagar Vercel durante a janela de retorno.
+
+Situação atual: homologação acessível, configuração pública isolada; **não pronto
+para merge/corte** enquanto os portões acima permanecerem abertos.
 
 ## Fontes consultadas
 
