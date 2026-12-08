@@ -1,6 +1,8 @@
 # Migração Vercel → Cloudflare — 08/12/2026
 
-Status: implementação em branch; domínio principal e projeto Vercel preservados.
+Status: implementação em branch, revisão concluída para homologação isolada.
+**Deploy bloqueado pelo Workers Free; Leandro precisa ativar Workers Paid.**
+Domínio principal e projeto Vercel preservados.
 
 ## Plano e esforço
 
@@ -113,7 +115,11 @@ habilitar `CRONS_ATIVOS=true` e os dois Cron Triggers ao desativar os antigos.
 ## Acessos e publicação
 
 `wrangler whoami` reconheceu o login existente. O token não permite consultar
-assinaturas (`GET accounts/:id/subscriptions`: 403); **plano pago [A CONFIRMAR]**.
+assinaturas (`GET accounts/:id/subscriptions`: 403). A tentativa de deploy confirmou
+Workers Free: API recusou o upload com código **100328**, "CPU limits are not
+supported for the Free plan". Não remover o limite para contornar a contratação.
+Leandro precisa ativar [Workers Paid](https://dash.cloudflare.com/a9959a039e41de0bb98d0cf49e461f3b/workers/plans)
+(US$ 5/mês); a publicação parou sem contratar nada.
 Não executar login, contratar plano, ativar produto pago ou criar conta em nome do
 Leandro. Parar e avisar se qualquer uma dessas etapas for necessária.
 
@@ -134,6 +140,34 @@ origem (`verify-full` com CA Supabase) e confirmar consultas reais antes do cort
 
 O workflow e `vercel.json` permanecem intactos durante a preparação. Merge na
 main ainda publica Vercel: não mergear esta frente antes da verificação completa.
+
+## Verificação desta entrega
+
+- Instalação offline com lockfile congelado passou; postinstall gerou os 15 MDX.
+- Biome passou (346 arquivos), TypeScript sem diagnósticos e portão Server Actions
+  passou (238 arquivos).
+- Build OpenNext passou. O workerd abriu e 26 páginas/artigos responderam 200,
+  com H1 e `noindex`. Home sem imagem quebrada após rolagem; blog e textos legais
+  renderizados sem `eval`.
+- Vitest completo: **992 passaram, 5 pulados** (casos de banco sem ambiente isolado).
+- E2e: **65/66 passaram** na rodada completa; o orçamento do vídeo excedeu cerca
+  de 46 KB. O único teste falho passou no reteste sem builds concorrentes (43,9 s).
+  Não houve mudança no hero nem flexibilização do orçamento.
+- Chrome: proposta chama a Server Action; sem Hyperdrive/SendGrid mostra erro e
+  reabilita o botão, sem falso sucesso e sem envio externo. Comparação somente
+  leitura com Vercel: título, H1, canonical, campos, fontes e cores iguais.
+- Triggers locais disparados manualmente responderam 200 pela trava de preview;
+  endpoints dos crons sem autenticação responderam 401. Filas reais não executadas.
+- Outro agente revisou, rodou portões e 66 testes direcionados; depois confirmou
+  os 8 casos Cloudflare incluindo a trava contra retorno ao proxy da VPS.
+  Homologação sem integrações aprovada; **corte não aprovado**.
+- Tentativa de deploy preencheu 28 entradas no bucket de cache, mas o upload do
+  Worker foi recusado pelo plano Free. Não há link de homologação publicado.
+
+Faltam: Workers Paid, publicação/checagem de `novo.semog.com.br`, credenciais e
+banco isolado, prova de gravação/envio interno/retries/cron efetivo/Sentry,
+Hyperdrive direto ao Supabase com TLS, configuração de produção e exercício do
+retorno à Vercel. Não declarar independência da DigitalOcean antes dessas provas.
 
 ## Fontes consultadas
 

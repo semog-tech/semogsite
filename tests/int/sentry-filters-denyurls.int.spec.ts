@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
  * **zero** eventos nos dois casos que temos em mãos. Sem isso, a justificativa
  * em prosa de `src/lib/sentryFilters.ts` seria só uma afirmação.
  *
- * O motivo está em `@sentry/core@10.65.0`, `integrations/eventFilters.js`:
+ * O motivo está em `@sentry/core`, `integrations/eventFilters.js`:
  * `_getEventFilterUrl` devolve **uma** URL, a que `_getLastValidUrl` acha
  * varrendo os frames de trás para frente — a do topo da pilha — e devolve
  * `null` quando não há pilha. Com `null`, `_isDeniedUrl` sai `false` sem

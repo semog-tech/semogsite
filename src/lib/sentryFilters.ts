@@ -15,7 +15,7 @@
  * **Por que os dois são `beforeSend` e nenhum é `denyUrls`** — este parágrafo
  * é o que impede a "simplificação" que quebraria o filtro sem avisar. O
  * `denyUrls` casa contra **uma** URL só, a que `_getLastValidUrl` devolve
- * varrendo os frames de trás para frente (`@sentry/core@10.65.0`,
+ * varrendo os frames de trás para frente (`@sentry/core`,
  * `integrations/eventFilters.js`), ou seja, a do frame do topo da pilha. Isso
  * falha de duas maneiras: quando o frame culpado não está no topo (é o caso do
  * scraper, cujo topo é `<script>`), e quando o evento chega **sem pilha

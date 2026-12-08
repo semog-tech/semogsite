@@ -16,7 +16,7 @@ import fontes from '../../.generated/mdx/fontes.json'
  * porque alimentam UI visível em produção (meta "Equipe Semog · N min" dos
  * cards e a caixa "Em resumo" do artigo) que a conversão da Task 2 não
  * preservou. `body`: o MDX cru (sem o frontmatter), renderizado via
- * `next-mdx-remote/rsc` por quem consome (`blog/[slug]/page.tsx`).
+ * `StaticMdx`, pré-compilado no build, por quem consome (`blog/[slug]/page.tsx`).
  */
 export interface PostData {
   slug: string
