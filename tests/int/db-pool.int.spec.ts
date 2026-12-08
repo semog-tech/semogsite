@@ -40,7 +40,8 @@ describe('pool do banco — registro na Vercel', () => {
     const attach = vi.fn()
     vi.doMock('@vercel/functions', () => ({ attachDatabasePool: attach }))
 
-    const { pool } = await importarDbDoZero()
+    const { getPool } = await importarDbDoZero()
+    const pool = getPool()
 
     expect(attach).toHaveBeenCalledTimes(1)
     expect(attach).toHaveBeenCalledWith(pool)
@@ -51,10 +52,11 @@ describe('pool do banco — registro na Vercel', () => {
     vi.doMock('@vercel/functions', () => ({ attachDatabasePool: attach }))
 
     const primeiro = await importarDbDoZero()
+    primeiro.getPool()
     vi.resetModules()
     const segundo = await import('@/lib/db')
 
-    expect(segundo.pool).toBe(primeiro.pool)
+    expect(segundo.getPool()).toBe(primeiro.getPool())
     expect(attach).toHaveBeenCalledTimes(1)
   })
 })
@@ -70,7 +72,8 @@ describe('pool do banco — com o @vercel/functions de verdade', () => {
     const waitUntil = vi.fn()
     globalDoContexto[CONTEXTO_DA_VERCEL] = { get: () => ({ waitUntil }) }
 
-    const { pool } = await importarDbDoZero()
+    const { getPool } = await importarDbDoZero()
+    const pool = getPool()
     pool.emit('release', undefined, {})
 
     expect(waitUntil).not.toHaveBeenCalled()
@@ -82,7 +85,8 @@ describe('pool do banco — com o @vercel/functions de verdade', () => {
     const waitUntil = vi.fn()
     globalDoContexto[CONTEXTO_DA_VERCEL] = { get: () => ({ waitUntil }) }
 
-    const { pool } = await importarDbDoZero()
+    const { getPool } = await importarDbDoZero()
+    const pool = getPool()
     pool.emit('release', undefined, {})
 
     expect(waitUntil).toHaveBeenCalledTimes(1)

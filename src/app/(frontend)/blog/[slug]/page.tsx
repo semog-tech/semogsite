@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { MDXRemote } from 'next-mdx-remote/rsc'
 import { PostImage } from '@/components/blog/PostImage'
 import { PostVideo } from '@/components/blog/PostVideo'
 import { ReadingProgress } from '@/components/blog/ReadingProgress'
 import { ImageMedia } from '@/components/Media/ImageMedia'
+import { StaticMdx } from '@/components/StaticMdx'
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
 import type { PostData } from '@/lib/blog'
@@ -181,7 +181,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           )}
 
           <div className="article-body">
-            <MDXRemote source={post.body} components={MDX_COMPONENTS} />
+            <StaticMdx source={post.body} components={MDX_COMPONENTS} />
           </div>
 
           {takeaways.length > 0 && (

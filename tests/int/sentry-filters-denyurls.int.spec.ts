@@ -48,6 +48,14 @@ Sentry.init({
   // A troca tentadora — e inócua — que este arquivo existe para desencorajar.
   // Sem `beforeSend`: o `denyUrls` está sozinho, sob teste.
   denyUrls: [/obscura/, new RegExp(`^${SCRIPT_DA_META}`)],
+  // v11 filtra "Java object is gone" por padrão. Isola aqui a pergunta sobre
+  // denyUrls; a configuração real continua com todos os filtros padrão.
+  integrations: (defaults) =>
+    defaults.map((integration) =>
+      integration.name === 'EventFilters'
+        ? Sentry.eventFiltersIntegration({ disableErrorDefaults: true })
+        : integration,
+    ),
 
   transport: () => ({
     send: async (envelope: EnvelopeDoSentry) => {

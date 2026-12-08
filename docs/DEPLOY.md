@@ -1,5 +1,9 @@
 # Guia de deploy — Vercel
 
+Migração para Workers/OpenNext em preparação desde 08/12/2026:
+[plano, custos e pendências](cloudflare-migracao.md). Enquanto o corte não for
+concluído, este guia e o deploy Vercel continuam válidos.
+
 Site institucional Semog: **Next.js 16** (páginas estáticas lidas de `content/`), Postgres no
 **Supabase** só para o que o site grava (leads, cliques, QR). O Payload saiu em jul/2026. Este guia
 cobre o deploy em produção e os preview deployments na Vercel.

@@ -40,7 +40,7 @@ const cookiesMock = vi.fn()
 vi.mock('server-only', () => ({}))
 vi.mock('@/lib/db', () => ({
   query: (...args: unknown[]) => queryMock(...args),
-  pool: { connect: (...args: unknown[]) => connectMock(...args) },
+  getPool: () => ({ connect: (...args: unknown[]) => connectMock(...args) }),
 }))
 vi.mock('@/lib/sendgrid', () => ({ sendMail: (...args: unknown[]) => sendMailMock(...args) }))
 vi.mock('@/lib/turnstile', () => ({

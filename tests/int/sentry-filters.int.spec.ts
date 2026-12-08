@@ -291,6 +291,8 @@ function eventoNossoComScriptInline(): ErrorEvent {
  * vindo dos nossos bundles. Se este sumir, o filtro está cego para bug de
  * verdade.
  */
+let linhaDaTestemunha = 12
+
 function eventoNosso(): ErrorEvent {
   return {
     type: undefined,
@@ -304,7 +306,9 @@ function eventoNosso(): ErrorEvent {
               {
                 filename: `${BUNDLE_NOSSO}main-app-abc123.js`,
                 function: 'formataTelefone',
-                lineno: 12,
+                // Eventos distintos: o SDK v11 também deduplica erros idênticos.
+                // Sem variar a origem, a testemunha repetida sumiria antes do filtro.
+                lineno: linhaDaTestemunha++,
                 colno: 30,
               },
               {

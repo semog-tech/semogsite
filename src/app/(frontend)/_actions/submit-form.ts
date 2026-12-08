@@ -25,7 +25,7 @@ import { ATTRIBUTION_COOKIE } from '@/lib/attribution'
 import { clienteIp } from '@/lib/clienteIp'
 import { CONSENT_COOKIE_NAME } from '@/lib/consent'
 import { enviarLeadAoCrm, relatarErroCrm } from '@/lib/crm/send-lead'
-import { pool, query } from '@/lib/db'
+import { getPool, query } from '@/lib/db'
 import { isExactEligible } from '@/lib/exact/map-lead'
 import { validarLotacaoExperience } from '@/lib/experienceLotacao'
 import type {
@@ -321,7 +321,7 @@ async function gravarLeadSemLimite(valores: unknown[]): Promise<{ id?: string; l
 async function gravarInscricaoDoExperience(
   valores: unknown[],
 ): Promise<{ id?: string; lotado: boolean }> {
-  const client = await pool.connect()
+  const client = await getPool().connect()
 
   /**
    * **Sem isto, uma queda de conexão aqui derruba o processo.**

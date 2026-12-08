@@ -23,6 +23,7 @@
       }
     ],
     "paths": {
+      "#opennext-worker": ["./cloudflare-worker.d.ts"],
       "@/*": [
         "./src/*"
       ]
@@ -37,6 +38,9 @@
     ".next/dev/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    ".open-next",
+    ".generated",
+    ".wrangler"
   ]
 }

@@ -1,0 +1,17 @@
+/_next/static/*
+  Cache-Control: public,max-age=31536000,immutable
+
+/hero/*.mp4
+  Cache-Control: public,max-age=31536000,immutable
+
+/media/*.mp4
+  Cache-Control: public,max-age=31536000,immutable
+
+/email/semog-logo-claro@2x.png
+  Cache-Control: public,max-age=86400
+
+/email/semog-logo-azul.png
+  Cache-Control: public,max-age=86400
+
+/email/black-friday-2026.html
+  X-Robots-Tag: noindex, nofollow

@@ -20,7 +20,9 @@
  * falha de duas maneiras: quando o frame culpado não está no topo (é o caso do
  * scraper, cujo topo é `<script>`), e quando o evento chega **sem pilha
  * nenhuma** — aí `_getEventFilterUrl` devolve `null` e `_isDeniedUrl` sai com
- * `false` sem consultar padrão algum. As duas falhas estão demonstradas contra
+ * `false` sem consultar padrão algum. Desde o SDK v11, a mensagem "Java object
+ * is gone" também é filtrada por padrão; mantemos a proteção pela pilha.
+ * As limitações específicas de denyUrls estão demonstradas contra
  * o SDK real em `tests/int/sentry-filters-denyurls.int.spec.ts`.
  */
 import type { ErrorEvent } from '@sentry/nextjs'

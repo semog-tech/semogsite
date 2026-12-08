@@ -23,7 +23,8 @@ import type { Dispositivo } from './qr'
 
 /** Liga a Data API nos pontos migrados. Qualquer valor diferente de `'true'` mantém o pool. */
 export function siteApiAtivo(): boolean {
-  return process.env.SITE_API_ATIVO === 'true'
+  // Workers não fornece identidade OIDC Vercel. QR/WhatsApp usam Hyperdrive.
+  return process.env.CLOUDFLARE_WORKERS !== 'true' && process.env.SITE_API_ATIVO === 'true'
 }
 
 /**
