@@ -357,6 +357,23 @@ O bloco adicional em `AGENTS.md` foi gerado pelo próprio Next 16.4.5 durante
 `next dev`, conforme `node_modules/next/dist/server/lib/generate-agent-files.js`;
 foi preservado junto da atualização de Next, sem alterar as regras pessoais.
 
+Conferência independente das correções: **aprovadas para homologação isolada**.
+O revisor confirmou no catálogo que ativa e latest são a mesma `a83fc2ff`,
+somente os dois secrets seguros, sem Hyperdrive ou integrações ativas; repetiu
+Biome/tsc e 16 testes Cloudflare/Sentry, além de conferir os headers publicados.
+Autorizou push mantendo a PR em rascunho. Antes do corte, conferir também:
+
+- `/email/semog-logo-claro@2x.png` literal recebe 307 para `%402x` no Worker
+  (a Vercel serve 200 direto). O arquivo final responde 200/cache de um dia;
+  verificar consumidores de e-mail que usem a grafia literal antes de liberar.
+- Definir os dois ambientes Sentry com texto não vazio no build/config de
+  produção; o fallback `??` só cobre ausência, não string vazia. Evidência de
+  `preview` é o envelope enviado, não inspeção do painel.
+
+Merge e corte **não aprovados**: credenciais, Hyperdrive/transações/filas remotas,
+Sentry servidor/painel/sourcemaps, configuração de produção e ensaio de retorno
+continuam pendentes. A PR deve permanecer em rascunho até fechar esses portões.
+
 Recursos locais encerrados: servidores Node/workerd, instâncias Chrome abertas
 para os testes e PostgreSQL Docker exclusivo, incluindo seu volume anônimo
 (vínculo conferido nos eventos Docker antes da remoção). O Worker público e seu
