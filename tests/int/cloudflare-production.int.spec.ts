@@ -1,4 +1,7 @@
 import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const ambiente = {
@@ -34,13 +37,27 @@ describe('portão do build Cloudflare de produção', () => {
     expect(resultado.stderr).toContain('CLOUDFLARE_PRODUCTION_ENABLED')
   })
   it('recusa ativação sem autorização remota antes de ler o bundle ou publicar', () => {
-    const resultado = spawnSync(
-      process.execPath,
-      ['scripts/cloudflare-production-deploy.mjs', '--activate'],
-      { env: { NODE_ENV: 'test', PATH: '' }, encoding: 'utf8' },
+    const pasta = mkdtempSync(join(tmpdir(), 'semogsite-gh-'))
+    const chamada = join(pasta, 'chamada')
+    writeFileSync(
+      join(pasta, 'gh'),
+      '#!/bin/sh\nprintf "%s\\n" "$*" > "$GH_CHAMADA"\nprintf "false\\n"\n',
+      { mode: 0o700 },
     )
-    expect(resultado.status).toBe(1)
-    expect(resultado.stderr).toContain('CLOUDFLARE_PRODUCTION_ENABLED')
+    try {
+      const resultado = spawnSync(
+        process.execPath,
+        ['scripts/cloudflare-production-deploy.mjs', '--activate'],
+        { env: { NODE_ENV: 'test', PATH: pasta, GH_CHAMADA: chamada }, encoding: 'utf8' },
+      )
+      expect(resultado.status).toBe(1)
+      expect(resultado.stderr).toContain('CLOUDFLARE_PRODUCTION_ENABLED')
+      expect(readFileSync(chamada, 'utf8').trim()).toBe(
+        'variable get CLOUDFLARE_PRODUCTION_ENABLED',
+      )
+    } finally {
+      rmSync(pasta, { recursive: true, force: true })
+    }
   })
   it('valida entradas sem publicar, construir ou carregar clientes externos', () => {
     expect(validar({}).status).toBe(0)

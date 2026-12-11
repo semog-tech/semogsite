@@ -138,8 +138,9 @@ produção nem ativar CRM/Marketing/Ads no preview. Para Hyperdrive de produçã
 usar `cms_user` direto ao Supabase, `--caching-disabled`, validar certificado de
 origem (`verify-full` com CA Supabase) e confirmar consultas reais antes do corte.
 
-O workflow e `vercel.json` permanecem intactos durante a preparação. Merge na
-main ainda publica Vercel: não mergear esta frente antes da verificação completa.
+Entre o merge da #35 e o corte, merge na main não publica: com
+`CLOUDFLARE_PRODUCTION_ENABLED=false`, o job de deploy fica vermelho. Publicar
+na Vercel exige acionar manualmente o hook legado; o workflow não o chama.
 
 ## Verificação desta entrega
 
