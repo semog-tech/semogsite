@@ -1,3 +1,4 @@
+/** Legado: envio RD/CRM do servidor retirado em 11/12/2026; reativar exige decisão de produto. */
 import type { Attribution } from '@/lib/attribution'
 import { parseConsentCookie } from '@/lib/consent'
 import { isExactEligible } from '@/lib/exact/map-lead'

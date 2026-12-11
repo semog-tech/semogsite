@@ -147,9 +147,9 @@ depois de gravar em `cms.leads`. Falha do CRM não derruba o formulário — fic
 no minuto 15 de cada hora (`15 * * * *`, UTC), até 5 tentativas de envio.
 O endpoint antigo `/api/cron/push-exact-leads` é um alias que também respeita `CRM_PROVIDER`.
 
-**Desde 05/11/2026 (virada para o RD) o cron não chama mais o Exact.** Com `CRM_PROVIDER`
-em `exact` (ou ausente, que cai em `exact`), ele responde 200 com `exact: 'desligado'` sem
-consultar a fila. O envio no submit continua respeitando a flag; só o retry agendado parou.
+**Histórico:** em 05/11/2026 o retry Exact foi retirado; em 11/12/2026 saiu também
+o envio ao CRM/Marketing pelo servidor. Os dois endpoints antigos autenticados agora
+respondem 410, e o formulário não consulta o provedor.
 Detalhes do contrato da API — que diverge do PDF oficial da Exact — em
 `scripts/probe-exact-create-lead.ts`.
 
@@ -397,10 +397,10 @@ desligar no meio de uma consulta leva a pessoa ao WhatsApp.
 | Variável | Onde | Efeito |
 | --- | --- | --- |
 | `NEXT_PUBLIC_RD_TRACKING_SCRIPT_URL` | build (público, não é segredo) | URL completa do loader da conta. Ausente ou fora do formato `https://d335luupugsy2.cloudfront.net/js/loader-scripts/<id>-loader.js` não carrega nada. Só mede em `semog.com.br`/`www`. |
-| `RD_MARKETING_API_KEY` | servidor, só Production | Conversão de proposta/contato comercial pela API. Vazia = nada é enviado e o pedido não guarda snapshot (sem backfill depois). Nunca `NEXT_PUBLIC`. |
+| `RD_MARKETING_API_KEY` | legado, não provisionar | Envio pelo servidor desativado em 11/12/2026. A chave não é usada pelo loader; novos pedidos guardam snapshot nulo mesmo se ela ainda existir no ambiente. |
 
-Ligar a chave só depois da migração `rd-marketing` e de conferir o painel. Detalhes, CSP e
-regras do painel em `docs/rd-station.md`.
+O loader público permanece; API Marketing, criação no CRM e retry do servidor estão
+retirados. Detalhes, CSP e histórico em `docs/rd-station.md`.
 
 ### Sentry (opcional)
 

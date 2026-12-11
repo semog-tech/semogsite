@@ -71,10 +71,11 @@ papel de cada arquivo: `docs/DEPLOY.md`, seção 3.
   Vercel, porque o push da `main` deixou de chegar pela integração Git. O `vercel.json` desliga o
   deploy da `main` pela integração; mexer só numa das duas metades deixa a produção sem deploy ou
   com deploy em dobro.
-- Os crons (`vercel.json`) sobem conversões ao Google Ads e empurram leads ao CRM; mudança neles
-  mexe em dado de terceiro, e o provedor ativo do CRM vem de `CRM_PROVIDER`.
-- `RD_MARKETING_API_KEY` só se liga depois de conferir no painel do RD que nenhuma automação cria
-  negociação (`docs/rd-station.md`).
+- O cron diário (`vercel.json`) sobe conversões ao Google Ads, inclusive marcos RD de leads
+  históricos com `crm_deal_id`. Não há cron de envio/retry ao CRM desde 11/12/2026.
+- O servidor grava no CMS e envia e-mails, sem API Marketing nem criação/conciliação no RD CRM.
+  O loader/captura nativa RD no navegador permanece. Não provisionar `RD_MARKETING_API_KEY`
+  nem reativar os módulos legados por variável de ambiente (`docs/rd-station.md`).
 - Datas e fatos institucionais da Semog em texto do site vêm de
   `docs/design/cronologia-confirmada-semog.md`; não deduza de outra fonte.
 

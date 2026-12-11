@@ -24,6 +24,10 @@ deixa de ser necessária no runtime. Os templates, destinatários, protocolo e
 deduplicação dos e-mails foram preservados; saiu apenas o aviso de socorro que
 prometia retry/cadastro no CRM.
 
+Os módulos `src/lib/crm`, `src/lib/exact` e `src/lib/rdMarketing/{client,fila,payload}`
+permanecem como legado testado para eventual reativação, sem chamador no pipeline
+do formulário ou nos crons ativos. Não remover dados/colunas para limpar esse código.
+
 As seções históricas sobre API Marketing/filas abaixo não autorizam reativar o
 envio no servidor. Reativação exige nova decisão de produto.
 
