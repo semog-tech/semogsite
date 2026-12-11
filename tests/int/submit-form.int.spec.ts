@@ -190,105 +190,32 @@ describe('submitForm — grava lead em cms.leads (sem Payload)', () => {
   })
 })
 
-/**
- * Depois do INSERT, a submissão elegível é empurrada pro CRM (Exact) em
- * best-effort — o `pushLeadToExact` é mockado aqui; o mapeamento e o HTTP têm
- * testes próprios (`exact-map-lead` / `exact-push-lead`).
- */
-describe('submitForm — push pro Exact', () => {
-  const proposta = {
-    tipo: 'Condomínio residencial',
-    nome: 'Maria Souza',
-    nomeCondominio: 'Residencial Aurora',
-    email: 'maria@example.com',
-    telefone: '+5583999501388',
-    cidade: 'João Pessoa e região',
-  }
-
-  /** O `update cms.leads` que grava o resultado do push (2ª chamada de query). */
-  function updateDoExact() {
-    return queryMock.mock.calls.find(([sql]) => /set exact_lead_id/i.test(sql as string)) as
-      | [string, unknown[]]
-      | undefined
-  }
-
-  beforeEach(() => {
-    vi.resetAllMocks()
-    limparAfterCrm()
+describe('submitForm — sem envio automático ao CRM', () => {
+  it('preserva gravação e e-mails mesmo com credencial CRM antiga configurada', async () => {
+    headersMock.mockResolvedValue(fakeHeaders('203.0.113.20'))
     queryMock.mockImplementation(async (sql: string) => respostaComLotacao(sql, '99'))
     sendMailMock.mockResolvedValue({ ok: true })
     verifyTurnstileMock.mockResolvedValue(true)
     cookiesMock.mockResolvedValue(fakeCookiesSemAtribuicao())
-    pushLeadMock.mockResolvedValue(null)
-  })
-
-  it('proposta empurra pro Exact e grava o id', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.20'))
-    pushLeadMock.mockResolvedValue({ ok: true, exactLeadId: 51199001 })
-
-    const result = await submitForm('proposta', proposta, 'test-token')
-
+    vi.stubEnv('EXACT_SPOTTER_TOKEN', 'credencial-antiga')
+    vi.stubEnv('CRM_PROVIDER', 'rdstation')
+    const result = await submitForm(
+      'proposta',
+      {
+        tipo: 'Condomínio residencial',
+        nome: 'Maria Souza',
+        nomeCondominio: 'Residencial Aurora',
+        email: 'maria@example.invalid',
+        telefone: '+5583999501388',
+        cidade: 'João Pessoa e região',
+      },
+      'test-token',
+    )
     expect(result.ok).toBe(true)
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
-
-    const [formType, data] = pushLeadMock.mock.calls[0] as [string, Record<string, string>]
-    expect(formType).toBe('proposta')
-    expect(data.nomeCondominio).toBe('Residencial Aurora')
-
-    const update = updateDoExact()
-    expect(update).toBeDefined()
-    expect((update as [string, unknown[]])[1]).toEqual([51199001, null, '99'])
-  })
-  it('responde e envia e-mails antes do CRM; o callback só executa após a resposta', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.29'))
-    pushLeadMock.mockResolvedValue({ ok: true, exactLeadId: 123 })
-    const result = await submitFormReal('proposta', proposta, 'test-token')
-    expect(result.ok).toBe(true)
-    expect(sendMailMock).toHaveBeenCalled()
+    expect(queryMock.mock.calls.some(([sql]) => /insert into cms.leads/i.test(sql))).toBe(true)
+    expect(sendMailMock).toHaveBeenCalledTimes(2)
     expect(pushLeadMock).not.toHaveBeenCalled()
-    await rodarAfterCrm()
-    expect(pushLeadMock).toHaveBeenCalledOnce()
-  })
-
-  it('falha no Exact não derruba a submissão e grava o erro', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.21'))
-    pushLeadMock.mockResolvedValue({ ok: false, error: 'Exact POST /LeadsAdd falhou (500)' })
-
-    const result = await submitForm('proposta', proposta, 'test-token')
-
-    expect(result.ok).toBe(true)
-    const params = (updateDoExact() as [string, unknown[]])[1]
-    expect(params[0]).toBeNull()
-    expect(params[1]).toMatch(/500/)
-  })
-
-  it('contato criado sem o contato principal guarda o aviso, não o erro', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.24'))
-    pushLeadMock.mockResolvedValue({ ok: true, exactLeadId: 7, personError: 'PersonsAdd (500)' })
-
-    await submitForm('proposta', proposta, 'test-token')
-
-    const params = (updateDoExact() as [string, unknown[]])[1]
-    expect(params[0]).toBe(7)
-    expect(params[1]).toMatch(/PersonsAdd/)
-  })
-
-  it('exceção inesperada no push não derruba a submissão', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.22'))
-    pushLeadMock.mockRejectedValue(new Error('boom'))
-
-    const result = await submitForm('proposta', proposta, 'test-token')
-
-    expect(result.ok).toBe(true)
-  })
-
-  it('lead não elegível (push devolve null) não faz UPDATE', async () => {
-    headersMock.mockResolvedValue(fakeHeaders('203.0.113.23'))
-    pushLeadMock.mockResolvedValue(null)
-
-    await submitForm('contato', contatoValido, 'test-token')
-
-    expect(updateDoExact()).toBeUndefined()
+    expect(queryMock.mock.calls.some(([sql]) => /set (crm_|exact_)/i.test(sql))).toBe(false)
   })
 })
 
@@ -837,7 +764,7 @@ describe('submitForm — lead não gravado no banco', () => {
     expect(sentryFlushMock).toHaveBeenCalled()
   })
 
-  it('proposta não gravada: avisa que o Exact precisa ser manual e vai para a praça certa', async () => {
+  it('proposta não gravada: preserva aviso de falha e destino da praça, sem prometer CRM', async () => {
     bancoFora()
 
     const result = await submitForm('proposta', proposta, 'test-token')
@@ -847,8 +774,8 @@ describe('submitForm — lead não gravado no banco', () => {
     const [notificacao] = emailsEnviados()
     expect(notificacao.to).toEqual(['ivan@semog.com.br'])
     const corpo = await textoDoEmail(notificacao.react)
-    expect(corpo).toMatch(/não enviou este lead ao Exact/)
-    expect(corpo).toMatch(/confira no banco antes de cadastrar no Exact à mão, para não duplicar/)
+    expect(corpo).toMatch(/Confira no banco antes de registrar à mão/)
+    expect(corpo).not.toMatch(/Exact|cron só retenta/)
     expect(corpo).not.toMatch(/único registro dele/)
   })
 

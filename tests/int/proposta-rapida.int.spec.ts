@@ -1,6 +1,5 @@
 import { render } from '@react-email/render'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { mapLead } from '@/lib/exact/map-lead'
 import { propostaRapidaSchema } from '@/lib/form-schemas'
 import { FORMATO_DO_PROTOCOLO, gerarProtocolo } from '@/lib/protocolo'
 import type { SendMailArgs } from '@/lib/sendgrid'
@@ -156,22 +155,11 @@ describe('submitPropostaRapida', () => {
     expect(params[3]).toBeNull()
   })
 
-  it('entrega ao Exact como proposta, com o mesmo protocolo da tela', async () => {
+  it('não agenda envio ao CRM, mesmo com protocolo de proposta', async () => {
     const result = await submitPropostaRapida(valida, 'token')
-
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
-    const [formType, data] = pushLeadMock.mock.calls[0] as [string, Record<string, string>]
-    expect(formType).toBe('proposta')
-    expect(data.variante).toBe('contato-rapido')
-    expect(data.protocolo).toBe(result.protocolo)
-
-    // E o que o Exact recebe diz à SDR de onde veio — o mesmo `data` que o cron
-    // `push-exact-leads` relê do banco no retry.
-    const { lead } = mapLead('proposta', data, 'sdr@example.com')
-    expect(lead.description).toContain(
-      `Origem: contato rápido pelo botão de WhatsApp do site. Protocolo ${result.protocolo}.`,
-    )
-    expect(lead.description).not.toContain('Origem: formulário de proposta do site.')
+    expect(result.ok).toBe(true)
+    await rodarAfterCrm()
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it('notifica a praça da cidade, com protocolo; não tenta auto-reply sem e-mail', async () => {
