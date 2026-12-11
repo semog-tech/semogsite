@@ -2,7 +2,7 @@
 
 Status: homologação publicada em **https://semogsite-preview.semog-ops.workers.dev**.
 Workers Paid ativado por Leandro em 08/12/2026; erro 100328 superado.
-**Atualizado em 11/12: DNS ainda na Vercel; corte pendente de revisão final e validação do artefato definitivo. A seção de 11/12 abaixo prevalece sobre o histórico.**
+**Atualizado em 11/12: produção na Cloudflare desde 15:49:14 BRT; primeira hora de monitoração concluída sem falhas. A seção “Corte de produção — 11/12/2026” prevalece sobre o histórico.**
 
 ## Plano e esforço
 
@@ -501,3 +501,75 @@ O formulário Contato foi preenchido no Chrome com identidade interna e token ex
 No retorno do ensaio, a API removeu o custom domain (DELETE responde 204 sem JSON). Esse detalhe revelou e corrigiu também o parser do script privado de retorno. O CNAME sentinela foi restaurado com tipo, destino, TTL e proxy idênticos e confirmado por leitura; depois o registro descartável foi removido, devolvendo o hostname ao estado inicial ausente. Provas: `rehearsal-domain-before.json`, `rehearsal-dns-sentinel.json`, `rehearsal-domain-active.json`, `rehearsal-return-proof.json`. `rollback-dns.py --rehearse` também reconfirmou apex/www originais na Vercel.
 
 Portões locais: Biome, TypeScript, Server Actions, suíte de integração (988 aprovados e 5 de banco pulados na rodada, com testes focados repetidos após o ajuste final) e build Next passaram; build OpenNext de produção e upload dos mapas passaram. A 4090 já havia retornado 75 nesta frente, portanto pesados rodaram em sequência no Mac. Nenhum servidor local foi mantido. O Worker sem domínio/cron fica publicado para o corte após CI e revisão; a produção pública e seu cron continuam na Vercel. **Corte real e contagem de 48 h ainda não iniciados.**
+
+
+## Corte de produção — 11/12/2026
+
+A PR #35 foi mergeada por squash às **15:38:22 BRT**, commit
+`aac902e8df0293ad946ba8d6545e29cb7ead1053`. A CI da main
+([48849493497](https://github.com/semog-tech/semogsite/actions/runs/48849493497))
+passou. O deploy pós-merge
+([48849793198](https://github.com/semog-tech/semogsite/actions/runs/48849793198))
+falhou na guarda com `CLOUDFLARE_PRODUCTION_ENABLED=false`, antes de publicar;
+esse vermelho foi o comportamento esperado.
+
+O corte definitivo terminou às **15:49:14.919968 BRT**. O Worker `semogsite`,
+versão `470799e9-f3b7-4383-811a-0d83326c0ff7`, atende apex e www; a variável
+do repositório está `true`, `CRONS_ATIVOS=true` e o catálogo contém somente
+`0 6 * * *` UTC (03:00 BRT). O cron da Vercel foi desligado antes do corte:
+`crons.disabledAt=1797014903854`, deployment de retorno preservado
+`dpl_2dFrGfGfT4VMpG2PDvpqpaophTzy`. Nenhum cron foi disparado manualmente.
+
+### Ocorrências e retorno ensaiado no corte
+
+A primeira ativação foi recusada pelo erro Cloudflare 100117: registros A/CNAME
+externamente gerenciados impediam os custom domains. O rollback desligou a guarda,
+retirou triggers/domínios e restaurou os registros originais; Vercel 200 e seu cron
+foram reconfirmados. Na nova tentativa, cada registro web foi salvo e comparado ao
+snapshot antes da remoção; o custom domain correspondente foi associado imediatamente,
+seguido de `--activate`. Para repetir um corte após retorno, fazer essa troca
+explícita dos dois registros: `--activate` sozinho não substitui o DNS externo.
+
+Houve outro retorno preventivo depois da checagem inicial do formulário. A
+reprodução isolada em `cf-ensaio.semog.com.br` demonstrou falha da assertiva
+sobre a decodificação da resposta RSC no Playwright: o servidor devolvia
+`ok:false`, a interface mostrava “Verificação anti-spam falhou.” e o botão
+era reabilitado. A checagem passou ao conferir o campo booleano da resposta e o
+texto efetivamente renderizado. Não houve correção no código do formulário.
+O domínio de ensaio e seu registro descartável foram removidos e conferidos
+antes do corte definitivo. A janela de estabilidade foi reiniciada.
+
+### Conferência pública e observação
+
+Home, Proposta, Blog e Experience responderam 200 no Chrome, com
+`server: cloudflare`, canonical em www, fontes reais e nenhuma imagem quebrada
+ou exceção de página após rolagem. Sitemap e robots responderam 200, sem noindex
+global; robots contém `Allow: /`. Os **54 redirects** do conteúdo passaram.
+Apex redirecionou com **308**, inclusive logo e chunk JS de `/_next/static`,
+preservando caminho e query. TLS dos dois domínios foi validado com verificação
+de certificado e hostname.
+
+O formulário Contato foi enviado exclusivamente com identidade interna e token
+Turnstile deliberadamente inválido: `ok:false`, mensagem anti-spam visível e
+botão reabilitado. A guarda precede banco/e-mail; não foi criado lead de teste,
+enviado e-mail ou enviada conversão de teste. Não houve aceite de marketing na
+aba de verificação.
+
+Monitoração concluída de **15:49:14 a 16:49:21 BRT**: 67 amostras,
+**469 verificações HTTP** aprovadas, 15 consultas ao Sentry sem eventos novos
+de produção e nenhuma exceção nos logs do Worker. Os agregados do Worker
+registraram zero erros; o Hyperdrive registrou **21 consultas completas**,
+sem evento de erro. Não houve erro de acesso às APIs de observabilidade.
+Catálogos reconferidos após a hora: dois domínios, somente o cron Ads,
+Hyperdrive verify-full/cache desligado e variável de publicação true.
+A captura de logs e todos os Chromes iniciados para os testes foram encerrados;
+nenhum servidor local ficou rodando. Worker e Vercel de retorno ficam de propósito.
+As provas privadas ficam em
+`~/.local/share/semogsite-cloudflare/2026-12-11/cutover-*`: horários,
+catálogos, respostas públicas, screenshots, redirects, Sentry, agregados
+Worker/Hyperdrive e logs do Worker. Segredos não entram nesta documentação.
+
+**Não apagar o projeto Vercel semogsite antes de 13/12/2026 às 15:49:15 BRT**,
+e somente depois de completar pelo menos 48 horas estáveis. Até lá, preservar
+o deployment de retorno acima, com o cron Vercel desligado. A exclusão não foi
+executada nesta tarefa.
