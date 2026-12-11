@@ -424,8 +424,11 @@ Sentry servidor publicou evento `be02ed72ccc74f25bfddb35453a0b257`, ambiente
 `preview`, sem erros de processamento e com frames TypeScript de `submit-form.ts`
 e `db.ts`. O patch OpenNext preserva mapas do servidor; o script injeta/publica
 mapas do bundle exato e o deploy usa `--no-bundle`. Ambiente vazio recebe fallback.
-A captura no error boundary de segmento foi corrigida; falta repetir a prova de
-navegador no artefato definitivo dessa correção antes do corte.
+A captura automática no error boundary de segmento publicou o evento
+`d2120058edec46068a8c68fff07caee3`, release `semogsite-cloudflare-ae4f6b9`,
+ambiente preview, sem erros de processamento e frames originais de Turnstile.tsx.
+A falha foi induzida apenas no Chrome de teste, substituindo localmente o script
+Turnstile; não houve alteração pública do formulário.
 
 ### Publicação e travas
 
@@ -454,14 +457,19 @@ catálogo. `--execute` desliga cron Worker, remove somente os custom domains do
 semogsite e repõe DNS original; depois conferir Vercel e reconciliar seu cron Ads.
 O ensaio de DNS não equivale a um retorno real depois do corte.
 
-Restam: build definitivo após incorporar #37, prova automática de Sentry navegador,
-revisão independente de #35, CI verde, desativação do deploy/cron Vercel antes do
+Build definitivo de produção após incorporar #37 passou, incluindo upload dos
+mapas do bundle exato; não foi publicado em produção. A tentativa de usar
+`cf:deploy` com esse artefato foi recusada antes de qualquer chamada externa.
+Restam: revisão independente de #35, CI verde, desativação do deploy/cron Vercel antes do
 merge e ensaio do domínio/redirect. Só então ativar Worker e verificar home,
 proposta, erro seguro do formulário, sitemap, robots, imagens, Sentry e cron.
 Se falhar, retornar primeiro. Manter projeto Vercel existente por pelo menos 48 h
 estáveis, com contagem iniciada no corte real; nenhuma exclusão foi feita.
 
-Portões da preparação: Biome, TypeScript, Server Actions, 1006 testes e 66 e2e
-passaram antes dos últimos ajustes de Sentry/retirada RD; a rodada final deve usar
-a árvore incorporada. A tentativa de execução pesada na 4090 retornou 75 (sem
+Rodada final na árvore incorporada (#37): Biome (357 arquivos), TypeScript,
+Server Actions (240 arquivos), 986 testes aprovados/5 de banco pulados, build
+OpenNext preview e 66 e2e aprovados. Preview `93f147f4-cd2f-4433-afe0-87e27dae8745`: home, proposta, sitemap, robots
+e dois caminhos do logo responderam 200/noindex; formulário no Chrome mostrou
+erro seguro e reabilitou envio sem gravar/enviar. Produção Vercel: os mesmos
+endpoints responderam 200, sem noindex global. A tentativa de execução pesada na 4090 retornou 75 (sem
 resultado), portanto estes comandos rodaram sequencialmente no Mac.
