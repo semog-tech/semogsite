@@ -252,7 +252,7 @@ Não enviar segredos pelo chat: fornecer por arquivo local protegido ou cofre.
 | `RD_MARKETING_API_KEY` | RD Station Marketing → Integrações → chave da conta usada pela API de conversões. Ativar somente após conferir automações em `docs/rd-station.md`. |
 | `GOOGLE_SA_JSON` do site e `GOOGLE_ADS_IMPERSONATED_EMAIL` | JSON original no cofre da service account; Google Cloud → IAM → Service Accounts → Keys não permite baixar chave antiga. Workspace Admin → Segurança → Controles de API → Delegação em todo o domínio confirma cliente/escopo; o e-mail é o usuário delegado, não o da service account. |
 | `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_CUSTOMER_ID` | Contas gerenciadora e anunciante no Google Ads, somente dígitos. |
-| `GOOGLE_ADS_CONVERSION_ACTION_ID`, `GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID` | Google Ads → Metas → Conversões → ações “Proposta (servidor) - gclid” e “WhatsApp (servidor) - gclid”. Os IDs de marcos RD já foram recuperados da Vercel. |
+| `GOOGLE_ADS_CONVERSION_ACTION_ID`, `GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID` | Google Ads → Metas → Conversões → ação “Proposta (servidor) - gclid”. WhatsApp foi retirado por decisão de Leandro em 11/12; sua variável deve permanecer ausente no Worker. Os IDs de marcos RD já foram recuperados da Vercel. |
 | `NEXT_PUBLIC_GA_ID` | GA4 → Administrador → Fluxos de dados → fluxo web → ID de medição. Precisa entrar no build de produção. |
 | `CONTACT_TO`, `SEMOGAPP_API_URL` | Destinatário interno e URL pública da API atualmente configurados na Vercel/cofre de implantação. Não são credenciais criptográficas, mas vieram mascarados. |
 
@@ -303,10 +303,8 @@ depois da estabilidade e da janela de retorno, nunca como parte desta homologaç
 7. Conferir a resposta pública e assets realmente publicados, HTML/headers sem
    noindex global, robots/sitemap/canonical, formulário interno controlado,
    persistência, notificações, Ads/consentimento e logs de execução dos crons.
-   Só então mudar o fluxo de publicação: desligar o Deploy Hook Vercel e sua
-   configuração correspondente em conjunto; preparar deploy Workers verificado.
-   Merge desta PR ainda dispara Vercel hoje: **não mergear antes desse preparo**.
-8. **Retorno:** se houver erro em produção, desligar triggers Workers primeiro,
+   O workflow desta PR publica Workers após CI; com a variável de corte false ele falha explicitamente, preservando a Vercel. Ligar a variável somente na janela aprovada após desligar o cron Vercel. O Deploy Hook legado deixa de ser chamado; mantê-lo apenas para retorno controlado.
+8. **Retorno:** se houver erro em produção, primeiro executar `gh variable set CLOUDFLARE_PRODUCTION_ENABLED --body false --repo semog-tech/semogsite` e confirmar com `gh variable get`; depois desligar triggers Workers,
    restaurar DNS/rotas da cópia, confirmar Vercel servindo o deployment preservado
    e reativar somente seus crons. Não apagar leads nem zerar tentativas/conversões:
    reconciliar IDs e estados antes de qualquer reenvio. Investigar depois de voltar.
@@ -410,7 +408,7 @@ workers.dev ou cron. O Hyperdrive `c4e48034ee614c47bfdd23201b9a166e` conecta
 `cms_user` diretamente ao Supabase, TLS `verify-full` com CA e cache desligado.
 A senha de `cms_user` foi rotacionada com retorno ensaiado; a Vercel foi promovida
 com a mesma senha. O deploy coerente para retorno é
-`dpl_yJgL54xqZgSDSoPg6yisW4XDvox6`. Não promover um deploy antigo que contenha a
+`dpl_2dFrGfGfT4VMpG2PDvpqpaophTzy (commit 1b27afc, já com a #37)`. Não promover um deploy antigo que contenha a
 senha anterior. Os segredos ficam no cofre/Keychain e nos bindings, fora do Git.
 
 Foram confirmados no serviço remoto: transação mantendo a conexão/TLS e rollback
@@ -436,8 +434,8 @@ Turnstile; não houve alteração pública do formulário.
 noindex, Turnstile de teste, integrações públicas vazias e 2ª via desligada.
 `pnpm cf:build:production` exige configuração real, token Sentry e Hyperdrive;
 `pnpm cf:deploy:production --stage` publica sem domínio/cron e `--activate` habilita
-os domínios e apenas Ads. Um marcador impede usar o artefato de outro ambiente.
-O workflow deixa de chamar o Deploy Hook Vercel e publica Cloudflare somente após
+os domínios e apenas Ads; `--update` atualiza uma produção já ativa sem declarar domínios ou alterar DNS. Um marcador impede usar o artefato de outro ambiente.
+O workflow usa `--update` (nunca `--activate`), deixa de chamar o Deploy Hook Vercel e publica Cloudflare somente após
 CI de push na main, com a variável `CLOUDFLARE_PRODUCTION_ENABLED=true`.
 Ela está **false** até a conclusão do corte. Custo estimado: um job Ubuntu de
 4–6 minutos por publicação; nenhum job novo de PR.
@@ -453,7 +451,7 @@ se necessário. Certificado universal ativo cobre apex e www.
 Snapshots, provas e script privado `rollback-dns.py` estão em
 `~/.local/share/semogsite-cloudflare/2026-12-11/` (diretório 700/arquivos 600).
 `--rehearse` reaplicou os registros originais sem alterar o destino e confirmou o
-catálogo. `--execute` desliga cron Worker, remove somente os custom domains do
+catálogo. `--execute` primeiro desliga e confirma `CLOUDFLARE_PRODUCTION_ENABLED`, desliga cron Worker, remove somente os custom domains do
 semogsite e repõe DNS original; depois conferir Vercel e reconciliar seu cron Ads.
 O ensaio de DNS não equivale a um retorno real depois do corte.
 
@@ -473,3 +471,32 @@ e dois caminhos do logo responderam 200/noindex; formulário no Chrome mostrou
 erro seguro e reabilitou envio sem gravar/enviar. Produção Vercel: os mesmos
 endpoints responderam 200, sem noindex global. A tentativa de execução pesada na 4090 retornou 75 (sem
 resultado), portanto estes comandos rodaram sequencialmente no Mac.
+
+
+## Correções dos oito bloqueadores — 11/12/2026
+
+O corte foi autorizado na tarefa desta rodada, condicionado à CI e revisão independente das correções. O roteiro histórico acima cede a esta seção e à preparação de 11/12.
+
+- Retorno confirmado pela API Vercel: `dpl_2dFrGfGfT4VMpG2PDvpqpaophTzy`, commit `1b27afc8bfebb22de18486cba36977df27716955`, estado READY. O catálogo tem somente `/api/cron/upload-ads-conversions` (`0 6 * * *`); o deploy anterior não deve ser promovido. Snapshot vigente: `vercel-before-final-cutover.json` e `vercel-rollback-current.json`, na pasta privada indicada acima.
+- O retorno começa desligando a variável do repositório `CLOUDFLARE_PRODUCTION_ENABLED`, com confirmação por leitura. `rollback-dns.py --execute` faz isso e cancela/aguarda os jobs de deploy em curso antes de desligar triggers/remover domínios e restaurar DNS. Jobs iniciados antes da mudança poderiam conservar o snapshot antigo da variável. O script `cf:deploy:production --activate` consulta essa variável e aborta antes de qualquer publicação/DNS quando ela não está true. O workflow também falha explicitamente, em vez de pular silenciosamente a publicação. Ele chama somente `--update`, que exige a variável, confere os dois domínios no catálogo e não declara rotas: mesmo um merge após retorno não pode refazer DNS. O `GITHUB_TOKEN` não foi usado para ler variáveis por API (essa permissão não é garantida); a consulta remota por `gh` fica restrita ao corte manual.
+- **WhatsApp Ads retirado intencionalmente:** Leandro confirmou em 11/12 que a conversão foi removida. Não provisionar `GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID`; o lote permanece opcional e pulado sem erro, preservando leads e marcos RD. A Vercel omitiu o valor sensível e a busca de logs do cron nos últimos três dias retornou zero registros; nenhuma conclusão sobre sucesso do lote foi inferida desse resultado. Não foi criada conversão de teste nem chave nova.
+- Secrets GitHub `CLOUDFLARE_API_TOKEN` e `SENTRY_AUTH_TOKEN` movidos do escopo do repositório para o ambiente `Production`, restrito à branch `main`. Job declara `environment: Production`; catálogo de secrets/política conferido após a mudança.
+- Criada Redirect Rule de zona `semogsite_apex_www`, fase `http_request_dynamic_redirect`, status 308, filtro `http.host eq "semog.com.br"`, destino `concat("https://www.semog.com.br", http.request.uri.path)` e `preserve_query_string: true`. Ela cobre assets antes do binding; DNS original sem proxy não é afetado. Snapshot anterior e regra confirmada ficam em `redirect-ruleset-before.json`/`redirect-ruleset-after.json`.
+
+### Cron Vercel: desligar no corte e reativar no retorno
+
+O cron usa a URL própria do deployment; trocar DNS não o desliga. A API usada pelo provider oficial Vercel é `PATCH https://api.vercel.com/v1/projects/prj_KsPXcOGukh5uUJsj420LOLjKknLl/crons?teamId=team_eRn2vDVYRmbltL9ALnE3JdxR`, corpo `{"enabled":false}`. Ler depois `GET /v9/projects/prj_KsPXcOGukh5uUJsj420LOLjKknLl?teamId=team_eRn2vDVYRmbltL9ALnE3JdxR` e exigir `crons.disabledAt` preenchido, além de somente Ads na lista. Alternativa de painel: projeto semogsite → Settings → Cron Jobs → Disable.
+
+Na pasta privada, `python3 operate.py cron-off` faz a alteração e a conferência, salvando `vercel-cron-disabled.json`. Só após confirmar essa prova, ligar a variável Cloudflare e ativar os domínios/cron Workers. No retorno: desligar a variável, executar `rollback-dns.py --execute`, confirmar Vercel no ar no deployment preservado e depois `python3 operate.py cron-on`; o script exige `crons.disabledAt=null` e somente o cron Ads, salvando `vercel-cron-enabled.json`. Não disparar cron manual de produção: ele pode subir conversões reais.
+
+Referências: [cron no provider oficial Vercel](https://github.com/vercel/terraform-provider-vercel/blob/main/client/project_crons.go), [Redirect Rules e query](https://developers.cloudflare.com/rules/url-forwarding/single-redirects/settings/).
+
+### Ensaio remoto do artefato e do retorno
+
+Artefato de produção `d707c27e-19ed-4caa-bce8-cf4778fe4da0` publicado no Worker sem crons, depois exposto temporariamente por `cf-ensaio.semog.com.br`. O domínio estava ausente; foi criado um CNAME sentinela sem proxy para `cname.vercel-dns.com`, seu estado foi copiado, e ele foi substituído pelo custom domain do Worker. Home, proposta, blog, Experience, robots, sitemap, vídeo e logo literal `@2x` responderam 200; canonical manteve www e não havia noindex global. Fontes/chunks e imagens Supabase foram conferidos no Chrome após recarregar e rolar. Na primeira navegação logo após criar o domínio, dois assets tiveram 503 transitório; na repetição responderam 200 e a hidratação funcionou. Não declarar teste de carga nem estabilidade de produção a partir disso.
+
+O formulário Contato foi preenchido no Chrome com identidade interna e token explicitamente inválido injetado somente na aba de teste. A Server Action devolveu `ok:false`, mensagem “Verificação anti-spam falhou.”; a interface mostrou a mensagem e reabilitou o botão. Essa guarda ocorre antes de banco/e-mail; não houve lead, mensagem externa nem conversão de teste. O catálogo Hyperdrive foi reconferido: origem direta Supabase, port 5432, cache desligado; a transação/TLS reais já comprovados na preparação continuam sendo a prova de SQL, não apenas o GET 200 de Experience.
+
+No retorno do ensaio, a API removeu o custom domain (DELETE responde 204 sem JSON). Esse detalhe revelou e corrigiu também o parser do script privado de retorno. O CNAME sentinela foi restaurado com tipo, destino, TTL e proxy idênticos e confirmado por leitura; depois o registro descartável foi removido, devolvendo o hostname ao estado inicial ausente. Provas: `rehearsal-domain-before.json`, `rehearsal-dns-sentinel.json`, `rehearsal-domain-active.json`, `rehearsal-return-proof.json`. `rollback-dns.py --rehearse` também reconfirmou apex/www originais na Vercel.
+
+Portões locais: Biome, TypeScript, Server Actions, suíte de integração (988 aprovados e 5 de banco pulados na rodada, com testes focados repetidos após o ajuste final) e build Next passaram; build OpenNext de produção e upload dos mapas passaram. A 4090 já havia retornado 75 nesta frente, portanto pesados rodaram em sequência no Mac. Nenhum servidor local foi mantido. O Worker sem domínio/cron fica publicado para o corte após CI e revisão; a produção pública e seu cron continuam na Vercel. **Corte real e contagem de 48 h ainda não iniciados.**

@@ -126,9 +126,8 @@ export async function GET(req: Request): Promise<Response> {
     GOOGLE_SA_JSON,
   } = process.env
 
-  // `WA_ACTION` é opcional de propósito: o código do WhatsApp pode subir antes
-  // da ação de conversão existir no Ads. Sem ela, essa metade é pulada (e dita
-  // na resposta) em vez de derrubar o upload dos leads, que é o crítico.
+  // A conversão WhatsApp foi retirada por decisão de Leandro em 11/12/2026.
+  // Sem WA_ACTION, pular esse lote preserva o upload de leads e marcos RD.
   if (!LOGIN || !CUSTOMER || !CONV_ACTION || !SUBJECT || !GOOGLE_SA_JSON) {
     return NextResponse.json(
       { error: 'faltam variáveis de ambiente do Google Ads' },

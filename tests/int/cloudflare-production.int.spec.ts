@@ -24,6 +24,24 @@ function validar(overrides: Record<string, string>) {
 }
 
 describe('portão do build Cloudflare de produção', () => {
+  it('recusa atualização sem variável habilitada antes de qualquer chamada remota', () => {
+    const resultado = spawnSync(
+      process.execPath,
+      ['scripts/cloudflare-production-deploy.mjs', '--update'],
+      { env: { NODE_ENV: 'test', PATH: '' }, encoding: 'utf8' },
+    )
+    expect(resultado.status).toBe(1)
+    expect(resultado.stderr).toContain('CLOUDFLARE_PRODUCTION_ENABLED')
+  })
+  it('recusa ativação sem autorização remota antes de ler o bundle ou publicar', () => {
+    const resultado = spawnSync(
+      process.execPath,
+      ['scripts/cloudflare-production-deploy.mjs', '--activate'],
+      { env: { NODE_ENV: 'test', PATH: '' }, encoding: 'utf8' },
+    )
+    expect(resultado.status).toBe(1)
+    expect(resultado.stderr).toContain('CLOUDFLARE_PRODUCTION_ENABLED')
+  })
   it('valida entradas sem publicar, construir ou carregar clientes externos', () => {
     expect(validar({}).status).toBe(0)
   })
