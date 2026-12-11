@@ -2,17 +2,8 @@ import { render } from '@react-email/render'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { limparAfterCrm, rodarAfterCrm } from './helpers/afterCrm'
 import { respostaComLotacao } from './helpers/lotacaoExperience'
-import { configurarRd } from './helpers/rdstation'
 
-/**
- * O braço `b` do teste A/B das landings envia só nome, WhatsApp e condomínio
- * (opcional), com a cidade da landing oculta. Requisito do comercial para o RD:
- * no mínimo nome, telefone ou e-mail, e a Unidade. Aqui o envio passa de verdade
- * pelo schema e pela action (`submitPropostaRapida`), e o `data` que ela entrega
- * ao CRM é o mesmo que alimenta o mapa do RD (`negocioRd`/`contatoRd`) — que
- * precisa sair com telefone e `unidade_semog`. Mesmos dublês de
- * `proposta-rapida.int.spec.ts`.
- */
+/** A variante b preserva os dados no CMS e no e-mail, sem envio RD no servidor. */
 
 const queryMock = vi.fn()
 const sendMailMock = vi.fn()
@@ -40,9 +31,6 @@ vi.mock('next/headers', () => ({
 }))
 
 const actions = await import('@/app/(frontend)/_actions/submit-form')
-const { configRd } = await import('@/lib/crm/rdstation/config')
-const { contatoRd, negocioRd } = await import('@/lib/crm/rdstation/map-lead')
-const { mapLead } = await import('@/lib/exact/map-lead')
 const { propostaRapidaSchema, propostaSchema } = await import('@/lib/form-schemas')
 const { CITY_LANDINGS } = await import('@/data/cityLandings')
 
@@ -121,8 +109,7 @@ describe('envio do braço b', () => {
 
   /**
    * As quatro landings, com a cidade que cada uma põe no hidden
-   * (`CITY_LANDINGS[…].cidadeNoFormulario`), a Unidade que o RD deve receber
-   * (o mapa de `.env.example`, o mesmo de produção) e o comercial que recebe o
+   * (`CITY_LANDINGS[…].cidadeNoFormulario`) e o comercial que recebe o
    * e-mail (`PROPOSTA_CIDADE_TO` em `submit-form.ts`).
    */
   const PRACAS = [
@@ -136,42 +123,20 @@ describe('envio do braço b', () => {
     expect(Object.keys(CITY_LANDINGS).sort()).toEqual(PRACAS.map((p) => p.landing).sort())
   })
 
-  it.each(PRACAS)('$landing: chega ao RD com nome, telefone e unidade_semog $unidade', async ({
+  it.each(PRACAS)('$landing: preserva nome, telefone e cidade no CMS, sem CRM', async ({
     landing,
-    unidade,
   }) => {
-    configurarRd()
-    vi.stubEnv(
-      'RD_CRM_UNIDADES_POR_CIDADE',
-      JSON.stringify({
-        'Recife e região': 'Recife',
-        'João Pessoa e região': 'João Pessoa',
-        'Campina Grande e região': 'Campina Grande',
-        'Belém e região': 'Belém',
-      }),
-    )
     const cidade = CITY_LANDINGS[landing].cidadeNoFormulario
     await actions.submitPropostaRapida({ ...envioB, cidade }, 'token')
     await rodarAfterCrm()
-
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
-    const [formType, data, leadId] = pushLeadMock.mock.calls[0] as [
-      'proposta',
-      Record<string, string>,
-      string,
-    ]
-    expect(formType).toBe('proposta')
-    expect(leadId).toBe('321')
-    expect(data.cidade).toBe(cidade)
-
-    const contato = contatoRd(data)
-    expect(contato.name).toBe('Maria Souza')
-    expect(contato.phones).toEqual([{ phone: '+5581999501388', type: 'mobile' }])
-    expect(contato.emails).toEqual([])
-
-    const negocio = negocioRd(formType, data, leadId, configRd())
-    expect(negocio.custom_fields).toMatchObject({ id_lead_site: '321', unidade_semog: unidade })
-    expect(String(negocio.custom_fields.dados_proposta)).toContain('testeFormulario: b')
+    const [, params] = insert()
+    expect(params[1]).toMatchObject({
+      nome: 'Maria Souza',
+      telefone: '+5581999501388',
+      cidade,
+      testeFormulario: 'b',
+    })
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it.each(PRACAS)('$landing: o e-mail vai a $para com nome, WhatsApp, cidade e a variante', async ({
@@ -190,28 +155,6 @@ describe('envio do braço b', () => {
     expect(texto).toContain('+5581999501388')
     expect(texto).toContain(cidade)
     expect(texto).toContain('Teste A/B do formulário (variante)')
-  })
-
-  it('no Exact a origem diz que veio da landing, não do botão de WhatsApp', async () => {
-    await actions.submitPropostaRapida(envioB, 'token')
-    await rodarAfterCrm()
-
-    const [, data] = pushLeadMock.mock.calls[0] as [string, Record<string, string>]
-    const { lead } = mapLead('proposta', data, 'sdr@example.com')
-    expect(lead.description).toContain('formulário curto da landing de cidade (teste A/B)')
-    expect(lead.description).not.toContain('botão de WhatsApp')
-    expect(lead.description).toContain('sem e-mail nem tipo')
-  })
-
-  it('no Exact, com condomínio informado, a origem não diz que veio só com nome e WhatsApp', async () => {
-    await actions.submitPropostaRapida({ ...envioB, nomeCondominio: 'Ed. Aurora' }, 'token')
-    await rodarAfterCrm()
-
-    const [, data] = pushLeadMock.mock.calls[0] as [string, Record<string, string>]
-    expect(data.nomeCondominio).toBe('Ed. Aurora')
-    const { lead } = mapLead('proposta', data, 'sdr@example.com')
-    expect(lead.description).not.toMatch(/só com nome/)
-    expect(lead.description).toContain('se informado, condomínio')
   })
 
   it('Turnstile recusado não grava nada (as proteções valem para o b)', async () => {

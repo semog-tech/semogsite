@@ -115,7 +115,20 @@ Em **dev/preview**, use as chaves de teste oficiais da Cloudflare (sempre passam
 checagem real — já estão em `.env.example`). Em **produção**, crie um site em
 dash.cloudflare.com → Turnstile → Add site e use as chaves reais geradas lá.
 
-### Exact Spotter — CRM (opcional; sem elas a integração fica desligada)
+### Envios RD/CRM do servidor desativados — 11/12/2026
+
+O formulário grava no CMS e envia os mesmos e-mails, sem API Marketing nem
+criação/conciliação no RD CRM. Não provisionar `RD_MARKETING_API_KEY`, `RD_CRM_*`
+ou credenciais Exact para o site. O loader público RD e a captura nativa no
+navegador continuam ativos. O cron diário de Google Ads, inclusive os marcos RD
+dos leads históricos com `crm_deal_id`, permanece. O cron horário de retry foi
+removido; chamadas antigas autenticadas recebem 410. Dados e colunas das filas
+foram preservados. Detalhes: [rd-station.md](rd-station.md).
+
+As duas subseções seguintes registram a configuração **legada**, sem efeito
+no formulário atual. Configurar essas envs não reativa o envio no servidor.
+
+### Legado: Exact Spotter — CRM
 
 | Variável | Obrigatório | Client-exposed | Descrição |
 |---|---|---|---|
@@ -140,7 +153,7 @@ consultar a fila. O envio no submit continua respeitando a flag; só o retry age
 Detalhes do contrato da API — que diverge do PDF oficial da Exact — em
 `scripts/probe-exact-create-lead.ts`.
 
-### Provedor de CRM: Exact → RD Station CRM v2
+### Legado: provedor de CRM Exact → RD Station CRM v2
 
 `CRM_PROVIDER=exact|rdstation` seleciona o único destino. Ausente mantém Exact; valor inválido
 falha fechado e aparece no Sentry. A API do Exact e seu mapeamento continuam intactos. O

@@ -15,7 +15,6 @@
 
 import * as Sentry from '@sentry/nextjs'
 import { cookies, headers } from 'next/headers'
-import { after } from 'next/server'
 import { EXPERIENCE_EVENT } from '@/data/experienceEvent'
 import ContactAutoReply from '@/emails/ContactAutoReply'
 import ContactNotification from '@/emails/ContactNotification'
@@ -24,9 +23,7 @@ import { consentimentoDeAnuncio, paisDaRequisicao } from '@/lib/adsConsent'
 import { ATTRIBUTION_COOKIE } from '@/lib/attribution'
 import { clienteIp } from '@/lib/clienteIp'
 import { CONSENT_COOKIE_NAME } from '@/lib/consent'
-import { enviarLeadAoCrm, relatarErroCrm } from '@/lib/crm/send-lead'
 import { pool, query } from '@/lib/db'
-import { isExactEligible } from '@/lib/exact/map-lead'
 import { validarLotacaoExperience } from '@/lib/experienceLotacao'
 import type {
   ContatoValues,
@@ -52,8 +49,6 @@ import { camposDaOrigem, resolverOrigem } from '@/lib/origemDoLead'
 import { type ChaveDaProposta, propostaRecenteDoMesmoPedido } from '@/lib/propostaDuplicada'
 import { gerarProtocolo } from '@/lib/protocolo'
 import { rateLimit } from '@/lib/rate-limit'
-import { agendarConversaoMarketing } from '@/lib/rdMarketing/fila'
-import { type ConversaoMarketing, montarConversaoMarketing } from '@/lib/rdMarketing/payload'
 import { type SendMailArgs, sendMail } from '@/lib/sendgrid'
 import { verifyTurnstile } from '@/lib/turnstile'
 
@@ -233,7 +228,7 @@ type LinhaDeLead = {
   email: string | null
   adsConsent: string
   notificadoPara: string | null
-  rdMarketing: ConversaoMarketing | null
+  rdMarketing: null
 }
 
 const COLUNAS_DO_LEAD =
@@ -451,15 +446,6 @@ function montarLeadData(
   return leadData
 }
 
-/** CRM é best-effort: falha registrada/Sentry, sem erro para quem preencheu. */
-async function enviarAoCrm(
-  formType: FormType,
-  leadData: Record<string, string>,
-  leadRowId: string,
-): Promise<void> {
-  await enviarLeadAoCrm(formType, leadData, leadRowId)
-}
-
 /** O que os e-mails de uma submissão precisam saber, já decidido antes do INSERT. */
 type EmailsDoEnvio = {
   envio: Envio
@@ -601,7 +587,7 @@ async function barrarAbuso(
   return null
 }
 
-/** A linha de `cms.leads` pronta para gravar, e o que o CRM e os e-mails reaproveitam dela. */
+/** A linha de `cms.leads` pronta para gravar, e o que os e-mails reaproveitam dela. */
 type Preparo = {
   linha: LinhaDeLead
   leadData: Record<string, string>
@@ -652,13 +638,8 @@ async function prepararLinha(
     email: email ?? null,
     adsConsent,
     notificadoPara: notifyTo?.join(', ') ?? null,
-    rdMarketing: process.env.RD_MARKETING_API_KEY?.trim()
-      ? montarConversaoMarketing(formType, leadData, {
-          cookies: jar,
-          atribuicao: origem.atribuicao,
-          permitido: adsConsent === 'granted',
-        })
-      : null,
+    // Integração de servidor RD desativada; nenhum snapshot novo entra na fila.
+    rdMarketing: null,
   }
   return { linha, leadData, attributionFields, notifyTo, email }
 }
@@ -720,14 +701,14 @@ async function tentarGravar(linha: LinhaDeLead): Promise<Gravacao> {
 
 /**
  * O que quem recebe o e-mail de socorro precisa fazer à mão. Cada item só
- * aparece quando se aplica: o Exact e o Google Ads porque os dois crons partem
+ * aparece quando se aplica: o Google Ads porque seu cron parte
  * da linha em `cms.leads`; a vaga porque a lotação do Experience é contada no
  * banco.
  *
  * **"Falhou ou não pôde ser confirmada", e não "não foi gravado".** Se a
  * conexão cai depois do COMMIT e antes da resposta, a linha existe e o site
  * recebe erro mesmo assim. O e-mail não pode afirmar que é o único registro:
- * manda conferir no banco antes de cadastrar, para não duplicar no Exact.
+ * manda conferir no banco antes de registrar o mesmo pedido novamente.
  */
 function avisosDoLeadNaoGravado({ envio, leadData }: EmailsDoEnvio): string[] {
   const avisos = [
@@ -736,11 +717,6 @@ function avisosDoLeadNaoGravado({ envio, leadData }: EmailsDoEnvio): string[] {
   if (envio.formType === 'experience') {
     avisos.push(
       'A vaga NÃO foi confirmada: confira no banco se a inscrição entrou e se ainda há vaga, e responda à pessoa.',
-    )
-  }
-  if (isExactEligible(envio.formType, leadData)) {
-    avisos.push(
-      'O site não enviou este lead ao Exact, e o cron só retenta o que está no banco: confira no banco antes de cadastrar no Exact à mão, para não duplicar.',
     )
   }
   if (extractLeadColumns(leadData).gclid) {
@@ -813,13 +789,13 @@ async function socorrerLeadNaoGravado(
 }
 
 /**
- * Lead gravado: CRM (só captação) e e-mails, os dois best-effort.
+ * Lead gravado: mantém os e-mails; nenhum envio ao RD é agendado.
  *
  * **Proposta curta duplicada** — de uma proposta das últimas 24 h com o mesmo
  * telefone, a MESMA cidade e, se a curta informou o condomínio, o mesmo
  * condomínio (sem acento e sem caixa; ver `@/lib/propostaDuplicada`) — é
  * gravada e responde `ok: true` como qualquer outra, mas para depois do INSERT:
- * sem card no Exact, porque ele já existe pela anterior, e sem e-mail interno,
+ * sem e-mail interno,
  * porque a regional já recebeu o da anterior, com mais campos — um segundo
  * aviso do mesmo pedido é o que faria dois consultores ligarem para o mesmo
  * síndico. Por isso a linha grava `notificado_para` nulo. A curta não pergunta
@@ -834,37 +810,20 @@ async function concluirLeadGravado(
   const duplicaDe = emails.leadData[DUPLICA_DE_FIELD]
   if (duplicaDe) {
     console.info(
-      `[submit-form] proposta curta ${leadRowId ?? '?'} repete o lead ${duplicaDe}: sem card no Exact nem e-mail.`,
+      `[submit-form] proposta curta ${leadRowId ?? '?'} repete o lead ${duplicaDe}: sem novo e-mail.`,
     )
     return RECEBIDO
   }
 
   await enviarEmails(emails)
-  if (leadRowId && isExactEligible(emails.envio.formType, emails.leadData)) {
-    try {
-      after(async () => {
-        try {
-          await enviarAoCrm(emails.envio.formType, emails.leadData, leadRowId)
-        } catch (err) {
-          await relatarErroCrm(err, leadRowId)
-        }
-      })
-    } catch (err) {
-      // Falha de agendamento não invalida proposta salva/e-mail; cron assume o envio.
-      await relatarErroCrm(err, leadRowId)
-    }
-  }
-  agendarConversaoMarketing(leadRowId)
   return RECEBIDO
 }
 
 /**
  * O pipeline comum a todos os formulários, depois da validação: rate limit →
- * Turnstile → grava em `cms.leads` (via `pg`, `@/lib/db`) → e-mail
- * → agenda CRM (só captação) e conversão Marketing após a resposta. Os três
- * últimos são best-effort.
+ * Turnstile → grava em `cms.leads` (via `pg`, `@/lib/db`) → e-mails best-effort. RD Marketing e RD CRM não participam do servidor.
  *
- * **Nunca lança** — cada etapa arriscada (Turnstile, DB, Exact, SendGrid) fica
+ * **Nunca lança** — cada etapa arriscada (Turnstile, DB, SendGrid) fica
  * atrás de um `try/catch` que devolve um `{ ok: false, message }` genérico em
  * vez de deixar o erro subir.
  *
@@ -898,7 +857,7 @@ async function processarEnvio(envio: Envio, turnstileToken: string): Promise<Sub
  * entrega ao pipeline comum (`processarEnvio`).
  *
  * A inscrição do Experience passa pelo mesmo pipeline, mas **nunca** chega ao
- * CRM: `isExactEligible` a barra (evento é relacionamento, não captação).
+ * CRM: nenhum formulário envia ao RD pelo servidor.
  */
 export async function submitForm(
   formType: FormType,

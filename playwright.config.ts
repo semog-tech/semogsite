@@ -69,6 +69,9 @@ export default defineConfig({
       SENDGRID_API_KEY: '',
       CONTACT_TO: '',
       EXACT_SPOTTER_TOKEN: '',
+      RD_MARKETING_API_KEY: '',
+      SITE_API_ATIVO: 'false',
+      CLOUDFLARE_WORKERS: 'false',
     },
   },
 })
