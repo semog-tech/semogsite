@@ -1,0 +1,11 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Regras do semogsite. O resto (rascunho, agenda semanal, agrupamento) vem de semog-tech/renovate-config. Cobre pnpm, Dockerfile e workflows.",
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/__tests__/**",
+    "**/test/**",
+    "**/tests/**",
+    "**/__fixtures__/**"
+  ]
+}
