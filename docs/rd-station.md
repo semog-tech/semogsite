@@ -1,5 +1,36 @@
 # RD Station Marketing no site
 
+## Contrato atual — 11/12/2026
+
+Por decisão de Leandro, o servidor do site mantém gravação em `cms.leads`,
+notificação interna e resposta automática por e-mail. Não agenda conversão na
+API Marketing nem cria/concilia contato ou negociação no RD CRM, mesmo se as
+credenciais antigas ainda estiverem configuradas. Novos pedidos gravam
+`rd_marketing_payload=NULL`; as filas antigas e seus dados permanecem guardados,
+sem consumidor automático. Nenhuma coluna ou registro foi apagado.
+
+O cron horário de recuperação saiu do `vercel.json`. As rotas antigas
+`push-crm-leads` e `push-exact-leads` autenticam e respondem 410, sem consultar
+banco ou disparar retry. O cron diário `upload-ads-conversions` permanece:
+conversões de formulário e marcos **RD — Proposta enviada/Ganho** dos leads
+antigos com `crm_deal_id` continuam elegíveis. Sem vínculo com negociação RD,
+os novos leads deixam de gerar esses marcos; essa consequência foi confirmada
+por Leandro. Não esvaziar filas, zerar tentativas ou apagar `crm_deal_id`.
+
+O loader RD no navegador e a captura nativa dos formulários comerciais
+continuam como descritos abaixo. A decisão não desliga esse caminho; ela retira
+somente os envios do servidor. `RD_MARKETING_API_KEY` não é usada pelo loader e
+deixa de ser necessária no runtime. Os templates, destinatários, protocolo e
+deduplicação dos e-mails foram preservados; saiu apenas o aviso de socorro que
+prometia retry/cadastro no CRM.
+
+Os módulos `src/lib/crm`, `src/lib/exact` e `src/lib/rdMarketing/{client,fila,payload}`
+permanecem como legado testado para eventual reativação, sem chamador no pipeline
+do formulário ou nos crons ativos. Não remover dados/colunas para limpar esse código.
+
+As seções históricas sobre API Marketing/filas abaixo não autorizam reativar o
+envio no servidor. Reativação exige nova decisão de produto.
+
 ## Captura comercial pelo navegador — 17/11/2026
 
 Por decisão de produto, `PropostaForm` (completo em `/proposta` e compacto nas

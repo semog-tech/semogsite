@@ -119,7 +119,20 @@ Em **dev/preview**, use as chaves de teste oficiais da Cloudflare (sempre passam
 checagem real — já estão em `.env.example`). Em **produção**, crie um site em
 dash.cloudflare.com → Turnstile → Add site e use as chaves reais geradas lá.
 
-### Exact Spotter — CRM (opcional; sem elas a integração fica desligada)
+### Envios RD/CRM do servidor desativados — 11/12/2026
+
+O formulário grava no CMS e envia os mesmos e-mails, sem API Marketing nem
+criação/conciliação no RD CRM. Não provisionar `RD_MARKETING_API_KEY`, `RD_CRM_*`
+ou credenciais Exact para o site. O loader público RD e a captura nativa no
+navegador continuam ativos. O cron diário de Google Ads, inclusive os marcos RD
+dos leads históricos com `crm_deal_id`, permanece. O cron horário de retry foi
+removido; chamadas antigas autenticadas recebem 410. Dados e colunas das filas
+foram preservados. Detalhes: [rd-station.md](rd-station.md).
+
+As duas subseções seguintes registram a configuração **legada**, sem efeito
+no formulário atual. Configurar essas envs não reativa o envio no servidor.
+
+### Legado: Exact Spotter — CRM
 
 | Variável | Obrigatório | Client-exposed | Descrição |
 |---|---|---|---|
@@ -138,13 +151,13 @@ depois de gravar em `cms.leads`. Falha do CRM não derruba o formulário — fic
 no minuto 15 de cada hora (`15 * * * *`, UTC), até 5 tentativas de envio.
 O endpoint antigo `/api/cron/push-exact-leads` é um alias que também respeita `CRM_PROVIDER`.
 
-**Desde 05/11/2026 (virada para o RD) o cron não chama mais o Exact.** Com `CRM_PROVIDER`
-em `exact` (ou ausente, que cai em `exact`), ele responde 200 com `exact: 'desligado'` sem
-consultar a fila. O envio no submit continua respeitando a flag; só o retry agendado parou.
+**Histórico:** em 05/11/2026 o retry Exact foi retirado; em 11/12/2026 saiu também
+o envio ao CRM/Marketing pelo servidor. Os dois endpoints antigos autenticados agora
+respondem 410, e o formulário não consulta o provedor.
 Detalhes do contrato da API — que diverge do PDF oficial da Exact — em
 `scripts/probe-exact-create-lead.ts`.
 
-### Provedor de CRM: Exact → RD Station CRM v2
+### Legado: provedor de CRM Exact → RD Station CRM v2
 
 `CRM_PROVIDER=exact|rdstation` seleciona o único destino. Ausente mantém Exact; valor inválido
 falha fechado e aparece no Sentry. A API do Exact e seu mapeamento continuam intactos. O
@@ -388,10 +401,10 @@ desligar no meio de uma consulta leva a pessoa ao WhatsApp.
 | Variável | Onde | Efeito |
 | --- | --- | --- |
 | `NEXT_PUBLIC_RD_TRACKING_SCRIPT_URL` | build (público, não é segredo) | URL completa do loader da conta. Ausente ou fora do formato `https://d335luupugsy2.cloudfront.net/js/loader-scripts/<id>-loader.js` não carrega nada. Só mede em `semog.com.br`/`www`. |
-| `RD_MARKETING_API_KEY` | servidor, só Production | Conversão de proposta/contato comercial pela API. Vazia = nada é enviado e o pedido não guarda snapshot (sem backfill depois). Nunca `NEXT_PUBLIC`. |
+| `RD_MARKETING_API_KEY` | legado, não provisionar | Envio pelo servidor desativado em 11/12/2026. A chave não é usada pelo loader; novos pedidos guardam snapshot nulo mesmo se ela ainda existir no ambiente. |
 
-Ligar a chave só depois da migração `rd-marketing` e de conferir o painel. Detalhes, CSP e
-regras do painel em `docs/rd-station.md`.
+O loader público permanece; API Marketing, criação no CRM e retry do servidor estão
+retirados. Detalhes, CSP e histórico em `docs/rd-station.md`.
 
 ### Sentry (opcional)
 

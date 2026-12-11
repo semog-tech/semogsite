@@ -154,7 +154,7 @@ describe('submitForm — inscrição do Experience', () => {
     expect(createLeadMock).not.toHaveBeenCalled()
   })
 
-  it('controle: proposta continua indo pro Exact pelo mesmo caminho', async () => {
+  it('proposta também mantém o CRM desativado', async () => {
     createLeadMock.mockResolvedValue(51199001)
     createPersonMock.mockResolvedValue(undefined)
 
@@ -174,7 +174,7 @@ describe('submitForm — inscrição do Experience', () => {
     expect(result.ok).toBe(true)
     expect(createLeadMock).not.toHaveBeenCalled()
     await rodarAfterCrm()
-    expect(createLeadMock).toHaveBeenCalledTimes(1)
+    expect(createLeadMock).not.toHaveBeenCalled()
   })
 
   it('a confirmação enviada é a do evento, não o auto-reply genérico do site', async () => {

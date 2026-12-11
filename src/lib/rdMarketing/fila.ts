@@ -1,3 +1,4 @@
+/** Legado: envio RD/CRM do servidor retirado em 11/12/2026; reativar exige decisão de produto. */
 import 'server-only'
 
 import * as Sentry from '@sentry/nextjs'

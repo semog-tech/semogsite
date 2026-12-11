@@ -10,8 +10,8 @@ duas versões, e cada visitante vê uma delas:
 | `b` | `PropostaCurtaForm` | nome, WhatsApp, condomínio (opcional) | `submitPropostaRapida`, a mesma da triagem do WhatsApp |
 
 Nos dois a cidade vai oculta, preenchida pela landing, e os dois têm Turnstile, rate limit e
-o mesmo pipeline (`cms.leads` como `form = 'proposta'`, e-mail ao comercial da cidade, CRM com
-a Unidade derivada da cidade). O `b` ainda passa pela deduplicação por telefone da proposta
+o mesmo pipeline (`cms.leads` como `form = 'proposta'` e e-mail ao comercial da cidade).
+Desde 11/12/2026, nenhum dos dois é enviado ao RD pelo servidor. O `b` ainda passa pela deduplicação por telefone da proposta
 curta e grava `variante = 'contato-rapido'` e um protocolo, que a tela não mostra.
 
 ## Como funciona
@@ -34,9 +34,8 @@ curta e grava `variante = 'contato-rapido'` e um protocolo, que a tela não most
 - **Lead**: `cms.leads.data->>'testeFormulario'` (`a` ou `b`). Sem migração: é mais um campo
   do `data`, que já guarda os campos do formulário. Lead sem a chave não passou pelo teste
   (outra página, triagem do WhatsApp, ou antes do início).
-- **E-mail interno e CRM**: o e-mail mostra "Teste A/B do formulário (variante)"; no RD a
-  variante sai em `dados_proposta` (`testeFormulario: b`); no Exact a descrição do `b` diz
-  que veio do formulário curto da landing.
+- **E-mail interno**: mostra "Teste A/B do formulário (variante)". Não há envio
+  de variante ao RD CRM pelo servidor desde 11/12/2026.
 - **GA4**: o mesmo `generate_lead` de sempre, com o parâmetro `teste_formulario` (`a` ou `b`);
   o `b` leva também `variante: contato-rapido`, como a triagem. A conversão importada no
   Google Ads continua sendo o `generate_lead`, sem filtro novo. Para o parâmetro aparecer nos
@@ -51,40 +50,21 @@ curta e grava `variante = 'contato-rapido'` e um protocolo, que a tela não most
   `variante: contato-rapido`). Qualquer relatório que agrupe por `variante` mistura os dois
   caminhos: separe sempre por `data->>'testeFormulario'` (no GA4, `teste_formulario`). Lead
   da triagem não tem `testeFormulario`.
-- **RD Marketing não serve para comparar as variantes.** Os dois braços chegam ao Marketing
-  por caminhos diferentes:
-  - o `a` é capturado no navegador pelo script do RD (`permitirCapturaRd`), que identifica o
-    lead pelo e-mail. Ele só roda se o visitante não recusou cookies de análise ou de
-    marketing, e bloqueador de anúncio também o impede;
-  - o `b` não tem e-mail, e o script do RD não o captura. Ele só chega ao Marketing pela
-    conversão do servidor (`montarConversaoMarketing`, a mesma da triagem), que exige
-    `RD_MARKETING_API_KEY` configurada (sem ela a linha grava `rd_marketing_payload` nulo e
-    nada sai). Também depende do consentimento: a escolha de marketing salva pelo visitante;
-    sem escolha salva, a regra de região do `adsConsent` (concede no Brasil e quando o país é
-    desconhecido; nega nos 32 territórios de `consentRegions.ts`). Proposta curta repetida
-    (`duplicaDe`) não gera conversão.
-
-  Por isso a contagem de conversões no RD Marketing pende para um lado por motivo que não é o
-  formulário: sem a chave, o `b` não aparece lá; com ela, os dois são barrados em situações
-  diferentes (bloqueador e recusa no navegador para o `a`, recusa salva ou região para o
-  `b`). **O resultado do teste se lê pelo banco** (`cms.leads`, consultas abaixo), que recebe
-  os dois braços pelo mesmo caminho. O RD CRM recebe os dois do mesmo jeito (pelo servidor) e
-  serve para a qualidade, não para o volume no Marketing.
-- **Depois do primeiro lead `b` real**, confira a linha dele:
-
-  ```sql
-  select id, created_at, data->>'cidade' as cidade,
-         rd_marketing_payload is not null as tem_conversao_marketing,
-         rd_marketing_status, rd_marketing_error, rd_marketing_enviado_em
-  from cms.leads
-  where form = 'proposta' and data->>'testeFormulario' = 'b'
-  order by created_at desc
-  limit 5;
-  ```
-
-  Esperado com a chave configurada: `tem_conversao_marketing = true` e, em minutos,
-  `rd_marketing_status = 'enviado'`. `false` com a chave ligada é recusa de consentimento ou
-  proposta repetida; `erro`/`esgotado` pede leitura do `rd_marketing_error`.
+- **RD não serve para comparar as variantes depois de 11/12/2026.** O `a`
+  continua elegível à captura nativa pelo loader no navegador, sujeita a consentimento
+  e bloqueadores. O `b`, sem e-mail, não é capturado por esse script; seu antigo caminho
+  pela API Marketing do servidor foi retirado. Ele agora chega somente ao CMS e ao
+  e-mail interno. Nenhum dos braços cria negociação no RD CRM pelo servidor.
+- **Volume e qualidade passam pelo CMS/e-mail.** Compare o volume nas consultas abaixo.
+  Para qualidade (contato válido, proposta enviada, ganho), o comercial precisa registrar
+  o desfecho de cada pedido e vinculá-lo ao ID/variante do CMS ou e-mail. Hoje não há
+  essa medida estruturada no site: sem avaliação manual identificável, o teste mede
+  somente volume e não permite concluir que uma variante traz leads melhores.
+  Negócios antigos já vinculados ao RD podem continuar avançando, mas não formam uma
+  amostra comparável dos novos envios dos dois braços.
+- **Depois de um lead `b` real**, confira `testeFormulario`, cidade, telefone e
+  `notificado_para` em `cms.leads`, além da notificação interna. Novos envios têm
+  `rd_marketing_payload=NULL`; isso é o comportamento esperado, não falha de envio.
 
 ## Como ler o resultado
 
@@ -128,8 +108,9 @@ select a, b, round(((b - a) / nullif(sqrt(a + b), 0))::numeric, 2) as z from n;
 ```
 
 Volume não é tudo: o `b` chega sem e-mail e sem tipo de condomínio. Antes de decidir, compare
-no RD quantos negócios de cada variante avançaram (filtro por `dados_proposta` contendo
-`testeFormulario: a` ou `b`).
+os desfechos que o comercial registrou a partir dos IDs e variantes do CMS/e-mail.
+Sem esse registro manual comparável, reporte somente volume; não use avanço no RD como
+medida de qualidade dos novos envios.
 
 ## Como encerrar
 
@@ -142,8 +123,5 @@ no RD quantos negócios de cada variante avançaram (filtro por `dados_proposta`
    (`submit-form.ts`), a prop `testeFormulario` do `PropostaForm`, os testes
    `tests/int/teste-formulario*.int.spec.*` e este documento (com a linha que aponta para ele
    no `AGENTS.md`).
-3. Se o `b` vencer, ajuste a linha de origem do Exact (`linhaDoFormulario` em
-   `src/lib/exact/map-lead.ts`): sem `testeFormulario`, o formulário curto da landing
-   passaria a ser descrito como "contato rápido pelo botão de WhatsApp".
-4. As linhas antigas de `cms.leads` ficam com a chave no `data`, o que não atrapalha nada. O
+3. As linhas antigas de `cms.leads` ficam com a chave no `data`, o que não atrapalha nada. O
    cookie `semog-form-ab` expira sozinho em até 90 dias.

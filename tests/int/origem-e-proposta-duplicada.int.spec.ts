@@ -350,7 +350,7 @@ describe('proposta rápida duplicada', () => {
     await submitPropostaRapida({ ...rapida, cidade: 'Belém e região' }, 'token')
 
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
     expect(sendMailMock).toHaveBeenCalled()
     expect(paramsDoInsert()[5]).toBe('galvao@semog.com.br')
   })
@@ -361,7 +361,7 @@ describe('proposta rápida duplicada', () => {
     await submitPropostaRapida({ ...rapida, nomeCondominio: 'Edifício Aurora' }, 'token')
 
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it('mesmo condomínio escrito sem acento e em outra caixa é duplicada', async () => {
@@ -381,14 +381,14 @@ describe('proposta rápida duplicada', () => {
     expect(dataDoInsert().duplicaDe).toBeUndefined()
   })
 
-  it('fora de 24 h: segue como lead novo, com card e e-mail', async () => {
+  it('fora de 24 h: segue como lead novo, com e-mail', async () => {
     anterior('+5583999501388', 25)
 
     const r = await submitPropostaRapida(rapida, 'token')
 
     expect(r.ok).toBe(true)
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
     expect(sendMailMock).toHaveBeenCalled()
   })
 
@@ -413,7 +413,7 @@ describe('proposta rápida duplicada', () => {
     await submitPropostaRapida(rapida, 'token')
 
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it('anterior que já era duplicada não é alvo: a ligação aponta para o lead original', async () => {
@@ -434,7 +434,7 @@ describe('proposta rápida duplicada', () => {
 
     expect(r.ok).toBe(true)
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it('a busca só roda depois do Turnstile', async () => {
@@ -452,7 +452,7 @@ describe('proposta rápida duplicada', () => {
     await submitForm('proposta', proposta, 'token')
 
     expect(dataDoInsert().duplicaDe).toBeUndefined()
-    expect(pushLeadMock).toHaveBeenCalledTimes(1)
+    expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
   it('duplicada não é elegível ao Exact, nem pelo cron de retry', () => {
