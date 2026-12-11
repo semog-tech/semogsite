@@ -16,9 +16,11 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "cf:build": "cross-env CLOUDFLARE_WORKERS=true SITE_ALLOW_INDEX=false NEXT_PUBLIC_SENTRY_ENVIRONMENT=preview NEXT_PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA opennextjs-cloudflare build",
+    "cf:build": "node scripts/cloudflare-preview-build.mjs",
+    "cf:build:production": "node scripts/cloudflare-production.mjs",
     "cf:preview": "wrangler dev --ip 127.0.0.1 --port 8787 --test-scheduled",
-    "cf:deploy": "opennextjs-cloudflare deploy",
+    "cf:deploy": "node scripts/cloudflare-preview-deploy.mjs",
+    "cf:deploy:production": "node scripts/cloudflare-production-deploy.mjs",
     "content:build": "node scripts/build-mdx.mjs",
     "postinstall": "node scripts/build-mdx.mjs"
   },
@@ -52,6 +54,7 @@
     "@cloudflare/workers-types": "^5.20261207.1",
     "@mdx-js/mdx": "3.1.1",
     "@playwright/test": "1.58.2",
+    "@sentry/cli": "2.58.6",
     "@tailwindcss/postcss": "^4.3.2",
     "@testing-library/react": "16.3.0",
     "@types/mdx": "2.0.13",
@@ -78,6 +81,9 @@
       "esbuild",
       "unrs-resolver",
       "workerd"
-    ]
+    ],
+    "patchedDependencies": {
+      "@opennextjs/cloudflare@1.20.20": "patches/@opennextjs__cloudflare@1.20.20.patch"
+    }
   }
 }

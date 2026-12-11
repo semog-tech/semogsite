@@ -1,0 +1,41 @@
+diff --git a/dist/cli/build/bundle-server.js b/dist/cli/build/bundle-server.js
+index 67b16cbc4944bd773d2f0b1c9787f258208fc918..c8c83c348ce66c09a1d52893f09baec1dcccff3c 100644
+--- a/dist/cli/build/bundle-server.js
++++ b/dist/cli/build/bundle-server.js
+@@ -96,6 +96,26 @@ export async function bundleServer(buildOpts, projectOpts) {
+     copyPackageCliFiles(packageDistDir, buildOpts);
+     const { appPath, outputDir, monorepoRoot, debug } = buildOpts;
+     const dotNextPath = path.join(outputDir, "server-functions/default", getPackagePath(buildOpts), ".next");
++    // The traced standalone tree omits maps. Keep them beside their chunks
++    // so esbuild can compose Next mappings into the final Worker source map.
++    const nextServer = path.join(buildOpts.appBuildOutputPath, ".next/server");
++    for (const sourceMap of globSync("**/*.map", { cwd: nextServer })) {
++        const destination = path.join(dotNextPath, "server", sourceMap);
++        fs.mkdirSync(path.dirname(destination), { recursive: true });
++        fs.copyFileSync(path.join(nextServer, sourceMap), destination);
++    }
++    // Next chunk debug IDs all resolve to the same final Worker filename.
++    // Remove only their registration preamble, preserving map line offsets;
++    // the final artifact receives its own debug ID after Wrangler bundling.
++    for (const serverFile of globSync("**/*.js", { cwd: path.join(dotNextPath, "server") })) {
++        const file = path.join(dotNextPath, "server", serverFile);
++        const code = fs.readFileSync(file, "utf-8");
++        const end = code.indexOf("\n");
++        const preamble = code.slice(0, end);
++        if (end > 0 && preamble.startsWith(";!function(){try") && /_sentryDebugIds|_debugIds/.test(preamble)) {
++            fs.writeFileSync(file, preamble.replace(/[^\r]/g, " ") + code.slice(end));
++        }
++    }
+     const serverFiles = path.join(dotNextPath, "required-server-files.json");
+     const nextConfig = JSON.parse(fs.readFileSync(serverFiles, "utf-8")).config;
+     const useTurbopack = buildHelper.getBundlerRuntime(buildOpts) === "turbopack";
+@@ -128,6 +148,9 @@ export async function bundleServer(buildOpts, projectOpts) {
+         minifyIdentifiers: false,
+         minifySyntax: projectOpts.minify && !debug,
+         legalComments: "none",
++        // Preserve mappings through the final Wrangler bundle for server errors.
++        sourcemap: true,
++        sourcesContent: true,
+         metafile: true,
+         // Next traces files using the default conditions from `nft` (`node`, `require`, `import` and `default`)
+         //

@@ -2,7 +2,7 @@
 
 Status: homologação publicada em **https://semogsite-preview.semog-ops.workers.dev**.
 Workers Paid ativado por Leandro em 08/12/2026; erro 100328 superado.
-**DNS, domínio principal, Vercel e crons de produção preservados. Corte pendente.**
+**Atualizado em 11/12: DNS ainda na Vercel; corte pendente de revisão final e validação do artefato definitivo. A seção de 11/12 abaixo prevalece sobre o histórico.**
 
 ## Plano e esforço
 
@@ -394,3 +394,74 @@ foi desligada, nenhum DNS foi alterado e nenhuma assinatura adicional foi criada
 - [Images: preços](https://developers.cloudflare.com/images/pricing/)
 - [Sentry: Next.js no Cloudflare](https://docs.sentry.io/platforms/javascript/guides/cloudflare/frameworks/nextjs/)
 - [Cloudflare: cabeçalhos e IP](https://developers.cloudflare.com/fundamentals/reference/http-headers/)
+
+
+## Preparação do corte — 11/12/2026
+
+### Estado vigente
+
+A PR #37 removeu a integração RD pelo servidor (Marketing, criação/reconciliação e
+retry de CRM), preservando o loader e a captura nativa no navegador e os dados
+históricos usados por Ads. Só permanece o cron Ads `0 6 * * *` UTC; não reativar
+`15 * * * *`. Nenhum lead real ou e-mail a cliente foi criado nos ensaios.
+
+As credenciais foram provisionadas no Worker `semogsite`, ainda sem domínio,
+workers.dev ou cron. O Hyperdrive `c4e48034ee614c47bfdd23201b9a166e` conecta
+`cms_user` diretamente ao Supabase, TLS `verify-full` com CA e cache desligado.
+A senha de `cms_user` foi rotacionada com retorno ensaiado; a Vercel foi promovida
+com a mesma senha. O deploy coerente para retorno é
+`dpl_yJgL54xqZgSDSoPg6yisW4XDvox6`. Não promover um deploy antigo que contenha a
+senha anterior. Os segredos ficam no cofre/Keychain e nos bindings, fora do Git.
+
+Foram confirmados no serviço remoto: transação mantendo a conexão/TLS e rollback
+sem tabela residual; falhas e recuperação de filas em schema sintético, inclusive
+interrupção após resposta, espera e concorrência sem duplicação; Google OAuth
+delegado e leitura de Ads sem subir conversão. Worker e schema de teste removidos.
+A prova de fila documenta o comportamento anterior à retirada RD; não autoriza
+reativar esse envio. SendGrid foi conferido por leitura do remetente verificado.
+
+Sentry servidor publicou evento `be02ed72ccc74f25bfddb35453a0b257`, ambiente
+`preview`, sem erros de processamento e com frames TypeScript de `submit-form.ts`
+e `db.ts`. O patch OpenNext preserva mapas do servidor; o script injeta/publica
+mapas do bundle exato e o deploy usa `--no-bundle`. Ambiente vazio recebe fallback.
+A captura no error boundary de segmento foi corrigida; falta repetir a prova de
+navegador no artefato definitivo dessa correção antes do corte.
+
+### Publicação e travas
+
+`pnpm cf:build` e `pnpm cf:deploy` são exclusivos de preview. A construção força
+noindex, Turnstile de teste, integrações públicas vazias e 2ª via desligada.
+`pnpm cf:build:production` exige configuração real, token Sentry e Hyperdrive;
+`pnpm cf:deploy:production --stage` publica sem domínio/cron e `--activate` habilita
+os domínios e apenas Ads. Um marcador impede usar o artefato de outro ambiente.
+O workflow deixa de chamar o Deploy Hook Vercel e publica Cloudflare somente após
+CI de push na main, com a variável `CLOUDFLARE_PRODUCTION_ENABLED=true`.
+Ela está **false** até a conclusão do corte. Custo estimado: um job Ubuntu de
+4–6 minutos por publicação; nenhum job novo de PR.
+
+O logo de e-mail é servido internamente com `%40`, incluindo o caminho literal
+`@2x`, preservando 200 e cache sem ciclo de redirects. O entrypoint redireciona
+requisições dinâmicas do apex para www; antes do corte conferir também assets que
+podem ser atendidos diretamente pelo binding, e aplicar regra de redirect na zona
+se necessário. Certificado universal ativo cobre apex e www.
+
+### Retorno e portões restantes
+
+Snapshots, provas e script privado `rollback-dns.py` estão em
+`~/.local/share/semogsite-cloudflare/2026-12-11/` (diretório 700/arquivos 600).
+`--rehearse` reaplicou os registros originais sem alterar o destino e confirmou o
+catálogo. `--execute` desliga cron Worker, remove somente os custom domains do
+semogsite e repõe DNS original; depois conferir Vercel e reconciliar seu cron Ads.
+O ensaio de DNS não equivale a um retorno real depois do corte.
+
+Restam: build definitivo após incorporar #37, prova automática de Sentry navegador,
+revisão independente de #35, CI verde, desativação do deploy/cron Vercel antes do
+merge e ensaio do domínio/redirect. Só então ativar Worker e verificar home,
+proposta, erro seguro do formulário, sitemap, robots, imagens, Sentry e cron.
+Se falhar, retornar primeiro. Manter projeto Vercel existente por pelo menos 48 h
+estáveis, com contagem iniciada no corte real; nenhuma exclusão foi feita.
+
+Portões da preparação: Biome, TypeScript, Server Actions, 1006 testes e 66 e2e
+passaram antes dos últimos ajustes de Sentry/retirada RD; a rodada final deve usar
+a árvore incorporada. A tentativa de execução pesada na 4090 retornou 75 (sem
+resultado), portanto estes comandos rodaram sequencialmente no Mac.

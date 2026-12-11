@@ -7,11 +7,14 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "workers_dev": true,
   "preview_urls": false,
+  "minify": true,
+  "upload_source_maps": true,
   "routes": [],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
-    "html_handling": "none"
+    "html_handling": "none",
+    "run_worker_first": ["/email/semog-logo-claro*"]
   },
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "semogsite-preview" }

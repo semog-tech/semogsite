@@ -1,7 +1,6 @@
-/** Horários UTC, idênticos aos da Vercel. Preview não processa fila de produção. */
+/** Horário UTC do Ads. Retry RD foi aposentado; preview não processa produção. */
 const ROTAS: Record<string, string> = {
   '0 6 * * *': '/api/cron/upload-ads-conversions',
-  '15 * * * *': '/api/cron/push-crm-leads',
 }
 
 export async function executarCron(
@@ -23,6 +22,17 @@ export async function executarCron(
     }),
   )
   // Consumir o corpo também propaga falha de streaming e completa o handler.
-  await resposta.text()
+  const corpo = await resposta.text()
   if (!resposta.ok) throw new Error(`Cron ${rota} falhou: HTTP ${resposta.status}`)
+  // Ads pode responder HTTP 200 com ok:false quando um lote falha. O
+  // agendador precisa registrar essa falha e preservar o retry persistente.
+  const resultado: unknown = JSON.parse(corpo)
+  if (
+    !resultado ||
+    typeof resultado !== 'object' ||
+    !('ok' in resultado) ||
+    resultado.ok !== true
+  ) {
+    throw new Error(`Cron ${rota} não confirmou o processamento`)
+  }
 }

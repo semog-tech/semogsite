@@ -23,12 +23,11 @@ describe('crons Cloudflare', () => {
 
   it.each([
     ['0 6 * * *', '/api/cron/upload-ads-conversions'],
-    ['15 * * * *', '/api/cron/push-crm-leads'],
   ])('despacha %s para a rota autenticada', async (cron, rota) => {
     const fetchNext = vi.fn(async (request: Request) => {
       expect(new URL(request.url).pathname).toBe(rota)
       expect(request.headers.get('authorization')).toBe('Bearer interno')
-      return new Response('ok')
+      return Response.json({ ok: true })
     })
     await executarCron(cron, { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, fetchNext)
     expect(fetchNext).toHaveBeenCalledOnce()
@@ -37,13 +36,29 @@ describe('crons Cloudflare', () => {
   it('propaga erro HTTP e falha de rede para o agendador registrar falha', async () => {
     const env = { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }
     await expect(
-      executarCron('15 * * * *', env, async () => new Response('erro', { status: 502 })),
+      executarCron('0 6 * * *', env, async () => new Response('erro', { status: 502 })),
     ).rejects.toThrow('HTTP 502')
     await expect(
-      executarCron('15 * * * *', env, async () => {
+      executarCron('0 6 * * *', env, async () => {
         throw new Error('rede')
       }),
     ).rejects.toThrow('rede')
+  })
+
+  it('não executa o cron horário de retry RD aposentado', async () => {
+    const fetchNext = vi.fn()
+    await expect(
+      executarCron('15 * * * *', { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, fetchNext),
+    ).rejects.toThrow('Cron desconhecido')
+    expect(fetchNext).not.toHaveBeenCalled()
+  })
+
+  it('registra falha do lote Ads mesmo quando a rota devolve HTTP 200', async () => {
+    await expect(
+      executarCron('0 6 * * *', { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, async () =>
+        Response.json({ ok: false, leads: { ok: false, status: 503 } }),
+      ),
+    ).rejects.toThrow('não confirmou o processamento')
   })
 })
 
