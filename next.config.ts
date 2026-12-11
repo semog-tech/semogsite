@@ -1,4 +1,4 @@
-import { withSentryConfig } from '@sentry/nextjs'
+import { withSentryConfig } from '@sentry/nextjs/config'
 import type { NextConfig } from 'next'
 import path from 'path'
 import { fileURLToPath } from 'url'
@@ -453,7 +453,6 @@ const nextConfig: NextConfig = {
 // `.map` files after uploading them.
 export default withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
-  disableLogger: true,
   org: 'semog',
   project: 'semogsite',
 })

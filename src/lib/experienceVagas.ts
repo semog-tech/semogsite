@@ -1,14 +1,14 @@
 import 'server-only'
 
 import { cache } from 'react'
-import { query } from '@/lib/db'
+import { bancoConfigurado, query } from '@/lib/db'
 import { estadoDaInscricao } from '@/lib/experienceEstado'
 import { validarLotacaoExperience } from '@/lib/experienceLotacao'
 
 /** A capacidade e a contagem pertencem ao banco e são compartilhadas com o app. */
 export const lerEstadoDaInscricao = cache(async () => {
   let lotacao = null
-  if (process.env.DATABASE_URI) {
+  if (bancoConfigurado()) {
     try {
       const { rows } = await query('select * from cms.experience_lotacao()')
       lotacao = validarLotacaoExperience(rows[0])

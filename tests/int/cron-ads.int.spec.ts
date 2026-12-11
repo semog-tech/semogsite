@@ -262,8 +262,8 @@ describe('cron upload-ads-conversions', () => {
   })
 
   it('sem a env var do WhatsApp: pula esse lote sem derrubar o upload dos leads', async () => {
-    // Cenário real do deploy: o código sobe antes da ação de conversão existir
-    // no Ads. O lote de leads (crítico) não pode ser afetado.
+    // A ação WhatsApp foi retirada intencionalmente do Ads em 11/12/2026.
+    // Sem essa configuração, o lote de leads continua funcionando.
     selects([leadComGclid], [cliqueWhatsapp])
     queryMock.mockResolvedValueOnce({ rows: [] }) // UPDATE leads
 

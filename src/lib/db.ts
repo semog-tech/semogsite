@@ -1,12 +1,13 @@
 import 'server-only'
 
+import { getCloudflareContext } from '@opennextjs/cloudflare'
 import { attachDatabasePool } from '@vercel/functions'
 import { Pool, type QueryResultRow } from 'pg'
 import { conexaoComTls } from './db-tls'
 
 /**
- * Pool `pg` sobre o `DATABASE_URI` (o Postgres do Supabase, atrás do HAProxy
- * da VPS) — o único caminho do site até o banco: `submit-form.ts`, os crons do
+ * Pool `pg`: no Worker usa Hyperdrive direto ao Supabase; na Vercel mantém
+ * `DATABASE_URI` (legado atrás do HAProxy). `submit-form.ts`, os crons do
  * Ads e do Exact, o rastreio de WhatsApp e de QR leem e
  * escrevem `cms.*` por aqui. `server-only` garante que este módulo (e a
  * connection string) nunca vá pro bundle do client.
@@ -14,11 +15,12 @@ import { conexaoComTls } from './db-tls'
  * Em transição: com `SITE_API_ATIVO=true`, o rastreio de WhatsApp e de QR
  * passa pela Data API (`siteApi.ts`) em vez deste pool.
  *
- * Singleton em nível de módulo: Next.js reusa o módulo entre invocações de
+ * Na Vercel, singleton em nível de módulo: Next.js reusa o módulo entre invocações de
  * uma mesma instância de servidor (dev com HMR é a exceção — ver
  * `globalThis` abaixo), então criar o `Pool` uma vez aqui e reexportar evita
  * abrir uma conexão nova por request, o que esgotaria rápido as conexões do
- * Supabase.
+ * Supabase. No Worker cada operação obtém seu pool sem reuso de socket;
+ * o pool persistente é responsabilidade do Hyperdrive.
  */
 const globalForPool = globalThis as unknown as { __cmsLeadsPool?: Pool }
 
@@ -55,11 +57,21 @@ const CONEXAO_MS = 8_000
 const CONSULTA_MS = 12_000
 
 function createPool(): Pool {
+  const cloudflare = process.env.CLOUDFLARE_WORKERS === 'true'
+  const hyperdrive = cloudflare ? getCloudflareContext().env.HYPERDRIVE : undefined
+  if (cloudflare && !hyperdrive) {
+    throw new Error('HYPERDRIVE não configurado; Worker não usa o proxy legado da VPS')
+  }
   const newPool = new Pool({
     // TLS verificado (cadeia e nome) contra as raízes da Supabase embutidas em
     // `db-tls.ts`, que também tira da URI qualquer `sslmode` — com ele o `pg`
     // descartaria o objeto `ssl` em silêncio.
-    ...conexaoComTls(process.env.DATABASE_URI),
+    ...(hyperdrive
+      ? { connectionString: hyperdrive.connectionString }
+      : conexaoComTls(process.env.DATABASE_URI)),
+    // Sockets pertencem à requisição no Workers. O Hyperdrive mantém o pool
+    // de origem; cada release fecha a conexão local, inclusive após transação.
+    ...(cloudflare ? { maxUses: 1 } : {}),
     // Pool pequeno: cada instância da função tem o seu, e o Supabase atrás do
     // HAProxy tem poucas conexões para dividir entre todas elas.
     max: 5,
@@ -88,7 +100,7 @@ function createPool(): Pool {
   // instância viva o tempo do ocioso, para o `pg` fechar o client ele mesmo.
   // Fora da Vercel (dev, testes, build — sem `VERCEL_URL`/`VERCEL_REGION`) ele
   // só registra o ouvinte de `release`, que não faz nada.
-  attachDatabasePool(newPool)
+  if (!cloudflare) attachDatabasePool(newPool)
 
   return newPool
 }
@@ -99,10 +111,20 @@ function createPool(): Pool {
  * conexões dos anteriores, que nunca são fechadas). Em produção o módulo só
  * carrega uma vez por instância, então isso é só uma rede de segurança.
  */
-export const pool: Pool = globalForPool.__cmsLeadsPool ?? createPool()
+let poolLegado: Pool | undefined
 
-if (process.env.NODE_ENV !== 'production') {
-  globalForPool.__cmsLeadsPool = pool
+export function getPool(): Pool {
+  if (process.env.CLOUDFLARE_WORKERS === 'true') return createPool()
+  poolLegado ??= globalForPool.__cmsLeadsPool ?? createPool()
+  if (process.env.NODE_ENV !== 'production') globalForPool.__cmsLeadsPool = poolLegado
+  return poolLegado
+}
+
+/** Testes/build sem binding nem URI não consultam Postgres. */
+export function bancoConfigurado(): boolean {
+  if (process.env.DATABASE_URI) return true
+  if (process.env.NEXT_PHASE === 'phase-production-build') return false
+  return process.env.CLOUDFLARE_WORKERS === 'true' && Boolean(getCloudflareContext().env.HYPERDRIVE)
 }
 
 /**
@@ -112,5 +134,5 @@ if (process.env.NODE_ENV !== 'production') {
  * privado, não exposto pelo PostgREST do Supabase — ver `db/leads.sql`).
  */
 export function query<T extends QueryResultRow = QueryResultRow>(text: string, params?: unknown[]) {
-  return pool.query<T>(text, params)
+  return getPool().query<T>(text, params)
 }

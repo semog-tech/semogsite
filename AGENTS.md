@@ -67,10 +67,7 @@ papel de cada arquivo: `docs/DEPLOY.md`, seção 3.
 
 ## Deploy e fronteiras
 
-- Merge na `main` publica a produção: o workflow `deploy-producao.yml` chama o Deploy Hook da
-  Vercel, porque o push da `main` deixou de chegar pela integração Git. O `vercel.json` desliga o
-  deploy da `main` pela integração; mexer só numa das duas metades deixa a produção sem deploy ou
-  com deploy em dobro.
+- Após o corte, merge na `main` publica Workers via `deploy-producao.yml`, somente depois da CI e com `CLOUDFLARE_PRODUCTION_ENABLED=true`. Com a variável desligada o job falha explicitamente e preserva a produção Vercel. O job usa o ambiente GitHub `Production` restrito à `main`; retorno desliga a variável antes de restaurar DNS. O Deploy Hook Vercel legado não é chamado por este workflow.
 - O cron diário (`vercel.json`) sobe conversões ao Google Ads, inclusive marcos RD de leads
   históricos com `crm_deal_id`. Não há cron de envio/retry ao CRM desde 11/12/2026.
 - O servidor grava no CMS e envia e-mails, sem API Marketing nem criação/conciliação no RD CRM.
@@ -102,3 +99,13 @@ papel de cada arquivo: `docs/DEPLOY.md`, seção 3.
   `docs/superpowers/specs/`
 - Por que o portão de Server Actions é do jeito que é: cabeçalho de
   `scripts/check-use-server-exports.mjs`
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

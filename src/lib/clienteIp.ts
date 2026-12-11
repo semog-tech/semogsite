@@ -2,8 +2,9 @@ import 'server-only'
 import { headers } from 'next/headers'
 
 /**
- * IP do cliente a partir de `x-forwarded-for` (Vercel/proxies padrão
- * preenchem esse header; primeiro valor da lista é o cliente original).
+ * No Worker, usa `cf-connecting-ip`, sobrescrito pela Cloudflare. O primeiro
+ * `x-forwarded-for` pode ter sido fornecido pelo visitante nesse runtime.
+ * Na Vercel mantém `x-forwarded-for`, normalizado pela plataforma.
  * `undefined` se ausente (ex.: `next dev` sem proxy na frente) — quem chama
  * cai pro fallback `'anon'` do rate limit.
  *
@@ -12,6 +13,9 @@ import { headers } from 'next/headers'
  */
 export async function clienteIp(): Promise<string | undefined> {
   const headerList = await headers()
+  if (process.env.CLOUDFLARE_WORKERS === 'true') {
+    return headerList.get('cf-connecting-ip')?.trim() || undefined
+  }
   const forwardedFor = headerList.get('x-forwarded-for')
   if (!forwardedFor) return undefined
   return forwardedFor.split(',')[0]?.trim() || undefined

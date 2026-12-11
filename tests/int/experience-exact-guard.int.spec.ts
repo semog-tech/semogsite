@@ -69,7 +69,7 @@ vi.mock('@/lib/exact/client', () => ({
  */
 vi.mock('@/lib/db', () => ({
   query: (...args: unknown[]) => queryMock(...args),
-  pool: {
+  getPool: () => ({
     // `EventEmitter` porque a transação registra um listener de 'error' no
     // client (ver `gravarInscricaoDoExperience`).
     connect: async () =>
@@ -77,7 +77,7 @@ vi.mock('@/lib/db', () => ({
         query: (...args: unknown[]) => queryMock(...args),
         release: () => {},
       }),
-  },
+  }),
 }))
 vi.mock('@/lib/sendgrid', () => ({ sendMail: (...args: unknown[]) => sendMailMock(...args) }))
 vi.mock('@/lib/turnstile', () => ({

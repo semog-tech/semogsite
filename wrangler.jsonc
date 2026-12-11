@@ -1,0 +1,46 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "semogsite-preview",
+  "main": "worker.ts",
+  "alias": { "#opennext-worker": "./.open-next/worker.js" },
+  "compatibility_date": "2026-12-08",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "minify": true,
+  "upload_source_maps": true,
+  "routes": [],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": ["/email/semog-logo-claro*"]
+  },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "semogsite-preview" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "r2_buckets": [
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "semogsite-preview-cache" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "limits": { "cpu_ms": 30000 },
+  "triggers": { "crons": [] },
+  "vars": {
+    "CLOUDFLARE_WORKERS": "true",
+    "SENTRY_ENVIRONMENT": "preview",
+    "SITE_ALLOW_INDEX": "false",
+    "SITE_API_ATIVO": "false",
+    "CRONS_ATIVOS": "false",
+    "DATABASE_URI": "",
+    "SENDGRID_API_KEY": "",
+    "CONTACT_TO": "",
+    "EXACT_SPOTTER_TOKEN": "",
+    "RD_MARKETING_API_KEY": "",
+    "SEGUNDA_VIA_ATIVA": "false",
+    "TURNSTILE_SECRET_KEY": "1x0000000000000000000000000000000AA"
+  }
+}

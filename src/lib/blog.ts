@@ -1,9 +1,8 @@
-import { readdirSync, readFileSync } from 'node:fs'
-import path from 'node:path'
 import matter from 'gray-matter'
 import { categories } from '@/../content/blog/categories'
 import { img } from '@/../content/media'
 import type { Media } from '@/types/media'
+import fontes from '../../.generated/mdx/fontes.json'
 
 /**
  * Post do blog, lido direto de `content/blog/*.mdx` (frontmatter + corpo) —
@@ -17,7 +16,7 @@ import type { Media } from '@/types/media'
  * porque alimentam UI visível em produção (meta "Equipe Semog · N min" dos
  * cards e a caixa "Em resumo" do artigo) que a conversão da Task 2 não
  * preservou. `body`: o MDX cru (sem o frontmatter), renderizado via
- * `next-mdx-remote/rsc` por quem consome (`blog/[slug]/page.tsx`).
+ * `StaticMdx`, pré-compilado no build, por quem consome (`blog/[slug]/page.tsx`).
  */
 export interface PostData {
   slug: string
@@ -42,9 +41,7 @@ export interface PostData {
   body: string
 }
 
-// `vitest`/Next rodam com cwd na raiz do repo — mesmo padrão já usado em
-// `tests/int/content-blog.int.spec.ts`.
-const BLOG_DIR = path.resolve(process.cwd(), 'content/blog')
+const FONTES_BLOG: Record<string, string> = fontes.blog
 
 function resolveCategoryTitle(slug: string): string | null {
   return categories.find((c) => c.slug === slug)?.title ?? null
@@ -85,7 +82,7 @@ function parseMeta(value: unknown): PostData['meta'] {
 }
 
 function parsePost(file: string): PostData {
-  const raw = readFileSync(path.join(BLOG_DIR, file), 'utf8')
+  const raw = FONTES_BLOG[file]
   const { data, content } = matter(raw)
   const category = String(data.category)
   return {
@@ -109,8 +106,7 @@ function parsePost(file: string): PostData {
  * novo/editado exige rebuild, não é servido "ao vivo"). Ordenados por data
  * decrescente, a ordem que todo consumidor (`getRecentPosts`) espera.
  */
-const ALL_POSTS: PostData[] = readdirSync(BLOG_DIR)
-  .filter((f) => f.endsWith('.mdx'))
+const ALL_POSTS: PostData[] = Object.keys(FONTES_BLOG)
   .map(parsePost)
   .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
 

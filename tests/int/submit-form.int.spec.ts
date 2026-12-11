@@ -47,7 +47,7 @@ vi.mock('@/lib/exact/push-lead', () => ({
 // olhando uma lista só de SQL.
 vi.mock('@/lib/db', () => ({
   query: (...args: unknown[]) => queryMock(...args),
-  pool: {
+  getPool: () => ({
     // `EventEmitter` porque a transação registra um listener de 'error' no
     // client (ver `gravarInscricaoDoExperience`).
     connect: async () =>
@@ -55,7 +55,7 @@ vi.mock('@/lib/db', () => ({
         query: (...args: unknown[]) => queryMock(...args),
         release: () => {},
       }),
-  },
+  }),
 }))
 
 vi.mock('@/lib/sendgrid', () => ({

@@ -1,5 +1,9 @@
 # Guia de deploy — Vercel
 
+Migração para Workers/OpenNext em preparação desde 08/12/2026:
+[plano, custos e pendências](cloudflare-migracao.md). Enquanto o corte não for
+concluído, este guia e o deploy Vercel continuam válidos.
+
 Site institucional Semog: **Next.js 16** (páginas estáticas lidas de `content/`), Postgres no
 **Supabase** só para o que o site grava (leads, cliques, QR). O Payload saiu em jul/2026. Este guia
 cobre o deploy em produção e os preview deployments na Vercel.
@@ -508,25 +512,13 @@ acima. Descida na ordem inversa, depois de reverter o código ou esvaziar as var
   Supabase separado (`cms_preview` ou similar) e usar Vercel's per-branch env vars — não é o
   caso hoje.
 
-## Como a produção é publicada (Deploy Hook)
+## Como a produção é publicada
 
-Desde 22/10/2026 o evento de push da `main` deixou de chegar à Vercel (a integração Git
-segue conectada e os Previews das PRs funcionam), então a produção é publicada pelo GitHub
-Actions, não pela integração Git.
+Após o corte Cloudflare, a CI de push na main aprovada dispara `deploy-producao.yml`, que constrói e publica o Worker `semogsite`. O job usa o ambiente GitHub `Production`, limitado à branch main, onde ficam `CLOUDFLARE_API_TOKEN` e `SENTRY_AUTH_TOKEN`. Custo estimado: um job Ubuntu de 4–6 minutos por publicação.
 
-- **Fluxo:** merge/push na `main` dispara `.github/workflows/deploy-producao.yml`, que faz POST
-  no Deploy Hook `github-actions-main` (Vercel → Project Settings → Git → Deploy Hooks). O log
-  mostra só o status HTTP e o `job.id`; a URL nunca é impressa.
-- **Segredo:** a URL do hook fica no secret `VERCEL_DEPLOY_HOOK_MAIN` do repositório (GitHub →
-  Settings → Secrets and variables → Actions). Quem tem a URL publica o projeto: se vazar,
-  revogue o hook na Vercel, crie outro e atualize o secret.
-- **Sem duplicar:** o `vercel.json` traz `git.deploymentEnabled.main = false`, que desliga o
-  deploy automático da `main` pela integração Git. Branches de PR continuam gerando Preview.
-- **Manual:** GitHub → Actions → "Deploy produção" → Run workflow (branch `main`).
-- **Limite:** a Vercel aceita até 60 disparos de hook por hora por projeto.
-- **Voltar atrás** (quando o push da integração Git voltar a funcionar): remova o bloco `git`
-  do `vercel.json` e apague `.github/workflows/deploy-producao.yml` (e, se quiser, o hook e o
-  secret). Fazer só uma das duas metades deixa a produção sem deploy ou com deploy em dobro.
+A variável de repositório `CLOUDFLARE_PRODUCTION_ENABLED` precisa estar `true`. Quando false, o job falha explicitamente antes do build: nenhum merge pode aparentar publicação bem-sucedida sem publicar. O script de ativação manual também consulta a variável antes de alterar domínios/DNS. Publicações automáticas usam `--update`, conferem domínios já ativos e nunca declaram rotas nem refazem DNS; retorno cancela e aguarda jobs de deploy em curso antes de retirar cron/domínios. Entre o merge da #35 e o corte, merge na main não publica (job vermelho); publicar na Vercel exige o hook manual. Antes do corte e após retorno, a produção preservada continua na Vercel.
+
+O workflow não chama mais o Deploy Hook `github-actions-main`; a integração Git da main continua desativada no `vercel.json`, evitando publicação duplicada. O hook e seu secret legado permanecem apenas para retorno controlado. **Retorno:** desligar e confirmar `CLOUDFLARE_PRODUCTION_ENABLED=false`, remover triggers/domínios Workers e restaurar DNS conforme `docs/cloudflare-migracao.md`; conferir o deploy Vercel preservado antes de reativar somente seu cron Ads. Publicações na Vercel durante o retorno exigem acionar o hook legado ou promover um deploy revisado manualmente.
 
 ## 5. Domínio
 

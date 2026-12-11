@@ -78,7 +78,7 @@ async function submitFormContra(porta: number) {
   delete (globalThis as { __cmsLeadsPool?: unknown }).__cmsLeadsPool
   vi.stubEnv('DATABASE_URI', `postgresql://cms_user:x@127.0.0.1:${porta}/postgres`)
   const db = await import('@/lib/db')
-  pools.push(db.pool)
+  pools.push(db.getPool())
   const { submitForm } = await import('@/app/(frontend)/_actions/submit-form')
   return submitForm
 }

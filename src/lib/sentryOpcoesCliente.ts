@@ -29,6 +29,7 @@ import { descartaRuidoConhecido } from '@/lib/sentryFilters'
 export const OPCOES_DO_SENTRY_NO_NAVEGADOR = {
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   enabled: Boolean(process.env.NEXT_PUBLIC_SENTRY_DSN),
+  environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT?.trim() || process.env.NODE_ENV,
   tracesSampleRate: 0.1,
 
   // Ruído de navegador de terceiro — webview do Instagram sendo destruído, e
