@@ -341,7 +341,7 @@ describe('proposta rápida duplicada', () => {
   it('lead novo continua gravando a quem foi notificado', async () => {
     await submitPropostaRapida(rapida, 'token')
 
-    expect(paramsDoInsert()[5]).toBe('comercial.pb@semog.com.br')
+    expect(paramsDoInsert()[5]).toBe('daiane@semog.com.br')
   })
 
   it('mesmo telefone em OUTRA cidade é pedido novo (síndico com dois condomínios)', async () => {

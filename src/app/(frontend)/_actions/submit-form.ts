@@ -133,10 +133,9 @@ type Envio = {
 }
 
 /**
- * Responsáveis da Paraíba (João Pessoa e Campina Grande) — a mesma caixa da
- * filial que já recebe a inscrição do Experience.
+ * Responsável pelas propostas da Paraíba (João Pessoa e Campina Grande).
  */
-const PB_TO = 'comercial.pb@semog.com.br'
+const PB_TO = 'daiane@semog.com.br'
 
 /**
  * Roteamento da notificação interna de **Proposta** por região, a partir do
@@ -145,7 +144,7 @@ const PB_TO = 'comercial.pb@semog.com.br'
  * entrada aqui). Só a Proposta usa isto; Contato continua indo pro `CONTACT_TO`.
  *
  * O grupo `comercial@semog.com.br` saiu daqui em 16/09/2026: o aviso vai a
- * caixas individuais (`ivan@`, `galvao@`) e à caixa da Unidade da Paraíba, e
+ * caixas individuais (`ivan@`, `galvao@`, `daiane@`), e
  * não a uma lista de distribuição, para que cada lead tenha um responsável
  * conhecido.
  *

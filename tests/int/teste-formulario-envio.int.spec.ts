@@ -114,8 +114,8 @@ describe('envio do braço b', () => {
    */
   const PRACAS = [
     { landing: 'recife', unidade: 'Recife', para: ['ivan@semog.com.br'] },
-    { landing: 'joao-pessoa', unidade: 'João Pessoa', para: ['comercial.pb@semog.com.br'] },
-    { landing: 'campina-grande', unidade: 'Campina Grande', para: ['comercial.pb@semog.com.br'] },
+    { landing: 'joao-pessoa', unidade: 'João Pessoa', para: ['daiane@semog.com.br'] },
+    { landing: 'campina-grande', unidade: 'Campina Grande', para: ['daiane@semog.com.br'] },
     { landing: 'belem', unidade: 'Belém', para: ['galvao@semog.com.br'] },
   ] as const
 

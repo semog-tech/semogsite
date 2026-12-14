@@ -332,8 +332,8 @@ describe('submitForm — destino da notificação interna', () => {
 
   it.each([
     ['Recife e região', ['ivan@semog.com.br']],
-    ['João Pessoa e região', ['comercial.pb@semog.com.br']],
-    ['Campina Grande e região', ['comercial.pb@semog.com.br']],
+    ['João Pessoa e região', ['daiane@semog.com.br']],
+    ['Campina Grande e região', ['daiane@semog.com.br']],
     ['Belém e região', ['galvao@semog.com.br']],
   ] as const)('proposta de %s vai para %s', async (cidade, esperado) => {
     headersMock.mockResolvedValue(fakeHeaders('203.0.113.50'))
@@ -377,7 +377,7 @@ describe('submitForm — destino da notificação interna', () => {
     // numa chamada só — três chamadas seriam três e-mails, e aí cada um pensaria
     // que é o único a ter recebido.
     expect(destinoDaNotificacao()?.slice().sort()).toEqual([
-      'comercial.pb@semog.com.br',
+      'daiane@semog.com.br',
       'galvao@semog.com.br',
       'ivan@semog.com.br',
     ])
@@ -630,9 +630,7 @@ describe('submitForm — grava a quem o lead foi endereçado', () => {
 
     // A página conta as vírgulas pra avisar que outra pessoa pode ter
     // respondido antes — por isso os três precisam caber numa string só.
-    expect(notificadoPara()).toBe(
-      'ivan@semog.com.br, galvao@semog.com.br, comercial.pb@semog.com.br',
-    )
+    expect(notificadoPara()).toBe('ivan@semog.com.br, galvao@semog.com.br, daiane@semog.com.br')
   })
 
   it('o endereçado é o MESMO que recebeu o e-mail — não dois caminhos que podem divergir', async () => {
