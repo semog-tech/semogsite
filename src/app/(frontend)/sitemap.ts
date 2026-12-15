@@ -60,5 +60,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
   ]
 
-  return [...pageEntries, ...cityEntries, ...blackFridayEntry, ...postEntries]
+  const presentationEntries: MetadataRoute.Sitemap = ['para-condominios', 'para-construtoras'].map(
+    (slug) => ({ url: absoluteUrl(slug), lastModified: now }),
+  )
+
+  return [
+    ...pageEntries,
+    ...cityEntries,
+    ...blackFridayEntry,
+    ...presentationEntries,
+    ...postEntries,
+  ]
 }

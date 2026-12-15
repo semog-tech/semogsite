@@ -40,6 +40,12 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.resolve(dirname),
   },
+  async rewrites() {
+    return ['condominios', 'construtoras'].map((publico) => ({
+      source: `/para-${publico}`,
+      destination: `/apresentacoes-comerciais/${publico}.html`,
+    }))
+  },
   async headers() {
     // Baseline security headers + CSP. The CSP is intentionally permissive on
     // 'unsafe-inline'/'unsafe-eval' and img/font/connect sources because the
@@ -120,6 +126,9 @@ const nextConfig: NextConfig = {
     // (setar essa env só no launch real do domínio de produção).
     const allowIndex = process.env.SITE_ALLOW_INDEX === 'true'
 
+    const presentationCsp =
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+
     return [
       {
         source: '/(.*)',
@@ -141,6 +150,10 @@ const nextConfig: NextConfig = {
           { key: 'Content-Security-Policy', value: csp },
         ],
       },
+      ...['/para-condominios', '/para-construtoras', '/apresentacoes-comerciais/:path*'].map((source) => ({
+        source,
+        headers: [{ key: 'Content-Security-Policy', value: presentationCsp }],
+      })),
       {
         // O Next serve /public com `public, max-age=0, must-revalidate`, o que
         // faz o browser revalidar cada clipe a cada volta do ciclo do hero e

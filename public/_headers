@@ -27,3 +27,24 @@ https://semogsite-preview.semog-ops.workers.dev/*
 
 /email/black-friday-2026.html
   X-Robots-Tag: noindex, nofollow
+
+/para-condominios
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+
+/para-construtoras
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+
+/apresentacoes-comerciais/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+
+/para-condominios
+  Link: <https://www.semog.com.br/para-condominios>; rel="canonical"
+
+/apresentacoes-comerciais/condominios.html
+  Link: <https://www.semog.com.br/para-condominios>; rel="canonical"
+
+/para-construtoras
+  Link: <https://www.semog.com.br/para-construtoras>; rel="canonical"
+
+/apresentacoes-comerciais/construtoras.html
+  Link: <https://www.semog.com.br/para-construtoras>; rel="canonical"
