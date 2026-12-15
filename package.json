@@ -5,8 +5,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build-mdx.mjs && cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "dev": "node scripts/build-mdx.mjs && cross-env NODE_OPTIONS=--no-deprecation next dev",
+    "build": "node scripts/build-presentations.mjs && node scripts/build-mdx.mjs && cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
+    "dev": "node scripts/build-presentations.mjs && node scripts/build-mdx.mjs && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "devsafe": "node scripts/build-mdx.mjs && rm -rf .next && cross-env NODE_OPTIONS=--no-deprecation next dev",
     "lint": "biome lint ./src ./tests ./scripts",
     "check:server-actions": "node scripts/check-use-server-exports.mjs",
@@ -22,7 +22,9 @@
     "cf:deploy": "node scripts/cloudflare-preview-deploy.mjs",
     "cf:deploy:production": "node scripts/cloudflare-production-deploy.mjs",
     "content:build": "node scripts/build-mdx.mjs",
-    "postinstall": "node scripts/build-mdx.mjs"
+    "postinstall": "node scripts/build-mdx.mjs",
+    "presentations:build": "node scripts/build-presentations.mjs",
+    "presentations:check": "node scripts/build-presentations.mjs --check"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
