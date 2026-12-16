@@ -379,7 +379,7 @@ footer { background: var(--deep); color: white }
   }
   .topics button { padding: 5px 0; min-height: 44px; font-size: clamp(.89rem, 4vw, 1rem); line-height: 1.25 }
   .topics button::after { display: none }
-  .topics [aria-selected="true"] { background: white; color: var(--blue); border-radius: 5px }
+  .topics [aria-selected="true"], .topics [aria-selected="true"]:hover { background: white; color: var(--blue); border-radius: 5px }
   .one-demo { margin-block: 20px 32px }
   .one-story h3 { font-size: clamp(26px, 7.1vw, 32px) }
   .one-story ol li { font-size: 1rem }
