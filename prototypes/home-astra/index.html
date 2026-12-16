@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex,nofollow">
   <meta name="theme-color" content="#02296d">
   <title>Administração de condomínios no Norte e Nordeste | Semog</title>
-  <meta name="description" content="A Semog apoia o síndico com cotações, manutenção, gestão de pessoas, assembleias e contas em Recife, João Pessoa, Campina Grande e Belém. Solicite uma proposta.">
+  <meta name="description" content="Desde 1991, a Semog apoia síndicos com equipe própria e tecnologia exclusiva. Administração de condomínios em Recife, João Pessoa, Campina Grande e Belém.">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/clash-display-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/satoshi-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,7 +19,6 @@
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 20a8 6 0 0 1 16 0"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.2A9.4 9.4 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.1Z"/></symbol>
-    <symbol id="plus" viewBox="0 0 24 24"><path d="M4 12h16m-8-8v16"/></symbol>
   </svg>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
@@ -35,7 +34,7 @@
       </nav>
       <div class="actions">
         <a class="portal" href="https://semog.superlogica.net/clients/areadocondomino"><svg aria-hidden="true"><use href="#user"/></svg>Área do cliente<span> / 2ª via</span></a>
-        <a class="button outline" href="https://www.semog.com.br/proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a class="button outline" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
       <details class="menu">
         <summary aria-label="Menu"><span></span><span></span></summary>
@@ -46,7 +45,7 @@
           <a href="#semog-one">Semog One</a>
           <a href="#unidades">Unidades</a>
           <a href="https://semog.superlogica.net/clients/areadocondomino">Área do cliente / 2ª via</a>
-          <a class="button" href="https://www.semog.com.br/proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="button" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </nav>
       </details>
     </div>
@@ -68,13 +67,13 @@
         <div class="introduction">
           <h1 id="servico">Administração <br>de condomínios<span>.</span></h1>
           <div class="moments" aria-live="polite" aria-atomic="true">
-            <p>O síndico decide. A Semog compara orçamentos, planeja a manutenção e presta contas aos moradores.</p>
-            <p hidden>Na assembleia, os condôminos decidem. A Semog conduz a pauta, acompanha a votação e redige a ata.</p>
+            <p>Apoiamos síndicos desde 1991. Hoje, unimos equipe própria e tecnologia exclusiva na gestão do seu condomínio.</p>
+            <p hidden>Nossa equipe organiza a assembleia com o síndico. Pelo Semog One, os condôminos votam sem instalar aplicativo.</p>
           </div>
-          <a class="button" href="https://www.semog.com.br/proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="button" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
         <div class="cover-base">
-          <a class="explore" href="#rotina"><span><svg aria-hidden="true"><use href="#arrow"/></svg></span>Ver como funciona</a>
+          <a class="explore" href="#estrutura"><span><svg aria-hidden="true"><use href="#arrow"/></svg></span>Conheça a Semog</a>
           <div class="light-switch" role="group" aria-label="Ver a rotina do prédio de dia ou à noite" hidden>
             <button type="button" aria-pressed="true"><svg aria-hidden="true"><use href="#sun"/></svg>Dia</button>
             <button type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#moon"/></svg>Noite</button>
@@ -83,374 +82,355 @@
       </div>
     </section>
 
-    <section class="proof" aria-label="A Semog em números">
-      <div class="wrap recognition">
-        <h2>5ª melhor administradora do Brasil<sup aria-describedby="ranking-nota">*</sup></h2>
-        <p id="ranking-nota" class="recognition-note">* Pelo <a href="https://imprensa.superlogica.com/releases/g20-superlogica-premia-lideres-do-mercado-imobiliario-e-condominial/">ranking G20 Condo da Superlógica</a>, ciclo 2026/27.</p>
-      </div>
-      <dl class="wrap">
+    <section class="proof" id="estrutura" aria-labelledby="ranking">
+      <dl class="wrap" aria-label="A Semog em números">
         <div><dt>anos de atuação</dt><dd>35</dd></div>
         <div><dt>condomínios sob gestão</dt><dd>+650</dd></div>
         <div><dt>clientes atendidos</dt><dd>+70 mil</dd></div>
         <div><dt>especialistas na equipe</dt><dd>+100</dd></div>
       </dl>
-    </section>
-
-    <section class="wrap routine block" id="rotina" aria-labelledby="por-dentro">
-      <div class="routine-title">
-        <h2 id="por-dentro">O condomínio por dentro<span>.</span></h2>
-        <p>Explore os andares para conhecer o trabalho da Semog. O síndico decide e responde pela gestão.</p>
-      </div>
-      <div class="model">
-        <img src="assets/maquete.webp" srcset="assets/maquete-680.webp 680w, assets/maquete.webp 1122w"
-          sizes="(max-width: 900px) min(81vw, 410px), min(41vw, 720px)" width="1122" height="1402"
-          alt="Maquete ilustrativa em corte, da portaria à cobertura com caixas d’água." loading="lazy">
-        <div class="stops" role="group" aria-label="Explorar os andares" hidden></div>
-      </div>
-      <div class="floors">
-        <details open name="andar" id="cobertura">
-          <summary>Manutenção e cotações</summary>
-          <p>Está na hora de limpar as caixas d’água. A Semog compara preços e prazos, o síndico escolhe o fornecedor e a equipe avisa os moradores.</p>
-        </details>
-        <details name="andar" id="apartamento">
-          <summary>Prestação de contas</summary>
-          <p>Quanto custou a limpeza? No aplicativo, o morador pode conferir a despesa no balancete e abrir a nota fiscal que a Semog anexou.</p>
-        </details>
-        <details name="andar" id="salao">
-          <summary>Assembleias</summary>
-          <p>Para votar o orçamento do próximo ano, a Semog prepara a convocação e organiza os documentos. Os condôminos votam e a equipe registra as decisões em ata.</p>
-        </details>
-        <details name="andar" id="portaria">
-          <summary>Pessoas e apoio administrativo</summary>
-          <p>Na portaria, as férias de um funcionário mudam a rotina. A Semog assessora o síndico no planejamento e cuida da folha, das férias e dos encargos da equipe do condomínio.</p>
-        </details>
+      <div class="wrap recognition">
+        <div>
+          <h2 id="ranking">5ª melhor administradora do Brasil<sup aria-describedby="ranking-nota">*</sup></h2>
+          <p id="ranking-nota" class="recognition-note">* Pelo <a href="https://imprensa.superlogica.com/releases/g20-superlogica-premia-lideres-do-mercado-imobiliario-e-condominial/">ranking G20 Condo da Superlógica</a>, ciclo 2026/27.</p>
+          <p>Pelo terceiro ciclo consecutivo, a Semog está entre as 20 administradoras de condomínios de maior destaque na plataforma Superlógica.</p>
+          <a class="text-link" href="https://www.semog.com.br/blog/g20-superlogica-next-2026">Conheça a premiação <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <figure>
+          <img src="assets/g20.webp" srcset="assets/g20-736.webp 736w, assets/g20.webp 1328w"
+            sizes="(max-width: 900px) min(88vw, 580px), min(47vw, 822px)" width="1328" height="747" loading="lazy"
+            alt="Equipe da Semog no palco com a placa do G20 Condo e a marca da empresa no telão.">
+          <figcaption>Superlógica Next 2026, Distrito Anhembi, São Paulo.</figcaption>
+        </figure>
       </div>
     </section>
 
-    <section class="audiences" id="solucoes" aria-labelledby="solucoes-titulo">
+    <section class="routine" id="rotina" aria-labelledby="operacao">
       <div class="wrap block">
-        <h2 id="solucoes-titulo">Da planta ao dia a dia<span>.</span></h2>
-        <img class="drawing" src="assets/implantacao.webp" srcset="assets/implantacao-680.webp 680w, assets/implantacao.webp 1254w"
-          sizes="(max-width: 900px) min(77vw, 430px), min(47vw, 825px)" width="1254" height="1254"
-          alt="Ilustração da passagem do desenho arquitetônico ao condomínio pronto." loading="lazy">
-        <div class="paths">
-          <a href="https://www.semog.com.br/para-condominios">
-            <h3>Para condomínios</h3>
-            <p>Conte com a Semog na troca de administradora, na organização dos contratos e na rotina de quem já mora no prédio.</p>
-            <span class="text-link">Ver como funciona a gestão <svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </a>
-          <a href="https://www.semog.com.br/para-construtoras">
-            <h3>Para construtoras</h3>
-            <p>Da estimativa de custos ainda na planta à assembleia de instalação, a Semog prepara o condomínio para começar a funcionar.</p>
-            <span class="text-link">Conhecer a implantação <svg aria-hidden="true"><use href="#arrow"/></svg></span>
-          </a>
+        <div class="routine-title">
+          <h2 id="operacao">O síndico decide<span>.</span><br>A Semog executa<span>.</span></h2>
+          <p>Especialistas em finanças, contabilidade e operações preparam as informações para cada decisão. O síndico tem o apoio da equipe e responde pela gestão.</p>
+          <a class="text-link" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="processes">
+          <details open name="processo">
+            <summary>Manutenção e cotações</summary>
+            <p>Na limpeza das caixas d’água, a Semog reúne cotações e compara preços e prazos. O síndico escolhe o fornecedor e a equipe comunica a programação aos moradores.</p>
+          </details>
+          <details name="processo">
+            <summary>Prestação de contas</summary>
+            <p>A Semog confere os pagamentos e anexa os comprovantes a cada lançamento. No balancete, o morador pode consultar a nota fiscal da limpeza das caixas d’água.</p>
+          </details>
+          <details name="processo">
+            <summary>Assembleias</summary>
+            <p>Para votar o orçamento do próximo ano, a Semog prepara a convocação e organiza os documentos. Os condôminos votam e a equipe registra as decisões em ata.</p>
+          </details>
+          <details name="processo">
+            <summary>Pessoas e apoio administrativo</summary>
+            <p>A Semog orienta o síndico no planejamento das férias dos funcionários e cuida da folha de pagamento e dos encargos da equipe do condomínio.</p>
+          </details>
         </div>
       </div>
     </section>
 
-    <section class="wrap one block" id="semog-one" aria-labelledby="one-title">
-      <div class="one-intro">
-        <h2 id="one-title">Semog One<span>.</span></h2>
-        <p>Uma plataforma própria e exclusiva da Semog. Estas soluções já estão incluídas na administração do seu condomínio.</p>
+    <section class="audiences" id="solucoes" aria-label="Soluções por público">
+      <div class="wrap paths">
+        <a href="https://www.semog.com.br/para-condominios">
+          <h2>Para condomínios</h2>
+          <p>Conte com a Semog na troca de administradora, na organização dos contratos e na rotina de quem já mora no prédio.</p>
+          <span class="text-link">Ver como funciona a gestão <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </a>
+        <a href="https://www.semog.com.br/para-construtoras">
+          <h2>Para construtoras</h2>
+          <p>Da estimativa de custos ainda na planta à assembleia de instalação, a Semog prepara o condomínio para começar a funcionar.</p>
+          <span class="text-link">Conhecer a implantação <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </a>
       </div>
+    </section>
 
-      <div class="topics" role="tablist" aria-label="Soluções do Semog One" hidden>
-        <button type="button" role="tab" id="tab-assembleia" aria-controls="one-assembleia">Assembleia</button>
-        <button type="button" role="tab" id="tab-contas" aria-controls="one-contas">Prestação de contas</button>
-        <button type="button" role="tab" id="tab-whatsapp" aria-controls="one-whatsapp">WhatsApp</button>
-        <button type="button" role="tab" id="tab-cobranca" aria-controls="one-cobranca">Cobrança</button>
-      </div>
+    <section class="one" id="semog-one" aria-labelledby="one-title">
+      <div class="wrap block">
+        <div class="one-intro">
+          <h2 id="one-title">Semog One<span>.</span></h2>
+          <p>Plataforma própria e exclusiva da Semog, com soluções incluídas na administração do seu condomínio.</p>
+        </div>
 
-      <div class="one-demo">
-        <div class="theater" hidden>
-          <div class="showcase" aria-hidden="true">
-            <svg class="one-art" viewBox="0 0 540 390" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="azul" x2=".85" y2="1">
-                  <stop stop-color="#416dca"/><stop offset="1" stop-color="#103580"/>
-                </linearGradient>
-                <linearGradient id="ouro" x2=".65" y2="1">
-                  <stop stop-color="#ffda97"/><stop offset="1" stop-color="#efa044"/>
-                </linearGradient>
-                <linearGradient id="papel" x2=".3" y2="1">
-                  <stop stop-color="#fff"/><stop offset="1" stop-color="#e5edfc"/>
-                </linearGradient>
-                <radialGradient id="sombra">
-                  <stop stop-color="#123468" stop-opacity=".24"/><stop offset="1" stop-color="#123468" stop-opacity="0"/>
-                </radialGradient>
-                <g id="edificio" fill="none" stroke="currentColor" stroke-width="2.3">
-                  <path d="M0 104V28Q0 21 8 19L71 3Q80 1 88 3L145 19Q151 21 151 28V104M0 103H151"/>
-                  <path id="sacada" d="M0 34L71 17Q80 15 88 17L151 34M0 41L71 25Q80 23 88 25L151 41"/>
-                  <use href="#sacada" y="23"/><use href="#sacada" y="46"/>
-                  <path d="M18 37v15m15-19v15m15-19v15m15-19v15m15-16v15m15-13v15m15-11v15m15-10v15m15-12v15M18 60v15m15-19v15m15-19v15m15-19v15m15-16v15m15-13v15m15-11v15m15-10v15m15-12v15M18 83v19m19-24v24m20-29v29m22-32v32m19-27v27m19-22v22m20-18v18" stroke-width="1.35"/>
-                </g>
-                <g id="folha">
-                  <rect x="-109" y="-139" width="218" height="284" rx="14" fill="#c3d1ec"/>
-                  <rect x="-109" y="-144" width="218" height="284" rx="14" fill="url(#papel)" stroke="#fff" stroke-width="2"/>
-                </g>
-                <g id="folhas">
-                  <use href="#folha" x="-24" y="3" transform="rotate(-10)"/>
-                  <use href="#folha" x="16" y="5" transform="rotate(6)"/>
-                  <use href="#folha"/>
-                </g>
-                <g id="texto" stroke="#aebfdd" stroke-width="6">
-                  <path d="M0 0H147M0 19H123M0 38H153M0 57H102"/>
-                </g>
-                <g id="selo">
-                  <circle r="51" cy="5" fill="#be7227"/>
-                  <circle r="51" fill="url(#ouro)" stroke="#ffddab" stroke-width="2"/>
-                  <circle r="43" fill="none" stroke="#ffe4af" stroke-width="2"/>
-                </g>
-                <g id="confere">
-                  <use href="#selo"/>
-                  <path d="m-21 0 15 15 27-30" stroke="#0c2151" fill="none" stroke-width="8"/>
-                </g>
-                <g id="lupa">
-                  <path d="M41 41l68 68" stroke="#0c2151" stroke-width="28"/>
-                  <path d="M47 47l15 15" stroke="#ffbf68" stroke-width="28"/>
-                  <path d="M71 65l31 31" stroke="#416dca" stroke-width="5"/>
-                  <circle cy="5" r="69" fill="#133576"/>
-                  <circle r="68" fill="url(#azul)"/>
-                  <circle r="56" fill="#e6f1ff" stroke="#092864" stroke-width="3"/>
-                  <path d="M-43-9Q-36-39-8-43" stroke="#fff" stroke-width="6" fill="none"/>
-                </g>
-                <g id="linhas-boleto">
-                  <path stroke="#103580" stroke-width="4" d="M0 0h48"/>
-                  <use href="#texto" y="27"/>
-                  <path stroke="#829ac9" stroke-width="2" stroke-dasharray="5 5" d="M-24 109h209"/>
-                  <path fill="#103580" d="M0 129h7v38H0zm12 0h4v38h-4zm9 0h9v38h-9zm15 0h3v38h-3zm9 0h6v38h-6zm12 0h3v38h-3zm8 0h12v38H65zm19 0h5v38h-5zm11 0h7v38h-7zm13 0h4v38h-4zm9 0h9v38h-9zm14 0h3v38h-3zm9 0h7v38h-7zm12 0h5v38h-5z"/>
-                </g>
-                <g id="mensagem">
-                  <path fill="#0b306d" d="M-67-54H67Q92-54 92-29V29Q92 54 67 54H12L-45 86V54H-67Q-92 54-92 29V-29Q-92-54-67-54"/>
-                  <path fill="url(#azul)" transform="translate(0 -6)" d="M-67-54H67Q92-54 92-29V29Q92 54 67 54H12L-45 86V54H-67Q-92 54-92 29V-29Q-92-54-67-54"/>
-                  <g fill="white"><circle cx="-36" cy="-4" r="9"/><circle cy="-4" r="9"/><circle cx="36" cy="-4" r="9"/></g>
-                </g>
-                <g id="pasta">
-                  <path fill="#0b306d" d="M101 316V116Q101 98 119 98H222L247 122H403Q419 122 419 138V316Q419 335 400 335H120Q101 335 101 316Z"/>
-                </g>
-                <g id="aba">
-                  <path fill="#062875" d="M102 313 86 186Q84 166 103 166H425Q444 166 441 186L419 315Q417 336 399 336H122Q104 336 102 313"/>
-                  <path fill="url(#azul)" d="M102 306 86 179Q84 159 103 159H425Q444 159 441 179L419 308Q417 329 399 329H122Q104 329 102 306"/>
-                  <path d="M108 169H416" stroke="#6996f1" stroke-width="2"/>
-                  <use href="#edificio" transform="translate(209 201) scale(.72)" opacity=".7" color="#b6d0ff"/>
-                </g>
-              </defs>
-              <ellipse cx="277" cy="341" rx="212" ry="29" fill="url(#sombra)"/>
+        <div class="topics" role="tablist" aria-label="Soluções do Semog One" hidden>
+          <button type="button" role="tab" id="tab-assembleia" aria-controls="one-assembleia">Assembleia</button>
+          <button type="button" role="tab" id="tab-contas" aria-controls="one-contas">Prestação de contas</button>
+          <button type="button" role="tab" id="tab-whatsapp" aria-controls="one-whatsapp">WhatsApp</button>
+          <button type="button" role="tab" id="tab-cobranca" aria-controls="one-cobranca">Cobrança</button>
+        </div>
 
-              <g data-art="convite">
-                <g transform="rotate(-8 269 202)">
-                  <path class="base" d="M102 165 241 61Q264 44 287 61L426 165V307H102Z" fill="#0b306e"/>
-                  <g class="paper">
-                    <rect x="145" y="51" width="239" height="231" rx="12" fill="#b7c8e8"/>
-                    <rect x="145" y="45" width="239" height="231" rx="12" fill="url(#papel)"/>
-                    <use href="#edificio" transform="translate(191 78) scale(.97)"/>
-                    <path d="M192 197H337" stroke="#89a9e3" stroke-width="6"/>
-                  </g>
-                  <g class="base">
-                    <path d="M102 159 265 255 426 159V313Q426 332 407 332H121Q102 332 102 313Z" fill="#173c87"/>
-                    <path d="M102 155 265 247 426 155V306Q426 325 407 325H121Q102 325 102 306Z" fill="url(#azul)"/>
-                    <path d="M104 313 242 222Q264 209 286 222L424 313Q421 326 405 326H123Q107 326 104 313" fill="#204fa6"/>
-                    <path d="M111 310 243 223Q264 211 285 223L418 310" fill="none" stroke="#4f78c8" stroke-width="2"/>
-                  </g>
-                </g>
-                <g class="badge">
-                  <use href="#selo" x="407" y="251"/>
-                  <path d="m404 243 10-10a13 13 0 0 1 18 18l-10 10m-12-2-10 10a13 13 0 0 1-18-18l10-10m5 20 20-20" fill="none" stroke="#0c2151" stroke-width="6"/>
-                </g>
-              </g>
-              <g data-art="voto">
-                <g transform="rotate(-5 265 189)">
-                  <g class="base">
-                    <rect x="94" y="74" width="342" height="244" rx="21" fill="#90acda"/>
-                    <rect x="94" y="67" width="342" height="244" rx="21" fill="url(#papel)"/>
-                    <path d="M94 89Q94 67 116 67H414Q436 67 436 89V113H94Z" fill="url(#azul)"/>
-                    <path d="M117 90h1m15 0h1m15 0h1" stroke="#fcfcff" stroke-width="8"/>
-                    <path d="M241 90H404" stroke="#618ad7" stroke-width="10"/>
-                  </g>
-                  <g class="paper">
-                    <path d="M137 151H253" stroke="#163e91" stroke-width="9"/>
-                    <circle cx="149" cy="205" r="13" stroke="#1253b0" stroke-width="4" fill="white"/>
-                    <circle cx="149" cy="255" r="13" stroke="#97aed2" stroke-width="4" fill="white"/>
-                    <path d="M185 205H326M185 255H284" stroke="#99b4de" stroke-width="8"/>
-                    <circle class="mark" cx="149" cy="205" r="7" fill="#1459c0"/>
-                  </g>
-                </g>
-                <use class="badge" href="#confere" x="397" y="270"/>
-              </g>
-              <g data-art="recibo">
-                <g transform="translate(244 194) rotate(-9)">
-                  <g class="base"><use href="#folha"/><use href="#texto" x="-75" y="-90"/><use href="#texto" x="-75" y="9"/></g>
-                  <g transform="rotate(16)">
-                    <path fill="url(#azul)" d="M-37-120H169V130L152 118 135 130 118 118 101 130 84 118 67 130 50 118 33 130 16 118-1 130-18 118-37 130Z"/>
-                    <path d="M-10-91h79" stroke="#fff" stroke-width="8"/>
-                    <use href="#texto" x="-10" y="-58"/>
-                    <path d="M-32 30H165" stroke="#b1c5ee" stroke-width="2" stroke-dasharray="4 6"/>
-                  </g>
-                </g>
-                <use class="badge" href="#confere" x="312" y="283"/>
-              </g>
+        <div class="one-demo">
+          <div class="theater" hidden>
+            <div class="sheet">
+              <div class="letterhead">
+                <img src="assets/semog-logo-azul.png" width="408" height="65" alt="Semog" loading="lazy">
+                <span id="demo-label">Demonstração ilustrativa</span>
+              </div>
 
-              <g data-art="analise">
-                <g transform="translate(229 196) rotate(-7)">
-                  <g class="paper"><use href="#folhas"/><use href="#linhas-boleto" x="-78" y="-99"/></g>
-                </g>
-                <g class="lens"><use href="#lupa" x="303" y="172"/><path d="M269 173h67m-67 20h47m-47-40h53" stroke="#436bb5" stroke-width="7"/></g>
-              </g>
-              <g data-art="parecer">
-                <g transform="translate(244 191) rotate(-6)">
-                  <g class="paper">
-                    <use href="#folhas"/><use href="#edificio" transform="translate(-77 -116) scale(.4)"/>
-                    <use href="#texto" x="-77" y="-50"/>
-                    <path d="M-77 100H70" stroke="#b8c9ec" stroke-width="3"/>
-                    <path class="mark" d="M-76 82Q-52 83-30 50C-12 22-48 26-52 68Q-53 89-30 68C-6 45-38 91-13 74S-10 87 5 76Q26 65 46 69" fill="none" stroke="#164193" stroke-width="4"/>
-                  </g>
-                </g>
-                <g class="write">
-                  <g transform="translate(303 258) rotate(36)">
-                    <rect x="-14" y="-229" width="28" height="196" rx="11" fill="#0c2151"/>
-                    <rect x="-5" y="-221" width="9" height="178" rx="4" fill="#33579a"/>
-                    <path d="M-14-53H14V-31H-14ZM-12-25H12L0 3Z" fill="url(#ouro)"/>
-                    <path d="M-9-206H-21V-139" stroke="#ffbc60" fill="none" stroke-width="6"/>
-                  </g>
-                </g>
-              </g>
-              <g data-art="publicacao">
-                <g transform="rotate(-6 265 207)">
-                  <use class="base" href="#pasta"/>
-                  <g class="paper"><use href="#folhas" transform="translate(264 177) scale(.88)"/><use href="#texto" x="185" y="90"/></g>
-                  <use class="base" href="#aba"/>
-                </g>
-                <use class="badge" href="#confere" x="401" y="267"/>
-              </g>
+              <div data-frame="assembleia" data-step="convite">
+                <h4>Convocação de assembleia</h4>
+                <p>Convidamos os condôminos a votar uma alteração no regulamento das áreas comuns.</p>
+                <dl><div><dt>Pauta</dt><dd>Uso do salão de festas</dd></div></dl>
+                <button type="button" data-next="documentos">Abrir no navegador</button>
+              </div>
+              <div data-frame="documentos" data-step="voto" hidden>
+                <h4>Documentos da assembleia</h4>
+                <p>Antes de votar, consulte o texto que está em discussão.</p>
+                <dl><div><dt>Anexo</dt><dd>Alteração do regulamento</dd></div></dl>
+                <button type="button" data-next="regulamento">Ler proposta</button>
+              </div>
+              <div data-frame="regulamento" data-step="voto" hidden>
+                <h4>Alteração do regulamento</h4>
+                <dl>
+                  <div><dt>Hoje</dt><dd>Reservas de segunda a sábado</dd></div>
+                  <div><dt>Proposta</dt><dd>Incluir os domingos</dd></div>
+                </dl>
+                <button type="button" data-next="escolha">Ir para a votação</button>
+              </div>
+              <div data-frame="escolha" data-step="voto" hidden>
+                <h4>Votação secreta</h4>
+                <p>Você aprova a reserva do salão de festas também aos domingos?</p>
+                <div class="choices">
+                  <button type="button" data-next="revisao" data-choice>A favor</button>
+                  <button type="button" data-next="revisao" data-choice>Contra</button>
+                </div>
+              </div>
+              <div data-frame="revisao" data-step="voto" hidden>
+                <h4>Revise seu voto</h4>
+                <p>Permitir reservas do salão aos domingos.</p>
+                <dl><div><dt>Sua escolha</dt><dd id="voto-local"></dd></div></dl>
+                <button type="button" data-next="recibo">Confirmar voto simulado</button>
+              </div>
+              <div data-frame="recibo" data-step="recibo" hidden>
+                <h4>Recibo de participação</h4>
+                <p>Nesta simulação, o recibo confirma a participação e preserva o sigilo da escolha.</p>
+                <dl><div><dt>Voto</dt><dd>Simulado, sem envio</dd></div></dl>
+                <button type="button" data-reset>Recomeçar</button>
+              </div>
 
-              <g data-art="boleto">
-                <g class="paper"><g transform="translate(231 193) rotate(-10)"><use href="#folha"/><use href="#linhas-boleto" x="-78" y="-85"/></g></g>
-                <g class="badge"><use href="#mensagem" x="358" y="122"/></g>
-              </g>
-              <g data-art="comunicado">
-                <use class="base" href="#mensagem" x="355" y="112"/>
-                <g class="paper">
-                  <g transform="translate(240 209) rotate(-22)">
-                    <path fill="#113577" d="M-70 16H-21L-14 116Q-14 126-27 126H-50Z"/>
-                    <path d="M-64-46H-100A47 47 0 0 0-100 48H-64Z" fill="url(#azul)"/>
-                    <path d="M-74-45C-9-52 24-52 111-110V110Q17 53-74 46Z" fill="url(#papel)"/>
-                    <path d="M-74 23Q39 30 111 62V110Q17 53-74 46Z" fill="#cedcf6"/>
-                    <ellipse cx="109" rx="35" ry="111" fill="url(#ouro)"/>
-                    <ellipse cx="114" rx="23" ry="94" fill="#173675"/>
-                    <ellipse cx="107" rx="11" ry="39" fill="#3d68c7"/>
-                    <path class="mark" d="M168 0h40m-55-44 30-22m-30 110 30 22" stroke="#d88621" stroke-width="8"/>
-                  </g>
-                </g>
-              </g>
+              <div data-frame="contas" data-step="analise" hidden>
+                <h4>Lançamento no balancete</h4>
+                <dl>
+                  <div><dt>Categoria</dt><dd>Manutenção</dd></div>
+                  <div><dt>Serviço</dt><dd>Limpeza das caixas d’água</dd></div>
+                </dl>
+                <button type="button" data-next="nota">Abrir comprovante</button>
+              </div>
+              <div data-frame="nota" data-step="analise" hidden>
+                <h4>Nota fiscal ilustrativa</h4>
+                <p>Limpeza e desinfecção das caixas d’água das áreas comuns do condomínio.</p>
+                <dl><div><dt>Vínculo</dt><dd>Despesa de manutenção</dd></div></dl>
+                <button type="button" data-next="conferencia">Ver análise</button>
+              </div>
+              <div data-frame="conferencia" data-step="analise" hidden>
+                <h4>Análise do lançamento</h4>
+                <p>A equipe compara a descrição do serviço na nota fiscal com o lançamento no balancete.</p>
+                <dl><div><dt>Conferência</dt><dd>Descrições compatíveis</dd></div></dl>
+                <button type="button" data-next="parecer">Ler parecer da Semog</button>
+              </div>
+              <div data-frame="parecer" data-step="parecer" hidden>
+                <h4>Parecer da Semog</h4>
+                <p>A despesa com a limpeza está documentada e corresponde ao serviço descrito na nota fiscal.</p>
+                <p>Neste exemplo, há assinatura do conselho.</p>
+                <button type="button" data-next="assinatura">Simular assinatura</button>
+              </div>
+              <div data-frame="assinatura" data-step="parecer" hidden>
+                <h4>Assinatura do conselho</h4>
+                <p>Após a aprovação, a equipe publica as contas para consulta dos moradores.</p>
+                <dl><div><dt>Assinatura</dt><dd>Simulada, sem validade</dd></div></dl>
+                <button type="button" data-next="publicacao">Ver publicação</button>
+              </div>
+              <div data-frame="publicacao" data-step="publicacao" hidden>
+                <h4>Consulta do morador</h4>
+                <p>O morador encontra a nota fiscal junto à despesa no balancete publicado.</p>
+                <dl><div><dt>Limpeza</dt><dd>Nota fiscal anexa</dd></div></dl>
+                <button type="button" data-reset>Recomeçar</button>
+              </div>
 
-              <g data-art="emissao">
-                <g transform="translate(254 196) rotate(-6)">
-                  <g class="paper"><use href="#folhas"/><use href="#linhas-boleto" x="-78" y="-85"/></g>
-                </g>
-                <g class="badge"><use href="#selo" x="371" y="123"/><path d="M347 115h48m-48 15h32" stroke="#103580" stroke-width="6"/></g>
-              </g>
-              <g data-art="conciliacao">
-                <g transform="translate(185 210) rotate(-13)">
-                  <use href="#folha" transform="scale(.82)"/><use href="#linhas-boleto" transform="translate(-63 -75) scale(.8)"/>
-                </g>
-                <g transform="translate(332 179) rotate(8)">
-                  <use href="#folha" transform="scale(.87)"/>
-                  <use href="#texto" x="-76" y="-71"/><use href="#texto" x="-76" y="24"/>
-                </g>
-                <use class="badge" href="#confere" x="258" y="219"/>
-              </g>
-              <g data-art="pendencias">
-                <g transform="rotate(-5 261 211)">
-                  <use class="base" href="#pasta"/>
-                  <g class="paper"><use href="#folhas" transform="translate(254 195) scale(.91)"/><use href="#texto" x="178" y="100"/></g>
-                  <use class="base" href="#aba"/>
-                </g>
-                <g class="lens">
-                  <use href="#lupa" x="350" y="187"/>
-                  <path d="M350 153V189L372 201" stroke="#234ea2" stroke-width="7" fill="none"/>
-                </g>
-              </g>
-            </svg>
+              <div data-frame="whatsapp" data-step="boleto" hidden>
+                <h4>Mensagens da equipe</h4>
+                <p>Escolha um exemplo para ver o que chega ao morador pelo WhatsApp.</p>
+                <div class="choices">
+                  <button type="button" data-next="boleto">Boleto</button>
+                  <button type="button" data-next="comunicado">Comunicado</button>
+                  <button type="button" data-next="chamada">Assembleia</button>
+                </div>
+              </div>
+              <div data-frame="boleto" data-step="boleto" hidden>
+                <h4>Boleto do condomínio</h4>
+                <p>Seu boleto da cota condominial está disponível. Confira o documento anexo.</p>
+                <dl><div><dt>Anexo</dt><dd>Exemplo sem valor de pagamento</dd></div></dl>
+                <button type="button" data-reset>Ver outras mensagens</button>
+              </div>
+              <div data-frame="comunicado" data-step="comunicado" hidden>
+                <h4>Comunicado aos moradores</h4>
+                <p>A limpeza das caixas d’água será realizada na próxima segunda-feira. Durante o serviço, o abastecimento ficará suspenso.</p>
+                <button type="button" data-reset>Ver outras mensagens</button>
+              </div>
+              <div data-frame="chamada" data-step="convite" hidden>
+                <h4>Convocação pelo WhatsApp</h4>
+                <p>A assembleia vai decidir sobre o uso do salão de festas aos domingos. Consulte a proposta e participe da votação.</p>
+                <button type="button" data-topic="assembleia">Conhecer a assembleia</button>
+              </div>
+
+              <div data-frame="cobranca" data-step="emissao" hidden>
+                <h4>Conciliação de uma cota</h4>
+                <p>A Semog verifica se o pagamento do boleto aparece no extrato. Escolha uma situação.</p>
+                <div class="choices">
+                  <button type="button" data-next="pago">Com pagamento</button>
+                  <button type="button" data-next="aberto">Sem pagamento</button>
+                </div>
+              </div>
+              <div data-frame="pago" data-step="conciliacao" hidden>
+                <h4>Pagamento identificado</h4>
+                <p>A equipe confere o crédito no extrato e associa o pagamento ao boleto correspondente.</p>
+                <dl><div><dt>Cota</dt><dd>Conciliada</dd></div></dl>
+                <button type="button" data-reset>Testar outra situação</button>
+              </div>
+              <div data-frame="aberto" data-step="pendencias" hidden>
+                <h4>Cota em aberto</h4>
+                <p>O pagamento não foi identificado. A pendência permanece em acompanhamento pela equipe de cobrança.</p>
+                <dl><div><dt>Cota</dt><dd>Pendente</dd></div></dl>
+                <button type="button" data-reset>Testar outra situação</button>
+              </div>
+              <div class="document-foot">
+                <span>Simulação local, sem envio</span>
+                <button type="button" data-back hidden><svg aria-hidden="true"><use href="#arrow"/></svg> Voltar</button>
+              </div>
+            </div>
           </div>
-          <div class="playback">
-            <span>Demonstração ilustrativa</span>
-            <button class="replay" type="button">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><path class="start" d="M6 4 20 12 6 20Z"/><path class="pause" d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
-              <span>Ver sequência</span>
-            </button>
+
+          <div class="one-panel" id="one-assembleia">
+            <div class="one-story">
+              <h3>Assembleia sem instalar aplicativo<span>.</span></h3>
+              <ol>
+                <li data-scene="convite">A convocação chega pelo WhatsApp. O link abre no navegador.</li>
+                <li data-scene="voto">O condômino lê os documentos, escolhe como votar e revisa a escolha antes de confirmar.</li>
+                <li data-scene="recibo">O condômino recebe um recibo. A votação pode ser auditada sem revelar votos secretos.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="one-panel" id="one-contas">
+            <div class="one-story">
+              <h3>Prestação de contas totalmente digital<span>.</span></h3>
+              <ol>
+                <li data-scene="analise">A Semog reúne os comprovantes e faz uma análise detalhada de cada lançamento.</li>
+                <li data-scene="parecer">A Semog redige o parecer. Quando prevista, a assinatura do conselho é digital.</li>
+                <li data-scene="publicacao">Após a aprovação, o morador consulta as contas e os comprovantes de cada despesa.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="one-panel" id="one-whatsapp">
+            <div class="one-story">
+              <h3>Boletos e avisos pelo WhatsApp<span>.</span></h3>
+              <ol>
+                <li data-scene="boleto">O morador pode receber o boleto do condomínio na conversa.</li>
+                <li data-scene="comunicado">A equipe envia comunicados, como o aviso de limpeza das caixas d’água.</li>
+                <li data-scene="convite">A convocação da assembleia chega pelo mesmo canal, com o link para participar.</li>
+              </ol>
+            </div>
+          </div>
+          <div class="one-panel" id="one-cobranca">
+            <div class="one-story">
+              <h3>Cobrança e conciliação bancária<span>.</span></h3>
+              <ol>
+                <li data-scene="emissao">A Semog acompanha os boletos no seu sistema avançado de cobrança.</li>
+                <li data-scene="conciliacao">A equipe concilia os pagamentos com o extrato bancário do condomínio.</li>
+                <li data-scene="pendencias">A Semog identifica as pendências e acompanha a cobrança das cotas em aberto.</li>
+              </ol>
+            </div>
           </div>
         </div>
 
-        <div class="one-panel" id="one-assembleia">
-          <h3>Assembleia sem precisar de aplicativo<span>.</span></h3>
-          <ol>
-            <li data-scene="convite">A convocação chega pelo WhatsApp. O link abre no navegador.</li>
-            <li data-scene="voto">O condômino consulta os documentos, revisa o voto e confirma.</li>
-            <li data-scene="recibo">O recibo confirma o voto. A votação pode ser auditada sem revelar votos secretos.</li>
-          </ol>
+        <aside class="roadmap" aria-labelledby="one-futuro">
+          <h3 id="one-futuro">Previsto para 2027</h3>
+          <ul>
+            <li>Gestão de documentos</li>
+            <li>Previsão orçamentária inteligente</li>
+            <li>Gestão de manutenção</li>
+          </ul>
+        </aside>
+        <div class="assistance" id="aplicativo">
+          <a class="text-link" href="https://www.semog.com.br/solucoes#aplicativo">Aplicativo do morador <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="text-link" href="https://www.semog.com.br/contato">Falar com a equipe <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
-        <div class="one-panel" id="one-contas">
-          <h3>Prestação de contas totalmente digital<span>.</span></h3>
-          <ol>
-            <li data-scene="analise">A Semog reúne os comprovantes e faz uma análise detalhada de cada lançamento.</li>
-            <li data-scene="parecer">A Semog redige o parecer. Quando prevista, a assinatura do conselho é digital.</li>
-            <li data-scene="publicacao">Após a aprovação, o morador consulta as contas e os comprovantes de cada despesa.</li>
-          </ol>
-        </div>
-        <div class="one-panel" id="one-whatsapp">
-          <h3>O condomínio chega pelo WhatsApp<span>.</span></h3>
-          <ol>
-            <li data-scene="boleto">O morador pode receber o boleto do condomínio na conversa.</li>
-            <li data-scene="comunicado">A equipe envia comunicados, como o aviso de limpeza das caixas d’água.</li>
-            <li data-scene="convite">A convocação da assembleia chega pelo mesmo canal, com o link para participar.</li>
-          </ol>
-        </div>
-        <div class="one-panel" id="one-cobranca">
-          <h3>O que entrou e o que falta receber<span>?</span></h3>
-          <ol>
-            <li data-scene="emissao">A Semog acompanha os boletos no seu sistema avançado de cobrança.</li>
-            <li data-scene="conciliacao">A equipe concilia os pagamentos com o extrato bancário do condomínio.</li>
-            <li data-scene="pendencias">A Semog identifica as pendências e acompanha a cobrança das cotas em aberto.</li>
-          </ol>
-        </div>
-      </div>
-
-      <aside class="roadmap" aria-labelledby="one-futuro">
-        <h3 id="one-futuro">Previsto para 2027</h3>
-        <ul>
-          <li>Gestão de documentos</li>
-          <li>Previsão orçamentária inteligente</li>
-          <li>Gestão de manutenção</li>
-        </ul>
-      </aside>
-      <div class="assistance" id="aplicativo">
-        <a class="text-link" href="https://www.semog.com.br/solucoes#aplicativo">Aplicativo do morador <svg aria-hidden="true"><use href="#arrow"/></svg></a>
-        <a class="text-link" href="https://www.semog.com.br/contato">Falar com a equipe <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </section>
 
     <section class="wrap places block" id="unidades" aria-labelledby="unidades-titulo">
       <div>
         <h2 id="unidades-titulo">Nossas Unidades<span>.</span></h2>
-        <p>A Semog começou no Recife em 1991. Hoje atende condomínios em Pernambuco, na Paraíba e no Pará.</p>
+        <p>Desde a fundação no Recife, em 1991, ampliamos nossa presença para a Paraíba e o Pará. Hoje, são quatro Unidades em três estados.</p>
+        <p class="reviews">Leia as avaliações publicadas nas páginas de <a href="https://www.semog.com.br/administradora-de-condominios-recife#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">Recife</a>, <a href="https://www.semog.com.br/administradora-de-condominios-joao-pessoa#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">João Pessoa</a> e <a href="https://www.semog.com.br/administradora-de-condominios-belem#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">Belém</a>.</p>
       </div>
       <ul>
-        <li><a href="https://www.semog.com.br/administradora-de-condominios-recife">Recife <small>PE</small><span>Madalena</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
-        <li><a href="https://www.semog.com.br/administradora-de-condominios-joao-pessoa">João Pessoa <small>PB</small><span>Manaíra</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
-        <li><a href="https://www.semog.com.br/administradora-de-condominios-campina-grande">Campina Grande <small>PB</small><span>Catolé</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
-        <li><a href="https://www.semog.com.br/administradora-de-condominios-belem">Belém <small>PA</small><span>Cremação</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://www.semog.com.br/administradora-de-condominios-recife"><time datetime="1991">1991</time>Recife <small>PE</small><span>Madalena</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://www.semog.com.br/administradora-de-condominios-joao-pessoa"><time datetime="2004">2004</time>João Pessoa <small>PB</small><span>Manaíra</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://www.semog.com.br/administradora-de-condominios-belem"><time datetime="2019">2019</time>Belém <small>PA</small><span>Cremação</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
+        <li><a href="https://www.semog.com.br/administradora-de-condominios-campina-grande"><time datetime="2025">2025</time>Campina Grande <small>PB</small><span>Catolé</span><svg aria-hidden="true"><use href="#arrow"/></svg></a></li>
       </ul>
     </section>
 
-    <section class="contact" aria-labelledby="proposta">
+    <section class="contact" id="proposta" aria-labelledby="convite-proposta">
       <picture>
         <source media="(max-width: 740px)" srcset="assets/entrada-840.webp">
         <img src="assets/entrada.webp" width="1902" height="827" alt="" loading="lazy">
       </picture>
       <div class="wrap block">
-        <h2 id="proposta">Vamos falar do seu condomínio<span>?</span></h2>
-        <p>Conte onde fica o prédio e o que você precisa. A equipe da Semog prepara uma proposta para o seu condomínio.</p>
-        <a class="button" href="https://www.semog.com.br/proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <h2 id="convite-proposta">Vamos falar do seu condomínio<span>?</span></h2>
+        <p id="aviso-proposta">Demonstração sem envio. Use dados fictícios.</p>
+        <form id="pedido" method="dialog" aria-label="Simular pedido de proposta" aria-describedby="aviso-proposta" hidden>
+          <div class="fields">
+            <div>
+              <label for="nome">Seu nome</label>
+              <input id="nome" required autocomplete="name" maxlength="100" aria-describedby="erro-nome">
+              <span class="error" id="erro-nome"></span>
+            </div>
+            <div>
+              <label for="telefone">WhatsApp com DDD</label>
+              <input id="telefone" required type="tel" autocomplete="tel" maxlength="24" aria-describedby="erro-telefone">
+              <span class="error" id="erro-telefone"></span>
+            </div>
+            <div>
+              <label for="cidade">Cidade</label>
+              <select id="cidade" required autocomplete="address-level2" aria-describedby="erro-cidade">
+                <option value="">Selecione</option>
+                <option>Recife</option>
+                <option>João Pessoa</option>
+                <option>Campina Grande</option>
+                <option>Belém</option>
+                <option value="outra">Outra cidade</option>
+              </select>
+              <span class="error" id="erro-cidade"></span>
+              <div class="other" hidden>
+                <label for="municipio">Qual cidade?</label>
+                <input id="municipio" disabled required maxlength="100" autocomplete="address-level2" aria-describedby="erro-municipio">
+                <span class="error" id="erro-municipio"></span>
+              </div>
+            </div>
+            <div>
+              <label for="condominio">Condomínio <span>(opcional)</span></label>
+              <input id="condominio" autocomplete="organization" maxlength="120">
+            </div>
+          </div>
+          <button type="submit" class="button">Conferir dados <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        </form>
+        <div class="review" hidden>
+          <h3 tabindex="-1" aria-describedby="aviso-resumo">Dados conferidos</h3>
+          <p id="aviso-resumo">Nenhum pedido foi enviado. Para solicitar uma proposta, preencha o formulário oficial.</p>
+          <dl>
+            <div><dt>Nome</dt><dd data-field="nome"></dd></div>
+            <div><dt>WhatsApp</dt><dd data-field="telefone"></dd></div>
+            <div><dt>Cidade</dt><dd data-field="cidade"></dd></div>
+            <div><dt>Condomínio</dt><dd data-field="condominio"></dd></div>
+          </dl>
+          <button type="button" class="edit">Editar dados</button>
+          <button type="button" class="clear">Limpar simulação</button>
+        </div>
+        <a class="official text-link" href="https://www.semog.com.br/proposta" referrerpolicy="no-referrer">Abrir formulário oficial <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
     </section>
   </main>

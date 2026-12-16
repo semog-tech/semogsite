@@ -47,121 +47,52 @@ showTime(0)
 captions[1].hidden = false
 period.hidden = false
 
-const stops = document.querySelector('.stops')
-const floors = Array.from(document.querySelectorAll('.floors details'))
-const pins = floors.map((floor) => {
-  const button = document.createElement('button')
-  button.type = 'button'
-  button.setAttribute('aria-label', floor.querySelector('summary').textContent)
-  button.setAttribute('aria-controls', floor.id)
-  button.innerHTML = '<svg aria-hidden="true"><use href="#plus"/></svg>'
-  button.addEventListener('click', () => {
-    floor.open = !floor.open
-    const bounds = floor.getBoundingClientRect()
-    if (floor.open && (bounds.bottom > window.innerHeight || bounds.top < 0)) {
-      floor.scrollIntoView({ block: 'center' })
-    }
-  })
-  floor.addEventListener('toggle', syncFloors)
-  stops.append(button)
-  return button
-})
-
-const lift = document.createElement('span')
-lift.className = 'lift'
-lift.setAttribute('aria-hidden', 'true')
-stops.append(lift)
-
-function syncFloors() {
-  const open = floors.findIndex((floor) => floor.open)
-  pins.forEach((pin, index) => {
-    pin.setAttribute('aria-expanded', String(index === open))
-  })
-  lift.style.opacity = open === -1 ? '0' : '1'
-  if (open !== -1) lift.style.transform = `translateY(${(100 * open) / (pins.length - 1)}%)`
-}
-syncFloors()
-stops.hidden = false
-
-// Os quatro relatos ficam legíveis no HTML mesmo sem a demonstração.
+// Os relatos continuam no HTML. Apenas o documento demonstrativo depende de JavaScript.
 function prepareOne(section) {
   const topics = section.querySelector('.topics')
-  const tabs = Array.from(topics.querySelectorAll('button'))
+  const tabs = [...topics.querySelectorAll('button')]
   const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')))
-  const scenes = section.querySelectorAll('[data-art]')
-  const replay = section.querySelector('.replay')
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-  let activePanel = 0
-  let activeStep = 0
-  let timer
-  let paused = false
+  const theater = section.querySelector('.theater')
+  const frames = new Map(
+    [...theater.querySelectorAll('[data-frame]')].map((frame) => [frame.dataset.frame, frame]),
+  )
+  const back = theater.querySelector('[data-back]')
+  const vote = theater.querySelector('#voto-local')
+  const trail = []
+  let activePanel
+  let current
 
-  function stop(pause = false) {
-    clearTimeout(timer)
-    timer = undefined
-    paused = pause
-    replay.classList.remove('playing')
-    replay.querySelector('span').textContent = pause ? 'Continuar' : 'Ver sequência'
-  }
-
-  function selectStep(index, restart = false) {
-    activeStep = index
-    const steps = panels[activePanel].querySelectorAll('li')
-    const scene = steps[index].dataset.scene
-    steps.forEach((item, i) => {
-      item.querySelector('button').setAttribute('aria-pressed', String(i === index))
-    })
-    for (const art of scenes) {
-      if (restart && art.dataset.art === scene && art.classList.contains('current')) {
-        for (const motion of art.getAnimations({ subtree: true })) {
-          motion.currentTime = 0
-          motion.play()
-        }
-      }
-      art.classList.toggle('current', art.dataset.art === scene)
+  function showFrame(key, focus = true) {
+    const frame = frames.get(key)
+    if (current) current.hidden = true
+    current = frame
+    if (key !== 'revisao') vote.textContent = ''
+    if (frame.querySelector('[data-reset]')) trail.length = 0
+    back.hidden = !trail.length
+    for (const item of activePanel.querySelectorAll('[data-scene]')) {
+      if (item.dataset.scene === frame.dataset.step) item.setAttribute('aria-current', 'step')
+      else item.removeAttribute('aria-current')
     }
+    frame.hidden = false
+    if (focus) frame.querySelector('h4').focus({ preventScroll: true })
   }
 
-  // Uma passagem por tema. Escolher qualquer etapa devolve o controle ao visitante.
-  function play(index) {
-    selectStep(index, !paused && index === 0)
-    if (index === panels[activePanel].querySelectorAll('li').length - 1) {
-      stop()
-      return
-    }
-    paused = false
-    replay.classList.add('playing')
-    replay.querySelector('span').textContent = 'Pausar'
-    timer = setTimeout(() => play(activeStep + 1), 3400)
-  }
-
-  function selectTopic(index, animate) {
-    stop()
-    activePanel = index
+  function selectTopic(index, focusDocument = false) {
+    activePanel = panels[index]
+    trail.length = 0
     tabs.forEach((tab, i) => {
       tab.tabIndex = i === index ? 0 : -1
       tab.setAttribute('aria-selected', String(i === index))
       panels[i].hidden = i !== index
     })
-    if (animate && !reduceMotion.matches) play(0)
-    else selectStep(0)
+    activePanel.append(theater)
+    showFrame(activePanel.id.slice(4), focusDocument)
   }
 
   tabs.forEach((tab, index) => {
-    const panel = panels[index]
-    panel.setAttribute('role', 'tabpanel')
-    panel.setAttribute('aria-labelledby', tab.id)
-    panel.querySelectorAll('li').forEach((item, step) => {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = item.textContent
-      button.addEventListener('click', () => {
-        stop()
-        selectStep(step)
-      })
-      item.replaceChildren(button)
-    })
-    tab.addEventListener('click', (event) => selectTopic(index, event.detail > 0))
+    panels[index].setAttribute('role', 'tabpanel')
+    panels[index].setAttribute('aria-labelledby', tab.id)
+    tab.addEventListener('click', () => selectTopic(index))
     tab.addEventListener('keydown', (event) => {
       const last = tabs.length - 1
       const target = {
@@ -172,24 +103,140 @@ function prepareOne(section) {
       }[event.key]
       if (target === undefined) return
       event.preventDefault()
-      selectTopic(target, false)
+      selectTopic(target)
       tabs[target].focus({ preventScroll: true })
     })
   })
 
-  replay.addEventListener('click', () => {
-    if (timer !== undefined) stop(true)
-    else play(paused ? activeStep : 0)
-  })
-  reduceMotion.addEventListener('change', () => stop())
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && timer !== undefined) stop(true)
+  for (const [key, frame] of frames) {
+    const heading = frame.querySelector('h4')
+    heading.tabIndex = -1
+    const ids = [...frame.querySelectorAll('p, dl')].map((element, i) => {
+      element.id = `resumo-${key}-${i}`
+      return element.id
+    })
+    heading.setAttribute('aria-describedby', ['demo-label', ...ids].join(' '))
+  }
+
+  theater.addEventListener('click', (event) => {
+    const button = event.target.closest('button')
+    if (!button) return
+    const { next, topic } = button.dataset
+    if (topic)
+      selectTopic(
+        panels.findIndex((panel) => panel.id === `one-${topic}`),
+        true,
+      )
+    else if (button === back) showFrame(trail.pop())
+    else if (button.hasAttribute('data-reset')) showFrame(activePanel.id.slice(4))
+    else if (next) {
+      if (button.hasAttribute('data-choice')) vote.textContent = button.textContent
+      trail.push(current.dataset.frame)
+      showFrame(next)
+    }
   })
 
-  selectTopic(0, false)
+  selectTopic(0)
   section.classList.add('interactive')
   topics.hidden = false
-  section.querySelector('.theater').hidden = false
+  theater.hidden = false
 }
 
+function prepareProposal(section) {
+  const form = section.querySelector('form')
+  const review = section.querySelector('.review')
+  const city = form.querySelector('#cidade')
+  const other = form.querySelector('#municipio')
+  const inputs = [...form.querySelectorAll('input, select')]
+
+  function syncCity() {
+    other.disabled = city.value !== 'outra'
+    other.parentElement.hidden = other.disabled
+    if (other.disabled) {
+      other.value = ''
+      clearError(other)
+    }
+  }
+
+  function clearError(field) {
+    field.removeAttribute('aria-invalid')
+    const hint = document.getElementById(`erro-${field.id}`)
+    if (hint) hint.textContent = ''
+  }
+
+  function validate(field) {
+    if (field.disabled || !field.required) return ''
+    const value = field.value.trim()
+    if (field === city) return value ? '' : 'Selecione a cidade do condomínio.'
+    if (field.id === 'telefone') {
+      const digits = value.replace(/\D/g, '')
+      const national = digits.length > 11 ? digits.replace(/^55/, '') : digits
+      if (
+        !/^\+?[0-9() .-]+$/.test(value) ||
+        !/^[1-9]{2}(?:9\d{8}|[2-5]\d{7})$/.test(national) ||
+        /^(\d)\1+$/.test(national)
+      ) {
+        return 'Inclua o DDD e um número de 8 ou 9 dígitos.'
+      }
+    } else if (!/^\p{L}[\p{L}\p{M} .’'-]*\p{L}\.?$/u.test(value)) {
+      return field === other
+        ? 'Informe o nome da cidade.'
+        : 'Informe seu nome com pelo menos duas letras.'
+    }
+    return ''
+  }
+
+  for (const input of inputs) {
+    input.addEventListener('input', () => clearError(input))
+  }
+  city.addEventListener('change', syncCity)
+
+  // Sem campos nomeados e sem destino de rede. O resumo só existe nesta página.
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    syncCity()
+    let invalid
+    for (const input of inputs) {
+      clearError(input)
+      const error = validate(input)
+      if (!error) continue
+      invalid ??= input
+      input.setAttribute('aria-invalid', 'true')
+      document.getElementById(`erro-${input.id}`).textContent = error
+    }
+    if (invalid) {
+      invalid.focus()
+      return
+    }
+    for (const output of review.querySelectorAll('[data-field]')) {
+      const key = output.dataset.field
+      const field = key === 'cidade' && !other.disabled ? other : form.querySelector(`#${key}`)
+      output.textContent = field.value.trim() || 'Não informado'
+    }
+    form.hidden = true
+    review.hidden = false
+    review.querySelector('h3').focus()
+  })
+
+  function edit(clear, focus = true) {
+    if (clear) {
+      form.reset()
+      syncCity()
+      for (const input of inputs) clearError(input)
+    }
+    for (const output of review.querySelectorAll('dd')) output.textContent = ''
+    review.hidden = true
+    form.hidden = false
+    if (focus) form.querySelector('#nome').focus()
+  }
+
+  review.querySelector('.edit').addEventListener('click', () => edit(false))
+  review.querySelector('.clear').addEventListener('click', () => edit(true))
+  window.addEventListener('pagehide', () => edit(true, false))
+  form.noValidate = true
+  syncCity()
+  form.hidden = false
+}
+
+prepareProposal(document.querySelector('#proposta'))
 prepareOne(document.querySelector('#semog-one'))
