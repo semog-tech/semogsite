@@ -78,7 +78,7 @@ p { color: var(--body); font-size: clamp(1.08rem, 1.35vw, 1.4rem); text-wrap: pr
 .bar { height: clamp(86px, 7.8vw, 130px); justify-content: space-between; font-size: 1rem; white-space: nowrap }
 .brand { display: inline-flex; align-items: center; min-height: 44px }
 .brand img { width: clamp(126px, 10.7vw, 183px) }
-.primary, .actions { gap: clamp(20px, 2.35vw, 52px) }
+.primary, .actions { gap: clamp(20px, 2vw, 48px) }
 .primary a, .footnav nav a, .credits a { display: flex; align-items: center; min-height: 44px }
 .portal svg { margin-right: .38em; width: 1.2em }
 .portal span { white-space: pre }
@@ -124,17 +124,22 @@ h1 span, .audiences h2 span, .contact h2 span { color: var(--sun) }
 .light-switch :focus-visible { outline-offset: 1px }
 
 .proof { background: var(--paper) }
+.recognition { padding-top: clamp(40px, 4.5vw, 82px); text-align: center }
+.recognition h2 { color: var(--blue); font-size: clamp(1.6rem, 3vw, 3rem); line-height: 1.15 }
+.recognition sup { font-size: .55em; vertical-align: super }
+.recognition-note { margin-top: 12px; color: var(--body); font-size: .8125rem; line-height: 1.5 }
+.recognition-note a { text-decoration: underline; text-underline-offset: 3px }
 .proof dl { display: grid; grid-template-columns: repeat(4, 1fr); padding-block: clamp(40px, 4.5vw, 82px) }
 .proof dl div { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px }
 .proof dl div + div { border-left: 1px solid var(--edge) }
 .proof dt { color: var(--body); font-size: clamp(1rem, 1.25vw, 1.28rem) }
 .proof dd { font-size: clamp(46px, 4.45vw, 78px); color: var(--blue) }
 
-.routine, .places, .service { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8% }
+.routine, .places { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 8% }
 .routine { grid-template-columns: 1fr 1.03fr; row-gap: 0; align-content: center }
 .routine-title { grid-area: 1/2; align-self: end }
 .routine-title h2 { max-width: 9em }
-.routine-title p, .places p, .service p, .contact p { margin-top: 24px; max-width: 43ch }
+.routine-title p, .places p, .contact p { margin-top: 24px; max-width: 43ch }
 .model { position: relative; grid-area: 1/1/3; width: 100%; align-self: center; margin: auto }
 .model img { width: 100% }
 .stops {
@@ -199,11 +204,6 @@ h3 { font-size: clamp(28px, 2.4vw, 44px) }
 .paths p { margin-block: 12px; font-size: clamp(1.05rem, 1.28vw, 1.32rem) }
 .paths .text-link { color: var(--sun) }
 
-.phone-stage { height: clamp(460px, 37vw, 660px); display: flex; align-items: end; justify-content: center; background: var(--paper); border-radius: 28px; overflow: hidden }
-.phone { height: 86%; width: 48%; max-width: 350px; position: relative; border-radius: 18% 18% 0 0 / 12% 12% 0 0; border: 3px solid #9faabf; border-bottom: 0; background: #070917; box-shadow: 0 12px 46px #00102e33; padding: 9px 9px 0 }
-.phone img { border-radius: 14% 14% 0 0 / 6% 6% 0 0; width: 100% }
-.service .text-link { display: flex; margin-top: 6px }
-.service p + .text-link { margin-top: 28px }
 .places { border-top: 1px solid var(--edge) }
 .places ul { list-style: none; padding: 0 }
 .places li + li { border-top: 1px solid var(--edge) }
@@ -213,7 +213,7 @@ h3 { font-size: clamp(28px, 2.4vw, 44px) }
 .places svg { width: 27px; height: 27px; margin-left: 4%; stroke-width: 1.5 }
 
 .contact { background: var(--deep) }
-.contact img { object-position: left 42% }
+.contact img { object-position: left 55% }
 .contact h2 { max-width: 12em; width: 45% }
 .contact p { width: 37% }
 footer { background: var(--deep); color: white }
@@ -228,17 +228,17 @@ footer { background: var(--deep); color: white }
   .explore:hover svg { transform: translateY(3px) rotate(90deg) }
   .portal:hover, .primary a:hover, .footnav nav a:hover, .credits a:hover, .menu nav a:not(.button):hover { text-decoration: underline; text-underline-offset: .35em }
   .stops button[aria-expanded="false"]:hover { transform: scale(1.1) }
-  .floors summary:hover, .service .text-link:hover, .places a:hover { color: #2258be }
+  .floors summary:hover, .places a:hover { color: #2258be }
 }
 @media (max-width: 1180px) {
   .bar { font-size: .92rem }
   .primary, .actions { gap: 18px }
   .button.outline { font-size: .91rem; gap: .65em }
-  .routine, .service, .places { column-gap: 5% }
+  .routine, .places { column-gap: 5% }
   .places li span { display: none }
   .places svg { margin-left: auto }
 }
-@media (max-width: 1060px) {
+@media (max-width: 1140px) {
   .bar { gap: 18px }
   .primary { display: none }
   .actions { margin-left: auto }
@@ -253,22 +253,19 @@ footer { background: var(--deep); color: white }
   .moments { width: min(42vw, 426px) }
   h1 { font-size: 6.75vw }
   .contact p { width: 44% }
-  .contact img { object-fit: cover; object-position: 15% top }
+  .contact img { object-position: 36% center }
   .contact h2 { width: 50% }
   .proof dt { font-size: .93rem }
-  .phone { min-width: 220px }
   .credits { flex-wrap: wrap; gap: 6px 24px }
 }
 @media (max-width: 900px) {
-  .routine, .service, .places, .audiences .wrap { grid-template-columns: 1fr; gap: 36px }
+  .routine, .places, .audiences .wrap { grid-template-columns: 1fr; gap: 36px }
   .drawing { margin-inline: auto; grid-area: auto; width: min(88%, 430px) }
   .audiences h2, .paths { width: min(100%, 580px); max-width: none; margin: 0 auto }
-  .routine > *, .service > *, .places > * { width: min(100%, 580px); margin-inline: auto; grid-area: auto }
+  .routine > *, .places > * { width: min(100%, 580px); margin-inline: auto; grid-area: auto }
   .model { width: min(84%, 410px) }
   .floors { margin-top: 0 }
-  .routine-title p, .service p, .places p { max-width: none }
-  .service .phone-stage { order: 2; height: 370px }
-  .phone { width: 224px }
+  .routine-title p, .places p { max-width: none }
   .places li span { display: inline; margin-right: 14px }
   .places svg { margin-left: 0 }
   .footnav nav { gap: 24px; font-size: .94rem }
@@ -288,7 +285,8 @@ footer { background: var(--deep); color: white }
     padding-block: clamp(124px, 16svh, 164px) max(clamp(330px, 46svh, 420px), 67vw);
   }
   .facade, .contact picture { top: auto; height: max(clamp(380px, 54svh, 500px), 78vw) }
-  .facade img, .contact img { object-position: 73% bottom }
+  .facade img { object-position: 73% bottom }
+  .contact img { object-position: 74% center }
   .facade::after, .contact picture::after { content: ""; position: absolute; inset: -2px 0 auto; height: 19%; background: linear-gradient(#00296f, transparent) }
   .hero::before { content: ""; position: absolute; inset: 0; background: #010c22; opacity: 0; z-index: -2 }
   .at-night::before { opacity: 1 }
@@ -301,14 +299,14 @@ footer { background: var(--deep); color: white }
   .explore { display: none }
   .light-switch button { width: 79px; height: 40px; gap: 6px; font-size: .89rem }
   .proof dl { grid-template-columns: repeat(2, 1fr); gap: 32px 14px }
-  .proof dl div { align-items: start; gap: 4px }
+  .proof dl div { align-items: start; justify-content: flex-end; gap: 4px }
   .proof dl div + div { border: 0 }
   .proof dt { font-size: clamp(.83rem, 3.6vw, 1.03rem) }
   .proof dd { font-size: clamp(36px, 9.4vw, 48px) }
   h2, .contact h2 { font-size: clamp(36px, 10.4vw, 53px); line-height: 1.035 }
   .block { padding-block: 66px }
-  .routine, .service, .places { gap: 27px }
-  .routine-title p, .service p, .places p { margin-top: 17px }
+  .routine, .places { gap: 27px }
+  .routine-title p, .places p { margin-top: 17px }
   .model { width: min(92%, 370px) }
   .floors summary { font-size: 1.18rem }
   .floors p { padding-right: 0 }
@@ -316,12 +314,11 @@ footer { background: var(--deep); color: white }
   .paths a { padding-block: 26px }
   .paths a:last-child { padding-bottom: 0 }
   .paths p { margin-block: 14px 16px }
-  .service .phone-stage { height: 330px }
   .places li a { padding-block: 20px }
   .places li span { display: none }
   .places svg { margin-left: auto }
   .contact { background: #010c22 }
-  .contact .block { padding-bottom: max(clamp(342px, 47svh, 430px), 70vw) }
+  .contact .block { padding-bottom: max(clamp(368px, 50svh, 465px), 74vw) }
   .contact h2, .contact p { width: 100% }
   .footnav, .footnav nav { align-items: flex-start; flex-direction: column; gap: 0 }
   .footnav { gap: 16px; padding-block: 32px }
@@ -344,4 +341,157 @@ footer { background: var(--deep); color: white }
   .menu summary span { transition: transform .2s var(--ease) }
   .floors details[open] p, .menu[open] nav { animation: appear .25s var(--ease) }
   @keyframes appear { from { opacity: 0; transform: translateY(-5px) } }
+}
+
+/* Semog One */
+.one { padding-block: clamp(64px, 6vw, 106px) }
+.one-intro { display: flex; align-items: center; justify-content: space-between; gap: 4%; margin-bottom: 30px }
+.one-intro h2 { font-size: clamp(56px, 6.4vw, 116px); line-height: 1.02 }
+.one-intro p { width: 47%; max-width: 49ch; text-wrap: balance }
+.topics {
+  display: flex; align-items: center; gap: clamp(30px, 4vw, 78px);
+  border-bottom: 1px solid var(--edge); margin-bottom: 28px;
+}
+.topics button {
+  color: var(--body); font-size: clamp(1rem, 1.4vw, 1.45rem); font-weight: 700;
+  position: relative; min-height: 52px; padding: 12px 0 18px;
+}
+.topics button::after {
+  content: ""; position: absolute; inset: auto 0 -1px; height: 3px;
+  border-radius: 4px; background: var(--blue); transform: scaleX(0);
+}
+.topics [aria-selected="true"] { color: var(--blue) }
+.topics [aria-selected="true"]::after { transform: scaleX(1) }
+.one-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; align-items: start }
+.one-panel { min-width: 0 }
+.one-demo h3 { font-size: clamp(30px, 3.05vw, 54px); max-width: 20ch; line-height: 1.07 }
+.one-demo h3 span { color: #2860c6 }
+.one-demo ol { display: grid; gap: 12px; padding: 0; margin: 22px 0 0 1.35em; color: var(--body) }
+.interactive .one-demo {
+  position: relative; grid-template-columns: 49% 1fr; gap: 5%; align-items: center;
+  padding: clamp(24px, 2vw, 45px) 4.6% clamp(24px, 2vw, 45px) 2%;
+  border-radius: 30px; background: var(--paper);
+}
+.interactive .one-panel { grid-area: 1/2 }
+.interactive .one-panel ol { gap: 0; margin-left: 0; list-style: none }
+.one-demo ol li { position: relative }
+.interactive .one-panel li:not(:last-child)::after {
+  content: ""; width: 1px; background: #afc1df; position: absolute;
+  top: calc(10px + .75em); height: 100%; left: 10px;
+}
+.one-demo li button {
+  display: block; text-align: left; width: 100%; padding: 10px 0 10px 40px;
+  font: 500 clamp(1rem, 1.24vw, 1.32rem)/1.45 Satoshi, Arial, sans-serif;
+  color: var(--body); min-height: 44px; text-wrap: pretty;
+}
+.one-demo li button::before {
+  content: ""; width: 12px; height: 12px; background: var(--paper); border-radius: 50%;
+  position: absolute; top: calc(10px + .72em); left: 10.5px; transform: translate(-50%, -50%);
+  border: 2px solid #6d86ad; z-index: 1; box-shadow: 0 0 0 4px var(--paper);
+}
+.one-demo li [aria-pressed="true"] { color: var(--blue) }
+.one-demo li [aria-pressed="true"]::before {
+  background: var(--sun); border: 5px solid var(--blue); box-shadow: 0 0 0 4px var(--paper);
+}
+.theater { position: relative; width: 100%; align-self: stretch; display: flex; flex-direction: column; justify-content: center }
+.showcase { position: relative; width: 100%; overflow: hidden }
+.one-art { display: block; stroke: none; color: #244d9f; width: 100%; height: auto; aspect-ratio: 540/390 }
+.one-art [data-art] { display: none }
+.one-art .current { display: inline }
+.playback {
+  display: flex; align-items: center; justify-content: center; gap: 22px;
+  color: var(--body); font-size: .9rem;
+}
+.replay {
+  display: inline-flex; align-items: center; justify-content: flex-start; gap: 8px;
+  color: var(--blue); font-weight: 700; min-height: 44px; min-width: 125px;
+}
+.replay svg { width: 29px; height: 29px; padding: 7px; border-radius: 50%; background: var(--blue); fill: white; stroke: none }
+.replay:not(.playing) .pause, .replay.playing .start { display: none }
+.roadmap { display: flex; align-items: center; gap: 5%; margin-top: 36px; padding-inline: 2% }
+.roadmap h3 { font: 700 1.1rem/1.35 Satoshi, Arial, sans-serif; letter-spacing: 0; color: var(--blue) }
+.roadmap ul { flex: 1; list-style: none; padding: 0; display: flex; justify-content: space-between; gap: 20px }
+.roadmap ul li { display: flex; align-items: center; color: var(--body); gap: 11px; font-size: 1rem }
+.roadmap li::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--sun) }
+.assistance { display: flex; justify-content: center; gap: 40px; margin-top: 38px }
+.assistance .text-link { font-size: 1rem }
+@media (hover:hover) and (pointer:fine) {
+  .topics button:hover, .one-demo li button:hover, .replay:hover, .assistance a:hover { color: #2258be }
+  .replay:hover svg { transform: scale(1.07) }
+}
+@media (max-width: 1120px) {
+  .one-intro h2 { font-size: 6.3vw }
+  .one-intro p { width: 50% }
+  .interactive .one-demo { grid-template-columns: 45% 1fr; gap: 3% }
+  .roadmap { padding-inline: 0; gap: 3% }
+  .roadmap ul { gap: 14px }
+  .roadmap ul li { font-size: .94rem }
+}
+@media (max-width: 960px) {
+  .one-intro { display: block; margin-bottom: 26px }
+  .one-intro h2 { font-size: clamp(42px, 8.5vw, 66px) }
+  .one-intro p { width: 100%; margin-top: 16px; text-wrap: pretty }
+  .topics { justify-content: space-between; gap: 10px }
+  .one-demo, .interactive .one-demo { grid-template-columns: 1fr; gap: 28px; padding: 0 }
+  .interactive .one-panel { grid-area: auto }
+  .interactive .one-demo { background: none; gap: 22px }
+  .theater { background: var(--paper); border-radius: 24px; padding: 10px 0 }
+  .showcase { max-width: 440px; margin-inline: auto }
+  .one-demo h3 { max-width: 26ch }
+  .one-demo ol { margin-top: 14px }
+  .one-demo li button::before { box-shadow: 0 0 0 4px white; background: white }
+  .one-demo li [aria-pressed="true"]::before { box-shadow: 0 0 0 4px white }
+  .roadmap { display: block; margin-top: 28px; padding: 24px; border-radius: 20px; background: var(--paper) }
+  .roadmap ul { display: grid; gap: 8px; margin-top: 12px }
+  .roadmap ul li { font-size: 1rem }
+  .assistance { flex-wrap: wrap; gap: 0 30px; margin-top: 22px }
+}
+@media (max-width: 640px) {
+  .one { padding-block: 58px }
+  .one-intro h2 { font-size: 11.7vw }
+  .one-intro p { font-size: 1.05rem }
+  .topics {
+    display: grid; grid-template-columns: 40% 60%; gap: 0;
+    border: 1px solid var(--edge); border-radius: 18px; padding: 4px; margin-bottom: 16px;
+  }
+  .topics button { padding: 6px 0; min-height: 44px; font-size: clamp(.89rem, 4vw, 1rem); line-height: 1.25 }
+  .topics button::after { display: none }
+  .topics [aria-selected="true"] { background: var(--blue); color: white; border-radius: 14px }
+  .topics [aria-selected="true"]:hover { color: white }
+  .one-demo h3 { font-size: clamp(26px, 7.1vw, 32px); line-height: 1.1 }
+  .theater { border-radius: 20px; padding: 0 0 3px }
+  .showcase { max-width: 315px }
+  .playback { gap: 15px; font-size: .83rem; margin-top: -8px; z-index: 1 }
+  .replay { min-width: 116px; gap: 6px }
+  .replay svg { width: 26px; height: 26px }
+  .one-demo li button { padding-left: 32px; line-height: 1.38 }
+  .assistance { display: grid; justify-content: start }
+  .roadmap { padding: 20px }
+}
+@media (max-width: 360px) {
+  .playback { gap: 9px; font-size: .75rem }
+  .replay { min-width: 103px }
+  .showcase { max-width: 262px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .one .replay { display: none }
+  .playback { padding-bottom: 14px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .topics button::after, .replay svg { transition: transform .22s var(--ease) }
+  .one-art .current { animation: arrive .36s var(--ease) both }
+  .one-art .current .paper, .one-art .current .base, .one-art .current .lens, .one-art .current .badge, .one-art .current .write, .one-art .current .mark {
+    transform-box: fill-box; transform-origin: center;
+  }
+  .one-art .current .base { animation: settle .7s var(--ease) both }
+  .one-art .current .paper { animation: slide-in .8s var(--ease) both }
+  .one-art .current .badge, .one-art .current .mark { animation: stamp .54s .34s var(--ease) both }
+  .one-art .current .lens { animation: examine 1.2s .12s var(--ease) both }
+  .one-art .current .write { animation: sign 1.1s .12s var(--ease) both }
+  @keyframes arrive { from { opacity: .16 } }
+  @keyframes settle { from { transform: translateY(34px) scale(.96) } }
+  @keyframes slide-in { from { transform: translateY(-58px) rotate(-8deg); opacity: .25 } }
+  @keyframes stamp { from { transform: scale(1.24) rotate(14deg); opacity: 0 } }
+  @keyframes examine { from { transform: translate(85px, 60px) } 55% { transform: translate(-38px, -14px) } }
+  @keyframes sign { from { transform: translate(-133px, 9px) } 40% { transform: translate(-84px, -18px) } 65% { transform: translate(-56px, 5px) } }
 }

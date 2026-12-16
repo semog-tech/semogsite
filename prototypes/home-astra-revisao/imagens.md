@@ -1,6 +1,6 @@
 # Origem das imagens
 
-Quatro imagens criadas para esta proposta em 16/12/2026 com a ferramenta nativa `image_gen`. O primeiro pedido partiu de texto. Os outros três receberam o PNG da fachada diurna como referência. O edifício é fictício. Nenhuma imagem retrata cliente, obra ou endereço da Semog.
+Cinco imagens criadas para esta proposta em 16/12/2026 com a ferramenta nativa `image_gen`. A fachada diurna e a entrada ao entardecer partiram de texto. As outras três imagens usaram a fachada diurna como referência. O edifício é fictício. Nenhuma imagem retrata cliente, obra ou endereço da Semog.
 
 O diretório local de origem no Mac é `~/.codex/generated_images/01a28048-b547-7a01-ab3c-e34b2f5b5826/`. O pacote leva os WebP finais, convertidos por `cwebp` com método 6. Os identificadores e hashes abaixo permitem conferir os PNG locais sem distribuí-los no site. Os blocos preservam os pedidos originais enviados à ferramenta.
 
@@ -47,3 +47,20 @@ Use case: stylized-concept. A new visual, this is NOT the same framing as the su
 ```text
 Use case: stylized-concept, illustration. A unique standalone architectural artwork showing how this building goes from blueprint to daily life. Square 1:1 format. Reference image defines the architecture, materials and curved form only. Render a NEW view: full corner of a 6-story apartment building as a precision axonometric architect's illustration seen slightly FROM ABOVE. The lower half and left portion of the building are a fine, crisp, intricate white and ice-blue LINE DRAWING on a completely flat solid dark navy background (hex #0C2151). The upper floors and right portion progressively resolve from the drawn linework into a meticulously crafted, warmly lit photorealistic scale model with honey teak soffits, creamy limestone balconies and exquisite lush cascading greenery. A seamless artistic transition between drawing and physical materials WITHIN the same building. A few spare technical drafting projection lines extend very slightly past the edges. Shadows are blue ink. Detailed botanical line illustrations of two palms beside the entry. Keep the entire structure and all illustration centered isolated with negative space margins of plain solid navy around it, no crop. Plain dark navy background all the way to the edges, zero texture beyond subject. Design for a refined Brazilian architecture identity, subtle and polished. No grain, no grid, no text, annotations, numbers, arrows, symbols, logos, user interface, sky or clouds.
 ```
+
+## Entrada ao entardecer
+
+A chamada final usa uma imagem inédita da entrada de um condomínio fictício. A cena não identifica clientes ou endereços. Apenas a capa usa as duas versões das varandas. Nenhuma imagem do fechamento participa da alternância entre dia e noite.
+
+- Arquivo principal em `prototypes/home-astra/assets/entrada.webp`, 1902 × 827, qualidade 82.
+- Em telas de até 740 px, `entrada-840.webp` usa o recorte de 1062 × 827 a partir de (840, 0), redimensionado para 840 px de largura, qualidade 80.
+- Original `exec-9016401d-6208-468a-b11e-183ad0129b43.png`
+- SHA-256 do PNG original `da00e86ab31a17498054a6dbd41688c23bd9f2b7abd2ef7942ac94a73c5f83f5`
+
+```text
+Use case: ads-marketing, photorealistic-natural. A cinematic architectural photograph at eye level from just outside the entrance of a contemporary luxury apartment condominium in coastal Recife, Brazil. Very wide panoramic landscape image, ratio 2.3:1 for a full width website footer, no graphics, no typography. The photo is an intimate, welcoming view of the pedestrian entrance at blue hour. Strongly asymmetric composition. LEFT 48% should be deep dark midnight navy inky unlit negative space with only the subtle faint texture of an architectural wall in deep blue shadow and a few plant silhouettes near the bottom, so that white text can later go over it. Nothing bright at all on the left. At the RIGHT a dramatically cantilevered modernist entrance canopy of warm ivory concrete with a glowing deeply recessed Brazilian wood slatted soffit and slender elegant recessed lights. Tall slender glass entry doors in bronze frames with warm inviting amber-lit lobby behind them, a light travertine wall and glimpses of interior plants. A tactile pale stone paved path gently curves from the bottom center to the front doors on the right, flanked by layered lush tropical plants, palms, monstera, a few discreet warm garden lights. Show the entrance at human scale, framed by a small piece of deep cobalt twilight sky and palm leaves in the upper right. The entrance axis and key focus must be near 75% of the image width and vertically centered, always keep the full doorway and overhang legible at the right. Genuine luxury architecture photography, immaculate material detailing, soft real shadows, natural warm light reflections on the textured stone, powerful contrast, restrained elegance, photorealistic. Camera perpendicular to the ground, straight verticals. No people or cars, no towers, no balconies, no swimming pool, no text or signage or logos, no readable building numbers, no stickers, no borders, no watermark. Do not center the entrance. Left half deliberately quiet and very dark navy.
+```
+
+## Ilustrações do Semog One
+
+Desenhos SVG originais no HTML do protótipo. As 12 etapas usam 11 ilustrações. A convocação é a mesma em Assembleia e WhatsApp. Documentos, assinatura, recibo e código de barras são desenhos esquemáticos, sem dados de condôminos e sem vínculo com a interface real.
