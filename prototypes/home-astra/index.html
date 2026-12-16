@@ -19,6 +19,10 @@
     <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4 20a8 6 0 0 1 16 0"/></symbol>
     <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.4"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3m15 0h3M4.6 4.6l2.1 2.1m10.6 10.6 2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M20.9 14.2A9.4 9.4 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.1Z"/></symbol>
+    <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M13 21h8M18 3a2.5 2.5 0 0 1 3 3L7 20l-5 1 1-5Z"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
   </svg>
   <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
@@ -110,25 +114,31 @@
         <div class="routine-title">
           <h2 id="operacao">O síndico decide<span>.</span><br>A Semog executa<span>.</span></h2>
           <p>Especialistas em finanças, contabilidade e operações preparam as informações para cada decisão. O síndico tem o apoio da equipe e responde pela gestão.</p>
-          <a class="text-link" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+        <div class="model">
+          <img src="assets/maquete.webp" srcset="assets/maquete-680.webp 680w, assets/maquete.webp 1122w"
+            sizes="(max-width: 900px) min(83vw, 380px), min(40vw, 685px)" width="1122" height="1402"
+            alt="Maquete ilustrativa em corte, da portaria à cobertura com caixas d’água." loading="lazy">
+          <div class="stops" role="group" aria-label="Explorar os andares da maquete" hidden></div>
         </div>
         <div class="processes">
-          <details open name="processo">
+          <details open name="processo" id="rotina-cobertura">
             <summary>Manutenção e cotações</summary>
             <p>Na limpeza das caixas d’água, a Semog reúne cotações e compara preços e prazos. O síndico escolhe o fornecedor e a equipe comunica a programação aos moradores.</p>
           </details>
-          <details name="processo">
+          <details name="processo" id="rotina-apartamento">
             <summary>Prestação de contas</summary>
             <p>A Semog confere os pagamentos e anexa os comprovantes a cada lançamento. No balancete, o morador pode consultar a nota fiscal da limpeza das caixas d’água.</p>
           </details>
-          <details name="processo">
+          <details name="processo" id="rotina-salao">
             <summary>Assembleias</summary>
             <p>Para votar o orçamento do próximo ano, a Semog prepara a convocação e organiza os documentos. Os condôminos votam e a equipe registra as decisões em ata.</p>
           </details>
-          <details name="processo">
+          <details name="processo" id="rotina-portaria">
             <summary>Pessoas e apoio administrativo</summary>
             <p>A Semog orienta o síndico no planejamento das férias dos funcionários e cuida da folha de pagamento e dos encargos da equipe do condomínio.</p>
           </details>
+          <a class="text-link" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
       </div>
     </section>
@@ -137,12 +147,12 @@
       <div class="wrap paths">
         <a href="https://www.semog.com.br/para-condominios">
           <h2>Para condomínios</h2>
-          <p>Conte com a Semog na troca de administradora, na organização dos contratos e na rotina de quem já mora no prédio.</p>
-          <span class="text-link">Ver como funciona a gestão <svg aria-hidden="true"><use href="#arrow"/></svg></span>
+          <p>Na troca de administradora, a Semog ajuda o síndico a organizar os contratos e a manter em dia a rotina do prédio.</p>
+          <span class="text-link">Conhecer a administração <svg aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
         <a href="https://www.semog.com.br/para-construtoras">
           <h2>Para construtoras</h2>
-          <p>Da estimativa de custos ainda na planta à assembleia de instalação, a Semog prepara o condomínio para começar a funcionar.</p>
+          <p>A Semog estima os custos do condomínio ainda na planta e acompanha a construtora até a assembleia de instalação.</p>
           <span class="text-link">Conhecer a implantação <svg aria-hidden="true"><use href="#arrow"/></svg></span>
         </a>
       </div>
@@ -152,196 +162,215 @@
       <div class="wrap block">
         <div class="one-intro">
           <h2 id="one-title">Semog One<span>.</span></h2>
-          <p>Plataforma própria e exclusiva da Semog, com soluções incluídas na administração do seu condomínio.</p>
+          <p>Plataforma própria, exclusiva de quem conta com a Semog. As soluções já fazem parte da administração do seu condomínio.</p>
         </div>
 
-        <div class="topics" role="tablist" aria-label="Soluções do Semog One" hidden>
-          <button type="button" role="tab" id="tab-assembleia" aria-controls="one-assembleia">Assembleia</button>
-          <button type="button" role="tab" id="tab-contas" aria-controls="one-contas">Prestação de contas</button>
-          <button type="button" role="tab" id="tab-whatsapp" aria-controls="one-whatsapp">WhatsApp</button>
-          <button type="button" role="tab" id="tab-cobranca" aria-controls="one-cobranca">Cobrança</button>
+        <div class="one-nav" hidden>
+          <div class="topics" role="tablist" aria-label="Explorar o Semog One">
+            <button type="button" role="tab" id="tab-contas" aria-controls="one-contas">Prestação de contas</button>
+            <button type="button" role="tab" id="tab-assembleia" aria-controls="one-assembleia">Assembleia sem aplicativo</button>
+          </div>
+          <span>Demonstração interativa · Dados fictícios</span>
+        </div>
+        <div id="one-contas" class="one-panel">
+          <div class="one-story">
+            <h3>Prestação de contas digital</h3>
+            <p>Na prestação digital, a Semog analisa cada lançamento e reúne os comprovantes. Após a publicação, o conselho pode assinar o parecer que a equipe preparou.</p>
+          </div>
+          <div class="simulator" hidden>
+            <div class="sim-bar">
+              <span class="sim-mark" aria-hidden="true">
+                <svg viewBox="0 0 141.2 94.93"><rect width="36.41" height="94.93"/><rect x="52.4" width="36.41" height="94.93"/><rect x="104.79" width="36.41" height="94.93"/></svg>
+              </span>
+              <b>Equipe Semog</b><span class="sim-path">Financeiro · Prestações</span>
+              <button type="button" data-reset><svg aria-hidden="true"><use href="#reset"/></svg> Reiniciar</button>
+            </div>
+            <div class="workspace">
+              <div class="ledger">
+                <div class="workspace-title">
+                  <h4 tabindex="-1">Prestações de Out/2026</h4>
+                  <span>Abra a prestação publicada para conferir os anexos e o parecer.</span>
+                </div>
+                <div class="tools">
+                  <label class="search">
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input type="search" aria-label="Buscar condomínio na demonstração" placeholder="Buscar condomínio…" autocomplete="off">
+                  </label>
+                  <div class="lenses" role="group" aria-label="Filtrar por etapa"></div>
+                </div>
+                <div class="condos">
+                  <div class="columns" aria-hidden="true"><span>Condomínio</span><span>Etapa</span><span>Assinatura</span><span>Responsável</span></div>
+                  <div class="records"></div>
+                  <div class="no-records" hidden>Nenhum condomínio encontrado. <button type="button">Limpar filtros</button></div>
+                </div>
+                <div class="result-count" role="status"></div>
+              </div>
+              <div class="account" hidden>
+                <div class="workspace-title">
+                  <button class="go-back" type="button"><svg aria-hidden="true"><use href="#arrow"/></svg> Prestações</button>
+                  <h4 tabindex="-1"></h4><span>Out/2026</span>
+                </div>
+                <div class="details-grid">
+                  <nav class="trail" aria-label="Etapas da prestação"></nav>
+                  <label class="step-picker">Explorar a prestação<select></select></label>
+                  <div class="work-paper">
+                    <div data-step="conciliacao">
+                      <h5 tabindex="-1">Conciliação</h5>
+                      <p>A equipe compara o extrato bancário com os lançamentos do mês.</p>
+                      <details open>
+                        <summary>Limpeza das caixas d’água</summary>
+                        <p>O pagamento do serviço aparece no extrato. A equipe confere a data, o fornecedor e o comprovante de pagamento.</p>
+                      </details>
+                    </div>
+                    <div data-step="montagem">
+                      <h5 tabindex="-1">Montagem</h5>
+                      <p>Os comprovantes acompanham o balancete. Abra um anexo para conferir a despesa.</p>
+                      <details>
+                        <summary>Nota fiscal · Limpeza das caixas d’água</summary>
+                        <dl class="evidence">
+                          <div><dt>Competência</dt><dd>Outubro de 2026</dd></div>
+                          <div><dt>Serviço</dt><dd>Limpeza e desinfecção dos reservatórios</dd></div>
+                          <div><dt>Conferência</dt><dd>A descrição corresponde ao serviço contratado.</dd></div>
+                        </dl>
+                      </details>
+                      <details>
+                        <summary>Comprovante de pagamento</summary>
+                        <dl class="evidence">
+                          <div><dt>Beneficiário</dt><dd>Mesmo fornecedor da nota fiscal</dd></div>
+                          <div><dt>Extrato</dt><dd>Pagamento identificado em outubro</dd></div>
+                          <div><dt>Conferência</dt><dd>O valor pago coincide com o da nota fiscal.</dd></div>
+                        </dl>
+                      </details>
+                    </div>
+                    <div data-step="aprovacao">
+                      <h5 tabindex="-1">Aprovação</h5>
+                      <p>A equipe revisa as duas versões da prestação antes da publicação.</p>
+                      <details>
+                        <summary>Versão ADM</summary>
+                        <p>A conferência interna inclui os lançamentos, os extratos e os comprovantes usados na conciliação.</p>
+                      </details>
+                      <details>
+                        <summary>Versão dos condôminos</summary>
+                        <p>Na despesa de limpeza, o morador encontra a nota fiscal e o comprovante junto ao lançamento.</p>
+                      </details>
+                    </div>
+                    <div data-step="publicada">
+                      <h5 tabindex="-1">Publicada</h5>
+                      <p>Versão original · Contas de outubro</p>
+                      <button class="sim-primary" type="button" data-open="versao"><svg aria-hidden="true"><use href="#file"/></svg> Abrir versão dos condôminos</button>
+                      <button class="line-action" type="button" data-open="assinaturas"><svg aria-hidden="true"><use href="#pen"/></svg><span>Assinaturas<small>Parecer do conselho fiscal · Aguardando assinatura</small></span><svg aria-hidden="true"><use href="#chevron"/></svg></button>
+                    </div>
+                    <div data-step="versao">
+                      <h5 tabindex="-1">Balancete · Despesas de outubro</h5>
+                      <p>Versão dos condôminos · Trecho ilustrativo</p>
+                      <details open>
+                        <summary>Limpeza das caixas d’água</summary>
+                        <p>A nota fiscal descreve a limpeza dos reservatórios. A equipe conferiu o pagamento no extrato e anexou o comprovante à prestação.</p>
+                      </details>
+                      <button type="button" class="inline-action" data-open="montagem">Conferir anexos na montagem <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                    </div>
+                    <div data-step="assinaturas">
+                      <h5 tabindex="-1">Assinatura do conselho</h5>
+                      <p>A assinatura é opcional. Quando solicitada, a Semog encaminha o parecer para assinatura digital após a publicação.</p>
+                      <div class="signature"><svg aria-hidden="true"><use href="#pen"/></svg> Conselho fiscal <span class="tag pending">Aguardando</span></div>
+                      <button type="button" class="sim-primary" data-open="parecer">Ler parecer do conselho</button>
+                    </div>
+                    <div data-step="parecer">
+                      <h5 tabindex="-1">Parecer do conselho fiscal</h5>
+                      <p>Trecho ilustrativo preparado pela Semog · Out/2026</p>
+                      <blockquote><img src="assets/semog-logo-azul.png" width="408" height="65" alt="Semog" loading="lazy">Após examinar o balancete e os comprovantes, o conselho recomenda à assembleia a aprovação das contas de outubro.</blockquote>
+                      <p>O conselho assina o parecer. Cabe à assembleia aprovar as contas.</p>
+                    </div>
+                    <button class="step-forward inline-action" type="button"><span></span> <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="one-demo">
-          <div class="theater" hidden>
-            <div class="sheet">
-              <div class="letterhead">
-                <img src="assets/semog-logo-azul.png" width="408" height="65" alt="Semog" loading="lazy">
-                <span id="demo-label">Demonstração ilustrativa</span>
+        <div id="one-assembleia" class="one-panel">
+          <div class="one-story">
+            <h3>Assembleia sem aplicativo</h3>
+            <p>Pelo link da convocação, o condômino consulta os documentos e vota no navegador, sem instalar aplicativo. A votação permite auditoria e preserva o sigilo.</p>
+          </div>
+          <div class="simulator" hidden>
+            <div class="sim-bar">
+              <span class="sim-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#user"/></svg></span>
+              <b>Condômino</b><span class="sim-path">Assembleia · Acesso pelo navegador</span>
+              <button type="button" data-reset><svg aria-hidden="true"><use href="#reset"/></svg> Reiniciar</button>
+            </div>
+            <div class="workspace meeting">
+              <div class="meeting-head">
+                <h4>Assembleia Geral Ordinária</h4>
+                <div class="vote-info">Residencial Exemplo · Unidade de demonstração</div>
+                <nav aria-label="Navegação da assembleia">
+                  <button type="button" data-view="votar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 11 3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Votar</button>
+                  <button type="button" data-view="acompanhar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3v18h18M7 14v3M12 9v8M17 5v12"/></svg>Acompanhar</button>
+                  <button type="button" data-view="documentos"><svg aria-hidden="true"><use href="#file"/></svg>Documentos</button>
+                </nav>
+                <p>Simulação local. Nenhum voto será enviado.</p>
               </div>
-
-              <div data-frame="assembleia" data-step="convite">
-                <h4>Convocação de assembleia</h4>
-                <p>Convidamos os condôminos a votar uma alteração no regulamento das áreas comuns.</p>
-                <dl><div><dt>Pauta</dt><dd>Uso do salão de festas</dd></div></dl>
-                <button type="button" data-next="documentos">Abrir no navegador</button>
-              </div>
-              <div data-frame="documentos" data-step="voto" hidden>
-                <h4>Documentos da assembleia</h4>
-                <p>Antes de votar, consulte o texto que está em discussão.</p>
-                <dl><div><dt>Anexo</dt><dd>Alteração do regulamento</dd></div></dl>
-                <button type="button" data-next="regulamento">Ler proposta</button>
-              </div>
-              <div data-frame="regulamento" data-step="voto" hidden>
-                <h4>Alteração do regulamento</h4>
-                <dl>
-                  <div><dt>Hoje</dt><dd>Reservas de segunda a sábado</dd></div>
-                  <div><dt>Proposta</dt><dd>Incluir os domingos</dd></div>
-                </dl>
-                <button type="button" data-next="escolha">Ir para a votação</button>
-              </div>
-              <div data-frame="escolha" data-step="voto" hidden>
-                <h4>Votação secreta</h4>
-                <p>Você aprova a reserva do salão de festas também aos domingos?</p>
-                <div class="choices">
-                  <button type="button" data-next="revisao" data-choice>A favor</button>
-                  <button type="button" data-next="revisao" data-choice>Contra</button>
+              <div class="work-paper">
+                <div data-screen="votar">
+                  <div class="vote-meta"><span class="tag active">Votando agora</span> Votação secreta</div>
+                  <fieldset>
+                    <legend>Você aprova a reforma do salão de festas?</legend>
+                    <label><input type="radio" name="escolha" value="A favor"> A favor</label>
+                    <label><input type="radio" name="escolha" value="Contra"> Contra</label>
+                    <label><input type="radio" name="escolha" value="Abstenção"> Abstenção</label>
+                  </fieldset>
+                  <button class="sim-primary" type="button" data-review disabled>Revisar voto <svg aria-hidden="true"><use href="#arrow"/></svg></button>
+                </div>
+                <div data-screen="rever">
+                  <h5 tabindex="-1">Confira antes de confirmar</h5>
+                  <p>Reforma do salão de festas · Votação secreta</p>
+                  <div class="choice">Seu voto <strong></strong></div>
+                  <div class="decision">
+                    <button class="inline-action" type="button" data-change>Alterar voto</button>
+                    <button class="sim-primary" type="button" data-confirm>Confirmar na simulação</button>
+                  </div>
+                </div>
+                <div data-screen="recibo">
+                  <span class="tag done">Voto simulado</span>
+                  <h5 tabindex="-1">Recibo de participação</h5>
+                  <p>Reforma do salão de festas · Votação secreta</p>
+                  <blockquote>O recibo comprova a participação sem revelar a escolha do condômino.</blockquote>
+                  <p>Exemplo sem validade. Nenhum voto foi registrado.</p>
+                  <button type="button" class="sim-primary" data-reset>Simular outro voto</button>
+                </div>
+                <div data-screen="acompanhar">
+                  <h5>Andamento da assembleia</h5>
+                  <p>Consulte a pauta e acompanhe sua participação.</p>
+                  <div class="agenda"><b>Reforma do salão de festas</b><span class="tag active"></span></div>
+                  <p>A votação é secreta. O placar permanece oculto até o encerramento.</p>
+                  <button class="inline-action" type="button" data-return></button>
+                </div>
+                <div data-screen="documentos">
+                  <h5>Documentos da assembleia</h5>
+                  <details open>
+                    <summary>Edital de convocação</summary>
+                    <p>Os condôminos estão convocados para discutir e votar a proposta de reforma do salão de festas.</p>
+                  </details>
+                  <details>
+                    <summary>Proposta de reforma</summary>
+                    <p>A proposta inclui pintura, troca do piso e revisão da iluminação do salão.</p>
+                  </details>
+                  <button class="inline-action" type="button" data-return></button>
                 </div>
               </div>
-              <div data-frame="revisao" data-step="voto" hidden>
-                <h4>Revise seu voto</h4>
-                <p>Permitir reservas do salão aos domingos.</p>
-                <dl><div><dt>Sua escolha</dt><dd id="voto-local"></dd></div></dl>
-                <button type="button" data-next="recibo">Confirmar voto simulado</button>
-              </div>
-              <div data-frame="recibo" data-step="recibo" hidden>
-                <h4>Recibo de participação</h4>
-                <p>Nesta simulação, o recibo confirma a participação e preserva o sigilo da escolha.</p>
-                <dl><div><dt>Voto</dt><dd>Simulado, sem envio</dd></div></dl>
-                <button type="button" data-reset>Recomeçar</button>
-              </div>
-
-              <div data-frame="contas" data-step="analise" hidden>
-                <h4>Lançamento no balancete</h4>
-                <dl>
-                  <div><dt>Categoria</dt><dd>Manutenção</dd></div>
-                  <div><dt>Serviço</dt><dd>Limpeza das caixas d’água</dd></div>
-                </dl>
-                <button type="button" data-next="nota">Abrir comprovante</button>
-              </div>
-              <div data-frame="nota" data-step="analise" hidden>
-                <h4>Nota fiscal ilustrativa</h4>
-                <p>Limpeza e desinfecção das caixas d’água das áreas comuns do condomínio.</p>
-                <dl><div><dt>Vínculo</dt><dd>Despesa de manutenção</dd></div></dl>
-                <button type="button" data-next="conferencia">Ver análise</button>
-              </div>
-              <div data-frame="conferencia" data-step="analise" hidden>
-                <h4>Análise do lançamento</h4>
-                <p>A equipe compara a descrição do serviço na nota fiscal com o lançamento no balancete.</p>
-                <dl><div><dt>Conferência</dt><dd>Descrições compatíveis</dd></div></dl>
-                <button type="button" data-next="parecer">Ler parecer da Semog</button>
-              </div>
-              <div data-frame="parecer" data-step="parecer" hidden>
-                <h4>Parecer da Semog</h4>
-                <p>A despesa com a limpeza está documentada e corresponde ao serviço descrito na nota fiscal.</p>
-                <p>Neste exemplo, há assinatura do conselho.</p>
-                <button type="button" data-next="assinatura">Simular assinatura</button>
-              </div>
-              <div data-frame="assinatura" data-step="parecer" hidden>
-                <h4>Assinatura do conselho</h4>
-                <p>Após a aprovação, a equipe publica as contas para consulta dos moradores.</p>
-                <dl><div><dt>Assinatura</dt><dd>Simulada, sem validade</dd></div></dl>
-                <button type="button" data-next="publicacao">Ver publicação</button>
-              </div>
-              <div data-frame="publicacao" data-step="publicacao" hidden>
-                <h4>Consulta do morador</h4>
-                <p>O morador encontra a nota fiscal junto à despesa no balancete publicado.</p>
-                <dl><div><dt>Limpeza</dt><dd>Nota fiscal anexa</dd></div></dl>
-                <button type="button" data-reset>Recomeçar</button>
-              </div>
-
-              <div data-frame="whatsapp" data-step="boleto" hidden>
-                <h4>Mensagens da equipe</h4>
-                <p>Escolha um exemplo para ver o que chega ao morador pelo WhatsApp.</p>
-                <div class="choices">
-                  <button type="button" data-next="boleto">Boleto</button>
-                  <button type="button" data-next="comunicado">Comunicado</button>
-                  <button type="button" data-next="chamada">Assembleia</button>
-                </div>
-              </div>
-              <div data-frame="boleto" data-step="boleto" hidden>
-                <h4>Boleto do condomínio</h4>
-                <p>Seu boleto da cota condominial está disponível. Confira o documento anexo.</p>
-                <dl><div><dt>Anexo</dt><dd>Exemplo sem valor de pagamento</dd></div></dl>
-                <button type="button" data-reset>Ver outras mensagens</button>
-              </div>
-              <div data-frame="comunicado" data-step="comunicado" hidden>
-                <h4>Comunicado aos moradores</h4>
-                <p>A limpeza das caixas d’água será realizada na próxima segunda-feira. Durante o serviço, o abastecimento ficará suspenso.</p>
-                <button type="button" data-reset>Ver outras mensagens</button>
-              </div>
-              <div data-frame="chamada" data-step="convite" hidden>
-                <h4>Convocação pelo WhatsApp</h4>
-                <p>A assembleia vai decidir sobre o uso do salão de festas aos domingos. Consulte a proposta e participe da votação.</p>
-                <button type="button" data-topic="assembleia">Conhecer a assembleia</button>
-              </div>
-
-              <div data-frame="cobranca" data-step="emissao" hidden>
-                <h4>Conciliação de uma cota</h4>
-                <p>A Semog verifica se o pagamento do boleto aparece no extrato. Escolha uma situação.</p>
-                <div class="choices">
-                  <button type="button" data-next="pago">Com pagamento</button>
-                  <button type="button" data-next="aberto">Sem pagamento</button>
-                </div>
-              </div>
-              <div data-frame="pago" data-step="conciliacao" hidden>
-                <h4>Pagamento identificado</h4>
-                <p>A equipe confere o crédito no extrato e associa o pagamento ao boleto correspondente.</p>
-                <dl><div><dt>Cota</dt><dd>Conciliada</dd></div></dl>
-                <button type="button" data-reset>Testar outra situação</button>
-              </div>
-              <div data-frame="aberto" data-step="pendencias" hidden>
-                <h4>Cota em aberto</h4>
-                <p>O pagamento não foi identificado. A pendência permanece em acompanhamento pela equipe de cobrança.</p>
-                <dl><div><dt>Cota</dt><dd>Pendente</dd></div></dl>
-                <button type="button" data-reset>Testar outra situação</button>
-              </div>
-              <div class="document-foot">
-                <span>Simulação local, sem envio</span>
-                <button type="button" data-back hidden><svg aria-hidden="true"><use href="#arrow"/></svg> Voltar</button>
-              </div>
             </div>
           </div>
+        </div>
 
-          <div class="one-panel" id="one-assembleia">
-            <div class="one-story">
-              <h3>Assembleia sem instalar aplicativo<span>.</span></h3>
-              <ol>
-                <li data-scene="convite">A convocação chega pelo WhatsApp. O link abre no navegador.</li>
-                <li data-scene="voto">O condômino lê os documentos, escolhe como votar e revisa a escolha antes de confirmar.</li>
-                <li data-scene="recibo">O condômino recebe um recibo. A votação pode ser auditada sem revelar votos secretos.</li>
-              </ol>
-            </div>
+        <div class="also">
+          <div>
+            <h3>Atendimento no WhatsApp</h3>
+            <p>O morador recebe boletos, comunicados e convocações de assembleia na mesma conversa.</p>
           </div>
-          <div class="one-panel" id="one-contas">
-            <div class="one-story">
-              <h3>Prestação de contas totalmente digital<span>.</span></h3>
-              <ol>
-                <li data-scene="analise">A Semog reúne os comprovantes e faz uma análise detalhada de cada lançamento.</li>
-                <li data-scene="parecer">A Semog redige o parecer. Quando prevista, a assinatura do conselho é digital.</li>
-                <li data-scene="publicacao">Após a aprovação, o morador consulta as contas e os comprovantes de cada despesa.</li>
-              </ol>
-            </div>
-          </div>
-          <div class="one-panel" id="one-whatsapp">
-            <div class="one-story">
-              <h3>Boletos e avisos pelo WhatsApp<span>.</span></h3>
-              <ol>
-                <li data-scene="boleto">O morador pode receber o boleto do condomínio na conversa.</li>
-                <li data-scene="comunicado">A equipe envia comunicados, como o aviso de limpeza das caixas d’água.</li>
-                <li data-scene="convite">A convocação da assembleia chega pelo mesmo canal, com o link para participar.</li>
-              </ol>
-            </div>
-          </div>
-          <div class="one-panel" id="one-cobranca">
-            <div class="one-story">
-              <h3>Cobrança e conciliação bancária<span>.</span></h3>
-              <ol>
-                <li data-scene="emissao">A Semog acompanha os boletos no seu sistema avançado de cobrança.</li>
-                <li data-scene="conciliacao">A equipe concilia os pagamentos com o extrato bancário do condomínio.</li>
-                <li data-scene="pendencias">A Semog identifica as pendências e acompanha a cobrança das cotas em aberto.</li>
-              </ol>
-            </div>
+          <div>
+            <h3>Cobrança e conciliação bancária</h3>
+            <p>Com o sistema avançado de cobrança, a equipe confere os pagamentos no extrato e acompanha as cotas em aberto.</p>
           </div>
         </div>
 
@@ -354,6 +383,7 @@
           </ul>
         </aside>
         <div class="assistance" id="aplicativo">
+          <a class="text-link" href="#proposta">Solicitar proposta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="text-link" href="https://www.semog.com.br/solucoes#aplicativo">Aplicativo do morador <svg aria-hidden="true"><use href="#arrow"/></svg></a>
           <a class="text-link" href="https://www.semog.com.br/contato">Falar com a equipe <svg aria-hidden="true"><use href="#arrow"/></svg></a>
         </div>
@@ -363,7 +393,7 @@
     <section class="wrap places block" id="unidades" aria-labelledby="unidades-titulo">
       <div>
         <h2 id="unidades-titulo">Nossas Unidades<span>.</span></h2>
-        <p>Desde a fundação no Recife, em 1991, ampliamos nossa presença para a Paraíba e o Pará. Hoje, são quatro Unidades em três estados.</p>
+        <p>Começamos no Recife, em 1991. Hoje, quatro Unidades atendem condomínios em Pernambuco, na Paraíba e no Pará.</p>
         <p class="reviews">Leia as avaliações publicadas nas páginas de <a href="https://www.semog.com.br/administradora-de-condominios-recife#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">Recife</a>, <a href="https://www.semog.com.br/administradora-de-condominios-joao-pessoa#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">João Pessoa</a> e <a href="https://www.semog.com.br/administradora-de-condominios-belem#:~:text=A%20voz%20de%20quem%20vive%20nossos%20resultados.">Belém</a>.</p>
       </div>
       <ul>
