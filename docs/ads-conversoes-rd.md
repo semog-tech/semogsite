@@ -37,28 +37,53 @@ Negociação que já estava adiantada quando a captura começou (21/10/2026) tem
 primeira observação, não a da mudança real. Leads RD do site existem desde 05/11/2026, então
 isso não os alcança.
 
-## Regras do envio
+## Recibos do cron Ads
 
-- **Uma vez por lead e marco.** O que foi enviado ao Google fica em `cms.ads_conversoes_rd`
-  (chave `lead_id, marco`), gravado só depois da resposta OK. A resposta OK só diz que o lote
-  passou na validação: a API processa cada evento depois, e um descarte nessa fase não volta
-  para o site. O `transactionId` estável (`rd-proposta-<id>`, `rd-ganho-<id>`) é a segunda
-  defesa: o Google deduplica por ele dentro da mesma ação.
-- **Janela de 90 dias**, o máximo do Google Ads para conversão por clique. O site não guarda a
-  hora do clique e conta a partir da criação do lead. Como o gclid vem de um cookie de até 90
-  dias, um marco dentro dessa janela pode chegar até ~180 dias depois do clique. O Google
-  descarta esse evento sem avisar e sem derrubar o lote, e a tabela o registra como enviado.
-  Reenviar não adiantaria: o clique continuaria velho demais.
-- Marco anterior à criação do lead não sobe (indica vínculo errado entre lead e negociação).
-- O consentimento vai por evento, da coluna `ads_consent` do lead, como nos outros lotes.
-- A data do evento é a do marco; o valor é 1 BRL, como nas outras ações do site.
+No Worker, `0 */6 * * *` UTC roda às 03h, 09h, 15h e 21h de Fortaleza.
+O horário anterior também é reconhecido durante a troca do trigger. A Vercel
+continua desligada. Antes de reativar um deployment antigo, suspenda o Worker e
+reconcilie recibos pendentes. Código antigo desconhece a reserva de envio.
+
+A proposta entra por até 72 horas da criação. O WhatsApp continua desativado
+desde 11/12 e aparece como pulado quando a variável está ausente. Não reativar.
+Marcos usam 90 dias desde a criação do lead, excluindo datas anteriores a ela
+ou mais de 90 dias depois dela. Esses cortes são locais. A janela do Ads conta
+do clique, cuja data o site não tem. Um recibo existente em processamento
+continua selecionável depois do corte, sem abrir a entrada para novos eventos antigos.
+
+Cada POST contém um único evento de 100 centavos de real, com o horário original
+em UTC, consentimento da captura e identificador de clique no campo correspondente.
+[Data Manager v1](https://developers.google.com/data-manager/api/devguides/events/google-ads/offline/send-events)
+deduplica por ação e transactionId. Repetições podem ser tratadas como ajustes.
+Preserve exatamente o corpo, inclusive destino, valor e identificador
+(`lead-`, `wa-`, `rd-proposta-` ou `rd-ganho-` seguido do id).
+
+1. Consulte `cms.ads_execucoes` por `registrado_em desc`. O resumo contém
+   contagem e motivos por categoria. HTTP 502 indica falha de pelo menos um lote.
+   Um lote processando normalmente pode ter ok=true. Falha antes do resumo
+   aparece no agendador. Nunca deduza atribuição a partir de HTTP ou da flag.
+2. Em `cms.ads_recibos`, a chave transacao reserva o envio antes da rede.
+   A assinatura SHA-256 impede trocar o conteúdo no retry. Apenas recusas HTTP
+   explícitas com erro estruturado liberam novo POST na janela de entrada.
+   Em enviando interrompido ou incerto, investigar manualmente. Não apagar
+   a reserva nem inventar outro identificador. Em erro, conferir motivo e
+   diagnóstico do Google. Após o corte, auditar também estados antigos na tabela.
+3. Com request_id, o cron consulta
+   [requestStatus.retrieve](https://developers.google.com/data-manager/api/reference/rest/v1/requestStatus/retrieve)
+   na próxima rodada. PROCESSING além de 24 horas gera alerta. Exigir SUCCESS
+   da conta e ação esperadas para o único evento, ou FAILED exclusivamente por
+   DUPLICATE_TRANSACTION_ID. Duplicata de clique, resposta parcial ou incompleta
+   não confirmam. Só então atualizar uploaded_to_ads ou inserir em
+   cms.ads_conversoes_rd. Se a marcação falhar, a próxima rodada usa o estado
+   terminal já gravado. Registros anteriores à migração têm apenas o aceite
+   HTTP legado. Sucesso de processamento não garante atribuição.
 
 ## Ligar
 
 1. Criar as duas ações no Google Ads (importação de cliques offline), com os nomes da tabela
    acima e janela de conversão por clique de 90 dias. É feito à parte, na máquina com as
    credenciais do Ads.
-2. Pôr os ids das ações nas duas variáveis, em Production na Vercel, e publicar de novo.
+2. Pôr os ids das ações nas duas variáveis, no Worker de produção, e publicar de novo.
 
 Sem as variáveis, o cron pula cada marco, registra no log
 (`GOOGLE_ADS_RD_... não configurada; "RD - ..." não sobe`) e devolve `skipped` em `rd` na

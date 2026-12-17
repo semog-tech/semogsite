@@ -22,12 +22,18 @@ describe('crons Cloudflare', () => {
   })
 
   it.each([
+    ['0 */6 * * *', '/api/cron/upload-ads-conversions'],
     ['0 6 * * *', '/api/cron/upload-ads-conversions'],
   ])('despacha %s para a rota autenticada', async (cron, rota) => {
     const fetchNext = vi.fn(async (request: Request) => {
       expect(new URL(request.url).pathname).toBe(rota)
       expect(request.headers.get('authorization')).toBe('Bearer interno')
-      return Response.json({ ok: true })
+      return Response.json({
+        ok: true,
+        leads: { ok: true },
+        whatsapp: { ok: true },
+        rd: { proposta_enviada: { ok: true }, ganho: { ok: true } },
+      })
     })
     await executarCron(cron, { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, fetchNext)
     expect(fetchNext).toHaveBeenCalledOnce()
@@ -53,6 +59,13 @@ describe('crons Cloudflare', () => {
     expect(fetchNext).not.toHaveBeenCalled()
   })
 
+  it('recusa sucesso global sem confirmação individual', async () => {
+    await expect(
+      executarCron('0 */6 * * *', { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, async () =>
+        Response.json({ ok: true, leads: { ok: false } }),
+      ),
+    ).rejects.toThrow('leads')
+  })
   it('registra falha do lote Ads mesmo quando a rota devolve HTTP 200', async () => {
     await expect(
       executarCron('0 6 * * *', { CRONS_ATIVOS: 'true', CRON_SECRET: 'interno' }, async () =>

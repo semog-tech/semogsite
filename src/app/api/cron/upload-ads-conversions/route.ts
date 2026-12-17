@@ -13,68 +13,16 @@ import {
 } from '@/lib/conversoesRd'
 import { query } from '@/lib/db'
 import { TIPO_CLIQUE_FIELD } from '@/lib/forms'
+import { type Desfecho, processarEvento, registrarExecucao } from '@/lib/recibosAds'
 import { SECOES_FORA_DO_ADS } from '@/lib/triagem'
 
-/**
- * Cron (Vercel) — sobe conversões pro Google Ads pelo SERVIDOR, à prova de
- * ad-blocker. O `AttributionTracker` grava o `gclid` num cookie de 1ª parte
- * (não bloqueável) e daí saem os dois sinais que hoje valem conversão:
- *
- * - **Formulário** (`cms.leads`) → ação `Proposta (servidor) - gclid`.
- * - **Clique no WhatsApp** (`cms.whatsapp_clicks`, via `/api/track/whatsapp`)
- *   → ação `WhatsApp (servidor) - gclid`.
- * - **Marcos do RD CRM** (25/11/2026) → ações `RD - Proposta enviada` e
- *   `RD - Ganho`, com a data real do marco. Regra, janela de 90 dias e
- *   deduplicação em `@/lib/conversoesRd`; o registro do que subiu fica em
- *   `cms.ads_conversoes_rd`, não em `uploaded_to_ads`. Cada ação só sobe com a
- *   sua variável de ambiente, e uma falha nesse lote não afeta os outros dois.
- *
- * O WhatsApp entrou porque é o canal dominante e estava invisível: medido em
- * 29/07/2026 no GA4 (janela 24-29/07, tracking limpo), 14 `whatsapp_click`
- * contra 5 `generate_lead` — e no tráfego pago, 7 contra 1. O Ads enxergava só
- * o formulário, então a campanha aparentava 1 resultado tendo gerado ~8
- * contatos, e o Smart Bidding otimizaria por um sinal raro.
- *
- * Envio pela **Data Manager API** (`events:ingest`) — o método novo do Google
- * (o antigo `UploadClickConversions` foi restrito a contas legadas). Uma
- * chamada por ação de conversão, porque `productDestinationId` é por destino.
- *
- * **Consentimento vai por evento** (11/09/2026), lido da coluna `ads_consent`
- * que a captura grava (ver `@/lib/adsConsent`). Antes ia um `CONSENT_GRANTED`
- * fixo no nível do lote, igual para todo mundo — o site afirmava ao Google um
- * consentimento que não tinha como sustentar, e que era inclusive o oposto do
- * que a própria página declarava no Consent Mode.
- *
- * Auth: service account + domain-wide delegation com o escopo
- * `https://www.googleapis.com/auth/datamanager` (precisa estar autorizado no
- * Admin do Workspace pro client-id da SA). `CRON_SECRET` (Bearer). Roda
- * 1×/dia (vercel.json).
- *
- * Idempotência: o backstop de verdade contra conversão duplicada é o
- * `transactionId` (estável entre retries — `lead-<id>` / `wa-<id>`, prefixados
- * pra que um lead e um clique de WhatsApp com o mesmo id numérico nunca
- * colidam) que vai em cada evento pra Data Manager API — o Google dedupe por
- * esse campo, então mesmo que a mesma linha seja enviada 2x (ex.: corrida
- * entre execuções do cron), o Ads não conta a conversão duas vezes. A coluna
- * `uploaded_to_ads` é só a otimização que evita reenviar o que já foi
- * confirmado, reduzindo volume de chamadas — não é a única linha de defesa. A
- * janela de `WINDOW_DAYS` continua como cinto-e-suspensório (evita reprocessar
- * todo o histórico se a flag um dia for resetada por engano). O UPDATE que
- * marca as linhas só roda **depois** da resposta do Google vir OK, e é um
- * único `update ... where id = any($1)` (todos os ids do lote de uma vez, não
- * um loop de UPDATEs sequenciais) — assim a marcação é tudo-ou-nada no banco:
- * não há como o processo morrer no meio de N updates individuais e deixar
- * linhas já enviadas mas ainda `uploaded_to_ads = false`. Se o upload falhar
- * (ou o cron cair antes do UPDATE), nada é marcado e tudo é retentado no
- * próximo dia; nunca marcamos antes de confirmar, pra nunca perder uma
- * conversão silenciosamente.
- */
-
+/** Cloudflare: uma transação por recibo Data Manager v1. Os filtros de
+ * entrada não encerram a reconciliação de um recibo já obtido.
+ * Ver docs/ads-conversoes-rd.md. */
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 30
 
-const INGEST_URL = 'https://datamanager.googleapis.com/v1/events:ingest'
 const SCOPE = 'https://www.googleapis.com/auth/datamanager'
 const WINDOW_DAYS = 3
 
@@ -101,13 +49,13 @@ function tipoDeClique(valor: string | null | undefined): TipoDeClique {
   return valor === 'gbraid' || valor === 'wbraid' ? valor : 'gclid'
 }
 
-type EventoDataManager = Record<string, unknown>
+type EventoDataManager = { transactionId: string }
 
 type BatchResult = {
   considered: number
   ok: boolean
-  status?: number
-  response?: string
+  contagem?: Partial<Record<Desfecho['estado'], number>>
+  motivos?: string[]
   skipped?: string
 }
 
@@ -150,28 +98,34 @@ export async function GET(req: Request): Promise<Response> {
     // conta tinha antes (otimizar por pageview/rota no mapa). Só
     // `assunto = 'proposta-comercial'` é pedido de proposta, e aí sim conta,
     // na mesma ação `Proposta (servidor) - gclid` (mesma intenção de compra).
-    const { rows: leads } = await query<PendingRow>(
+    const selecaoLeads = await query<PendingRow>(
       `select id, created_at, gclid, ads_consent, data->>'${TIPO_CLIQUE_FIELD}' as tipo_de_clique
          from cms.leads
        where gclid is not null
          and (form = 'proposta' or (form = 'contato' and data->>'assunto' = 'proposta-comercial'))
-         and created_at > $1 and uploaded_to_ads = false
+         and uploaded_to_ads = false and created_at <= now()
+         and (created_at > $1 or exists (select 1 from cms.ads_recibos r
+           where r.transacao='lead-' || id and r.estado in ('processando','confirmado','duplicado')))
        order by created_at desc`,
       [cutoff],
-    )
+    ).catch(() => null)
+    const leads = selecaoLeads?.rows ?? []
 
     // Nenhum clique saído da triagem do botão flutuante conta como conversão:
     // cliente é atendimento, outro assunto é indefinido, e a proposta já conta
     // pela ação do formulário — ver `SECOES_FORA_DO_ADS`. O `coalesce` é necessário:
     // `section` é nula em clique antigo ou com seção recusada pelo beacon, e
     // `null not in (...)` dá nulo, o que descartaria esses cliques em silêncio.
-    const { rows: whatsapp } = await query<PendingRow>(
+    const selecaoWhatsApp = await query<PendingRow>(
       `select id, created_at, gclid, ads_consent from cms.whatsapp_clicks
-       where gclid is not null and created_at > $1 and uploaded_to_ads = false
+       where gclid is not null and uploaded_to_ads = false and created_at <= now()
+         and (created_at > $1 or exists (select 1 from cms.ads_recibos r
+           where r.transacao='wa-' || id and r.estado in ('processando','confirmado','duplicado')))
          and coalesce(section, '') <> all($2::text[])
        order by created_at desc`,
       [cutoff, SECOES_FORA_DO_ADS],
-    )
+    ).catch(() => null)
+    const whatsapp = selecaoWhatsApp?.rows ?? []
 
     // Marcos do RD: lidos antes do token para saber se há o que subir. Sem
     // nenhuma das duas ações configurada, nem consulta o banco. Erro aqui
@@ -185,9 +139,8 @@ export async function GET(req: Request): Promise<Response> {
         for (const a of acoesRd) {
           if (a.destino) pendentesRd.set(a.marco, selecionarMarcosRd(rows, a.marco))
         }
-      } catch (err) {
-        console.error('[cron/upload-ads-conversions] marcos RD: erro ao ler', err)
-        erroRd = String(err)
+      } catch {
+        erroRd = 'consulta indisponível'
       }
     }
     for (const a of acoesRd) {
@@ -207,7 +160,11 @@ export async function GET(req: Request): Promise<Response> {
         scopes: [SCOPE],
         subject: SUBJECT,
       })
-      accessToken = (await jwt.authorize()).access_token ?? null
+      try {
+        accessToken = (await jwt.authorize()).access_token ?? null
+      } catch {
+        console.error('[cron/ads] autenticação indisponível')
+      }
     }
 
     /**
@@ -215,6 +172,7 @@ export async function GET(req: Request): Promise<Response> {
      * do lead ou do clique, ou a data real do marco no RD.
      */
     function evento(row: PendingRow, quando: string | Date, transactionId: string) {
+      if (!row.gclid.trim() || row.gclid !== row.gclid.trim()) throw new Error('Clique inválido')
       return {
         // gclid, gbraid e wbraid são campos distintos em AdIdentifiers (referência
         // da Data Manager API). Antes ia tudo como `gclid`, e um clique de iOS
@@ -240,48 +198,46 @@ export async function GET(req: Request): Promise<Response> {
       }
     }
 
-    /**
-     * Sobe um lote para uma ação e, só com a resposta OK, chama `marcar` para
-     * registrar o envio no banco.
-     */
-    async function enviar(
-      events: EventoDataManager[],
+    const conta = CUSTOMER
+    async function enviar<T>(
+      rows: T[],
       destinationId: string,
-      marcar: () => Promise<unknown>,
+      criar: (row: T) => EventoDataManager,
+      marcar: (confirmados: T[]) => Promise<unknown>,
     ): Promise<BatchResult> {
-      if (events.length === 0) return { considered: 0, ok: true }
-      if (!accessToken) return { considered: events.length, ok: false, skipped: 'sem token' }
-
-      const body = {
-        destinations: [
-          {
-            operatingAccount: { accountType: 'GOOGLE_ADS', accountId: CUSTOMER },
-            loginAccount: { accountType: 'GOOGLE_ADS', accountId: LOGIN },
-            productDestinationId: destinationId,
-          },
-        ],
-        events,
+      if (!rows.length) return { considered: 0, ok: true }
+      if (!accessToken) return { considered: rows.length, ok: false, skipped: 'sem token' }
+      const destino = {
+        operatingAccount: { accountType: 'GOOGLE_ADS', accountId: conta },
+        loginAccount: { accountType: 'GOOGLE_ADS', accountId: LOGIN },
+        productDestinationId: destinationId,
       }
-
-      const res = await fetch(INGEST_URL, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      const json = (await res.json()) as Record<string, unknown>
-
-      // Só marca como enviado depois de confirmar `res.ok` — a API não devolve
-      // status por evento individual (é uma chamada "tudo ou nada"), então uma
-      // resposta OK cobre todo o lote; uma falha não marca nada, e as linhas
-      // voltam a aparecer no SELECT de amanhã (retry natural).
-      if (res.ok) await marcar()
-
-      return {
-        considered: events.length,
-        ok: res.ok,
-        status: res.status,
-        response: JSON.stringify(json).slice(0, 300),
+      const confirmados: T[] = []
+      const contagem: NonNullable<BatchResult['contagem']> = {}
+      const motivos = new Set<string>()
+      let ok = true
+      for (const row of rows) {
+        let desfecho: Desfecho
+        try {
+          desfecho = await processarEvento(criar(row), destino, accessToken)
+        } catch {
+          desfecho = { estado: 'incerto', motivo: 'ERRO_LOCAL_OU_CONSULTA' }
+        }
+        const { estado, motivo } = desfecho
+        contagem[estado] = (contagem[estado] ?? 0) + 1
+        if (motivo) motivos.add(motivo)
+        if (estado === 'confirmado' || estado === 'duplicado') confirmados.push(row)
+        else if (estado !== 'processando') ok = false
       }
+      if (confirmados.length) {
+        try {
+          await marcar(confirmados)
+        } catch {
+          ok = false
+          motivos.add('ERRO_MARCACAO')
+        }
+      }
+      return { considered: rows.length, ok, contagem, motivos: [...motivos] }
     }
 
     function uploadBatch(
@@ -291,23 +247,29 @@ export async function GET(req: Request): Promise<Response> {
       prefix: 'lead' | 'wa',
     ): Promise<BatchResult> {
       return enviar(
-        rows.map((row) => evento(row, row.created_at, `${prefix}-${row.id}`)),
+        rows,
         destinationId,
-        () =>
+        (row) => evento(row, row.created_at, `${prefix}-${row.id}`),
+        (confirmados) =>
           query(`update ${table} set uploaded_to_ads = true where id = any($1::bigint[])`, [
-            rows.map((row) => row.id),
+            confirmados.map((row) => row.id),
           ]),
       )
     }
 
-    const leadResult = await uploadBatch(leads, CONV_ACTION, 'cms.leads', 'lead')
-    const waResult: BatchResult = WA_ACTION
-      ? await uploadBatch(whatsapp, WA_ACTION, 'cms.whatsapp_clicks', 'wa')
-      : {
-          considered: whatsapp.length,
-          ok: true,
-          skipped: 'GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID não configurada',
-        }
+    const erroLeitura = { ok: false, considered: 0, motivos: ['ERRO_LEITURA'] }
+    const leadResult = !selecaoLeads
+      ? erroLeitura
+      : await uploadBatch(leads, CONV_ACTION, 'cms.leads', 'lead')
+    const waResult: BatchResult = !selecaoWhatsApp
+      ? erroLeitura
+      : WA_ACTION
+        ? await uploadBatch(whatsapp, WA_ACTION, 'cms.whatsapp_clicks', 'wa')
+        : {
+            considered: whatsapp.length,
+            ok: true,
+            skipped: 'GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID não configurada',
+          }
 
     // Um lote por marco, cada um na sua ação. Erro de rede ou de banco aqui é
     // registrado na resposta deste marco: leads e WhatsApp já foram marcados
@@ -323,31 +285,28 @@ export async function GET(req: Request): Promise<Response> {
         continue
       }
       const pendentes = pendentesRd.get(a.marco) ?? []
-      try {
-        rd[a.marco] = await enviar(
-          pendentes.map(({ linha, marcoEm }) => evento(linha, marcoEm, `${a.prefixo}-${linha.id}`)),
-          a.destino,
-          () =>
-            query(SQL_REGISTRAR_RD, [
-              pendentes.map(({ linha }) => linha.id),
-              a.marco,
-              pendentes.map(({ marcoEm }) => marcoEm.toISOString()),
-            ]),
-        )
-      } catch (err) {
-        console.error(`[cron/upload-ads-conversions] "${a.acao}": erro`, err)
-        rd[a.marco] = { considered: pendentes.length, ok: false, skipped: String(err) }
-      }
+      rd[a.marco] = await enviar(
+        pendentes,
+        a.destino,
+        ({ linha, marcoEm }) => evento(linha, marcoEm, `${a.prefixo}-${linha.id}`),
+        (confirmados) =>
+          query(SQL_REGISTRAR_RD, [
+            confirmados.map(({ linha }) => linha.id),
+            a.marco,
+            confirmados.map(({ marcoEm }) => marcoEm.toISOString()),
+          ]),
+      )
     }
-
-    return NextResponse.json({
+    const resultado = {
       ok: leadResult.ok && waResult.ok && Object.values(rd).every((r) => r.ok),
       leads: leadResult,
       whatsapp: waResult,
       rd,
-    })
-  } catch (err) {
-    console.error('[cron/upload-ads-conversions] erro:', err)
-    return NextResponse.json({ error: String(err) }, { status: 500 })
+    }
+    await registrarExecucao(resultado)
+    return NextResponse.json(resultado, { status: resultado.ok ? 200 : 502 })
+  } catch {
+    console.error('[cron/ads] falha de configuração, leitura ou persistência')
+    return NextResponse.json({ ok: false, error: 'Falha interna no cron Ads' }, { status: 500 })
   }
 }

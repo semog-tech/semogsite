@@ -552,3 +552,15 @@ disponíveis no ambiente de trabalho):
 - [ ] Domínio `semog.com.br` + `www.semog.com.br` configurados.
 - [ ] Deploy de produção concluído e um envio de formulário de teste gravado em `cms.leads`.
 - [ ] Pós-deploy: Search Console (sitemap), GTM (atrás do consent gate), Google Ads.
+
+### Recibos do Data Manager (17/12/2026)
+
+Antes da publicação do novo cron, como postgres, aplicar
+`db/2026-12-17-ads-recibos-postgres.sql`. Conferir colunas e privilégios das
+duas tabelas no catálogo. cms_user insere execuções e lê, insere e atualiza
+somente o estado, data de atualização, recibo e motivo em ads_recibos.
+Conferir no Worker somente o trigger Ads a cada seis horas, Vercel desligada,
+e o primeiro resumo seguindo [o procedimento](ads-conversoes-rd.md).
+No retorno, suspender o trigger e reconciliar pendências antes de voltar ao
+código anterior. A descida .down.sql revoga o acesso preservando o histórico.
+Não desfaz conversões externas.
