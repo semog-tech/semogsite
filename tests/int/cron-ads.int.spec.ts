@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bancoRecibos, statusAds } from './bancoRecibos'
 
 /**
  * Cron `upload-ads-conversions`: lê `cms.leads` **e** `cms.whatsapp_clicks` via
@@ -12,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * (3) UPDATE leads se o lote subiu, (4) UPDATE whatsapp se o lote subiu.
  */
 
+const recibos = bancoRecibos()
 const queryMock = vi.fn()
 const authorizeMock = vi.fn()
 const fetchMock = vi.fn()
@@ -21,7 +23,7 @@ const fetchMock = vi.fn()
 vi.mock('server-only', () => ({}))
 
 vi.mock('@/lib/db', () => ({
-  query: (...args: unknown[]) => queryMock(...args),
+  query: (sql: string, params: string[]) => recibos.query(sql, params) ?? queryMock(sql, params),
 }))
 
 // Classe de verdade (não `vi.fn().mockImplementation(...)`) porque
@@ -87,6 +89,7 @@ type Resposta = {
 describe('cron upload-ads-conversions', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    recibos.dados.clear()
     for (const [k, v] of Object.entries(ENV_VARS)) process.env[k] = v
     delete process.env.GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID
     authorizeMock.mockResolvedValue({ access_token: 'access-token-fake' })
@@ -94,7 +97,7 @@ describe('cron upload-ads-conversions', () => {
     fetchMock.mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => ({ result: 'ok' }),
+      json: async () => ({ requestId: 'recibo' }),
     })
   })
 
@@ -102,6 +105,83 @@ describe('cron upload-ads-conversions', () => {
     for (const k of Object.keys(ENV_VARS)) delete process.env[k]
     delete process.env.GOOGLE_ADS_WHATSAPP_CONVERSION_ACTION_ID
     vi.unstubAllGlobals()
+  })
+
+  it('duas execuções concorrentes reservam só um envio e preservam o corte UTC', async () => {
+    queryMock.mockImplementation(async (sql: string) => ({
+      rows: sql.includes('from cms.leads') ? [leadComGclid] : [],
+    }))
+    const antes = Date.now()
+    await Promise.all([
+      GET(fakeRequest(ENV_VARS.CRON_SECRET)),
+      GET(fakeRequest(ENV_VARS.CRON_SECRET)),
+    ])
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(recibos.dados.get('lead-42')?.estado).toBe('processando')
+    const corte = Date.parse(queryMock.mock.calls[0][1][0])
+    expect(corte).toBeGreaterThanOrEqual(antes - 72 * 3600000)
+    expect(corte).toBeLessThanOrEqual(Date.now() - 72 * 3600000)
+  })
+
+  it('resposta perdida mantém incerteza, sem novo POST mesmo em outra rodada', async () => {
+    fetchMock.mockRejectedValueOnce(new Error('timeout'))
+    for (let i = 0; i < 2; i++) {
+      selects([leadComGclid])
+      const res = await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+      expect(res.status).toBe(502)
+      expect((await res.json()).leads.contagem.incerto).toBe(1)
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(queryMock).toHaveBeenCalledTimes(4)
+  })
+
+  it('recusa explícita permite repetir só o mesmo payload', async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({ error: { status: 'UNAVAILABLE' } }, { status: 429 }),
+    )
+    for (const gclid of [leadComGclid.gclid, 'alterado', leadComGclid.gclid]) {
+      selects([{ ...leadComGclid, gclid }])
+      await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(fetchMock.mock.calls[0][1].body).toEqual(fetchMock.mock.calls[1][1].body)
+  })
+
+  it('parcial não confirma, só sucesso e duplicata da transação permitem marcar', async () => {
+    const linhas = ['42', '43', '44', '45', '46'].map((id) => ({ ...leadComGclid, id }))
+    for (const linha of linhas)
+      fetchMock.mockResolvedValueOnce(Response.json({ requestId: linha.id }))
+    selects(linhas)
+    await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    selects(linhas)
+    const falha = (codigo: string) =>
+      statusAds('999', 'FAILED', {
+        errorInfo: {
+          errorCounts: [{ reason: `PROCESSING_ERROR_REASON_${codigo}`, recordCount: '1' }],
+        },
+      })
+    fetchMock
+      .mockResolvedValueOnce(statusAds())
+      .mockResolvedValueOnce(statusAds('999', 'PARTIAL_SUCCESS'))
+      .mockResolvedValueOnce(falha('DUPLICATE_TRANSACTION_ID'))
+      .mockResolvedValueOnce(falha('DUPLICATE_GCLID'))
+      .mockResolvedValueOnce(statusAds('888'))
+    const res = await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    expect(res.status).toBe(502)
+    expect((await res.json()).leads.contagem).toEqual({
+      confirmado: 1,
+      incerto: 2,
+      duplicado: 1,
+      erro: 1,
+    })
+    expect(queryMock.mock.calls[4][1]).toEqual([['42', '44']])
+  })
+  it('200 sem requestId não confirma o lote', async () => {
+    selects([leadComGclid])
+    fetchMock.mockResolvedValueOnce(Response.json({}))
+    const res = await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    expect((await res.json()).leads.ok).toBe(false)
+    expect(queryMock).toHaveBeenCalledTimes(2)
   })
 
   it('401 sem Bearer correto — não toca no banco nem no fetch', async () => {
@@ -211,6 +291,17 @@ describe('cron upload-ads-conversions', () => {
     // eventTimestamp deriva do created_at do lead, não de Date.now().
     expect(body.events[0].eventTimestamp).toBe(new Date(leadComGclid.created_at).toISOString())
 
+    expect(body.events[0]).toMatchObject({
+      currency: 'BRL',
+      conversionValue: 1,
+      transactionId: 'lead-42',
+    })
+    expect(queryMock).toHaveBeenCalledTimes(2)
+    queryMock.mockReset()
+    selects([leadComGclid])
+    fetchMock.mockResolvedValueOnce(statusAds())
+    await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    expect(fetchMock.mock.calls[1][0]).toContain('requestStatus:retrieve?requestId=recibo')
     // UPDATE só depois do upload confirmado — 3ª chamada (2 SELECTs antes),
     // uma única atualização em lote (`= any($1)`), não um UPDATE por lead.
     expect(queryMock).toHaveBeenCalledTimes(3)
@@ -257,6 +348,10 @@ describe('cron upload-ads-conversions', () => {
     expect(body.destinations[0].productDestinationId).toBe('888')
     expect(body.events[0].adIdentifiers.gclid).toBe(cliqueWhatsapp.gclid)
 
+    queryMock.mockReset()
+    selects([], [cliqueWhatsapp])
+    fetchMock.mockResolvedValueOnce(statusAds('888'))
+    await GET(fakeRequest(ENV_VARS.CRON_SECRET))
     const [updateSql] = queryMock.mock.calls[2] as [string, unknown[]]
     expect(updateSql).toMatch(/update cms\.whatsapp_clicks/i)
   })
@@ -302,6 +397,10 @@ describe('cron upload-ads-conversions', () => {
   it('múltiplos leads: um único UPDATE em lote (`= any($1)`) com todos os ids, não um por lead', async () => {
     const lead2 = { ...leadComGclid, id: '43', gclid: 'outro-gclid-fake' }
     selects([leadComGclid, lead2])
+    await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    queryMock.mockReset()
+    fetchMock.mockResolvedValueOnce(statusAds()).mockResolvedValueOnce(statusAds())
+    selects([leadComGclid, lead2])
     queryMock.mockResolvedValue({ rows: [] })
 
     await GET(fakeRequest(ENV_VARS.CRON_SECRET))
@@ -324,16 +423,17 @@ describe('cron upload-ads-conversions', () => {
     // porque só existe UMA chamada de UPDATE pra todo o lote.
     const lead2 = { ...leadComGclid, id: '43', gclid: 'outro-gclid-fake' }
     selects([leadComGclid, lead2])
+    await GET(fakeRequest(ENV_VARS.CRON_SECRET))
+    queryMock.mockReset()
+    fetchMock.mockResolvedValueOnce(statusAds()).mockResolvedValueOnce(statusAds())
+    selects([leadComGclid, lead2])
     queryMock.mockRejectedValueOnce(new Error('conexão caiu no meio do UPDATE'))
 
     const res = await GET(fakeRequest(ENV_VARS.CRON_SECRET))
     const json = (await res.json()) as Resposta
 
-    // A rota nunca lança (contrato "never throws") — erro vira 500 com corpo,
-    // mas o ponto chave é que não existe uma 2ª/3ª chamada de UPDATE que
-    // pudesse ter marcado só parte do lote antes da falha.
-    expect(res.status).toBe(500)
-    expect(json.error).toContain('conexão caiu no meio do UPDATE')
+    expect(res.status).toBe(502)
+    expect(json.leads).toMatchObject({ ok: false, motivos: ['ERRO_MARCACAO'] })
     expect(queryMock).toHaveBeenCalledTimes(3) // 2 SELECTs + 1 UPDATE (que falhou)
   })
 

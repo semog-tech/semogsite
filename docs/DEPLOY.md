@@ -124,8 +124,8 @@ dash.cloudflare.com → Turnstile → Add site e use as chaves reais geradas lá
 O formulário grava no CMS e envia os mesmos e-mails, sem API Marketing nem
 criação/conciliação no RD CRM. Não provisionar `RD_MARKETING_API_KEY`, `RD_CRM_*`
 ou credenciais Exact para o site. O loader público RD e a captura nativa no
-navegador continuam ativos. O cron diário de Google Ads, inclusive os marcos RD
-dos leads históricos com `crm_deal_id`, permanece. O cron horário de retry foi
+navegador continuam ativos. O cron de Google Ads no Worker continua processando
+os marcos RD dos leads históricos com `crm_deal_id` a cada seis horas. O cron horário de retry foi
 removido; chamadas antigas autenticadas recebem 410. Dados e colunas das filas
 foram preservados. Detalhes: [rd-station.md](rd-station.md).
 
@@ -499,6 +499,22 @@ schemas continuam as descritas acima.
 Aplicadas em produção em 25/11/2026. O passo 1 vem antes do 2 pelo mesmo motivo das fachadas
 acima. Descida na ordem inversa, depois de reverter o código ou esvaziar as variáveis
 `GOOGLE_ADS_RD_*`. Detalhe em `docs/ads-conversoes-rd.md`.
+
+### Recibos do Data Manager (17/12/2026)
+
+1. Antes de publicar o novo cron, execute `db/2026-12-17-ads-recibos-postgres.sql`
+   no Supabase como `postgres`.
+2. Confira as duas tabelas em `information_schema.columns` e os privilégios em
+   `information_schema.table_privileges` e `information_schema.column_privileges`.
+   Em `cms.ads_execucoes`, o papel `cms_user` recebe apenas `INSERT`. Em `cms.ads_recibos`,
+   recebe `SELECT`, `INSERT` e `UPDATE` restrito a `estado`, `atualizado_em`, `request_id` e `motivo`.
+3. Depois do deploy, confira que o Worker tem apenas o trigger Ads `0 */6 * * *` UTC
+   (03h, 09h, 15h e 21h de Fortaleza) e que o cron da Vercel continua desligado.
+   Confira o primeiro resumo seguindo o [procedimento de reconciliação](ads-conversoes-rd.md).
+
+**Retorno.** Suspenda o trigger, reconcilie as pendências e reverta o código antes de
+executar `db/2026-12-17-ads-recibos-postgres.down.sql` como `postgres`. A descida revoga
+o acesso de `cms_user` às duas tabelas, preserva o histórico e não desfaz conversões externas.
 
 ## 4. Preview deployments
 

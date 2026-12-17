@@ -68,8 +68,10 @@ papel de cada arquivo: `docs/DEPLOY.md`, seção 3.
 ## Deploy e fronteiras
 
 - Após o corte, merge na `main` publica Workers via `deploy-producao.yml`, somente depois da CI e com `CLOUDFLARE_PRODUCTION_ENABLED=true`. Com a variável desligada o job falha explicitamente e preserva a produção Vercel. O job usa o ambiente GitHub `Production` restrito à `main`; retorno desliga a variável antes de restaurar DNS. O Deploy Hook Vercel legado não é chamado por este workflow.
-- O cron diário (`vercel.json`) sobe conversões ao Google Ads, inclusive marcos RD de leads
-  históricos com `crm_deal_id`. Não há cron de envio/retry ao CRM desde 11/12/2026.
+- O Worker da Cloudflare envia e reconcilia conversões do Google Ads a cada seis horas
+  (`0 */6 * * *` UTC, às 03h, 09h, 15h e 21h de Fortaleza), inclusive marcos RD de leads
+  históricos com `crm_deal_id`. O agendamento fica em `scripts/cloudflare-production-deploy.mjs`.
+  O cron legado de `vercel.json` permanece desligado. Não há cron de envio/retry ao CRM desde 11/12/2026.
 - O servidor grava no CMS e envia e-mails, sem API Marketing nem criação/conciliação no RD CRM.
   O loader/captura nativa RD no navegador permanece. Não provisionar `RD_MARKETING_API_KEY`
   nem reativar os módulos legados por variável de ambiente (`docs/rd-station.md`).

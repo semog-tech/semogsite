@@ -49,11 +49,7 @@ export const MARCOS_RD: readonly {
 /**
  * Janela máxima de conversão por clique do Google Ads: 90 dias. O site não
  * guarda a hora do clique, então conta a partir da criação do lead, que é o
- * limite mais tarde possível. O gclid vem de um cookie de até 90 dias, então
- * um marco dentro desta janela pode chegar até ~180 dias depois do clique. O
- * Google processa cada evento depois da resposta e descarta esse sem avisar:
- * o lote não falha, e `cms.ads_conversoes_rd` registra o marco como enviado.
- * Reenviar não adiantaria, porque o clique continuaria velho demais.
+ * limite mais tarde possível. O recibo de processamento não prova atribuição.
  */
 export const JANELA_RD_DIAS = 90
 const JANELA_RD_MS = JANELA_RD_DIAS * 24 * 60 * 60 * 1000
@@ -80,19 +76,21 @@ export type MarcoPendente = { linha: LinhaMarcoRd & { gclid: string }; marcoEm: 
  */
 export const SQL_MARCOS_RD = `select l.id, l.created_at, l.gclid, l.ads_consent,
        l.data->>'${TIPO_CLIQUE_FIELD}' as tipo_de_clique,
-       m.proposta_enviada_em, m.ganho_em,
+       case when l.created_at > $1 or p.transacao is not null then m.proposta_enviada_em end as proposta_enviada_em,
+       case when l.created_at > $1 or g.transacao is not null then m.ganho_em end as ganho_em,
        array(select c.marco from cms.ads_conversoes_rd c where c.lead_id = l.id) as enviados
   from cms.crm_rdstation_marcos_obter() m
   join cms.leads l on l.id = m.lead_id
- where l.gclid is not null and l.created_at > $1
+  left join cms.ads_recibos p on p.transacao='rd-proposta-' || l.id
+    and p.estado in ('processando','confirmado','duplicado')
+  left join cms.ads_recibos g on g.transacao='rd-ganho-' || l.id
+    and g.estado in ('processando','confirmado','duplicado')
+ where l.gclid is not null and l.created_at <= now()
+   and (l.created_at > $1 or p.transacao is not null or g.transacao is not null)
  order by l.created_at`
 
 /**
- * Registro do que foi enviado ao Google: um único INSERT por marco, depois da
- * resposta OK. A resposta OK só diz que o lote passou na validação; cada
- * evento é processado depois, e uma recusa nessa fase (clique fora da janela,
- * por exemplo) não volta para cá. A chave primária (lead, marco) é a
- * deduplicação; o `on conflict` cobre duas execuções do cron ao mesmo tempo.
+ * Registro após confirmação do recibo. A chave cobre atualizações concorrentes.
  */
 export const SQL_REGISTRAR_RD = `insert into cms.ads_conversoes_rd (lead_id, marco, marco_em)
 select lead_id, $2, marco_em

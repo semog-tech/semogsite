@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { bancoRecibos, statusAds } from './bancoRecibos'
 
 /**
  * Cron `upload-ads-conversions`, lote dos marcos do RD CRM ("RD - Proposta
@@ -9,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
  * antes do token e grava depois dos outros dois.
  */
 
+const recibos = bancoRecibos()
 const queryMock = vi.fn()
 const authorizeMock = vi.fn()
 const fetchMock = vi.fn()
@@ -16,7 +18,7 @@ const fetchMock = vi.fn()
 vi.mock('server-only', () => ({}))
 
 vi.mock('@/lib/db', () => ({
-  query: (...args: unknown[]) => queryMock(...args),
+  query: (sql: string, params: string[]) => recibos.query(sql, params) ?? queryMock(sql, params),
 }))
 
 vi.mock('google-auth-library', () => ({
@@ -101,7 +103,9 @@ type Corpo = {
 }
 
 function corpos(): Corpo[] {
-  return fetchMock.mock.calls.map(([, opts]) => JSON.parse((opts as RequestInit).body as string))
+  return fetchMock.mock.calls
+    .filter(([, opts]) => opts.body)
+    .map(([, opts]) => JSON.parse((opts as RequestInit).body as string))
 }
 
 function corpoDa(destino: string): Corpo | undefined {
@@ -117,6 +121,7 @@ type Resposta = {
 describe('cron upload-ads-conversions: marcos do RD CRM', () => {
   beforeEach(() => {
     vi.resetAllMocks()
+    recibos.dados.clear()
     for (const [k, v] of Object.entries(ENV_VARS)) process.env[k] = v
     process.env[PROPOSTA_ENV] = '111'
     process.env[GANHO_ENV] = '222'
@@ -173,6 +178,9 @@ describe('cron upload-ads-conversions: marcos do RD CRM', () => {
     banco({ marcos: [linha] })
 
     await GET(fakeRequest())
+    fetchMock.mockResolvedValueOnce(statusAds('111'))
+    fetchMock.mockResolvedValueOnce(statusAds('222'))
+    await GET(fakeRequest())
 
     const inserts = chamadas(/insert into cms\.ads_conversoes_rd/i)
     expect(inserts).toHaveLength(2)
@@ -198,6 +206,8 @@ describe('cron upload-ads-conversions: marcos do RD CRM', () => {
   it('deduplicação: marco já registrado não sobe de novo', async () => {
     banco({ marcos: [linhaRd({ enviados: ['proposta_enviada'] })] })
 
+    await GET(fakeRequest())
+    fetchMock.mockResolvedValueOnce(statusAds('222'))
     const json = (await (await GET(fakeRequest())).json()) as Resposta
 
     expect(corpoDa('111')).toBeUndefined()
@@ -303,6 +313,8 @@ describe('cron upload-ads-conversions: marcos do RD CRM', () => {
     expect(corpos()).toHaveLength(1)
     expect(corpoDa('111')?.events).toHaveLength(1)
     expect(json.rd.ganho.skipped).toMatch(GANHO_ENV)
+    fetchMock.mockResolvedValueOnce(statusAds('111'))
+    await GET(fakeRequest())
     const inserts = chamadas(/insert into cms\.ads_conversoes_rd/i)
     expect(inserts.map(([, p]) => p[1])).toEqual(['proposta_enviada'])
   })
@@ -314,13 +326,15 @@ describe('cron upload-ads-conversions: marcos do RD CRM', () => {
       marcos: new Error('function cms.crm_rdstation_marcos_obter() does not exist'),
     })
 
+    await GET(fakeRequest())
+    fetchMock.mockResolvedValueOnce(statusAds('999'))
     const res = await GET(fakeRequest())
     const json = (await res.json()) as Resposta
 
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(502)
     expect(json.leads.ok).toBe(true)
     expect(json.rd.proposta_enviada.ok).toBe(false)
-    expect(json.rd.proposta_enviada.skipped).toMatch(/does not exist/)
+    expect(json.rd.proposta_enviada.skipped).toMatch(/consulta indisponível/)
     expect(json.ok).toBe(false)
     expect(chamadas(/update cms\.leads set uploaded_to_ads = true/i)).toHaveLength(1)
   })

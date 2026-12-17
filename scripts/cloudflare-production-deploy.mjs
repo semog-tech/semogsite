@@ -49,7 +49,7 @@ try {
     modo === '--activate'
       ? ['semog.com.br', 'www.semog.com.br'].map((pattern) => ({ pattern, custom_domain: true }))
       : []
-  config.triggers = { crons: ativo ? ['0 6 * * *'] : [] }
+  config.triggers = { crons: ativo ? ['0 */6 * * *'] : [] }
   const destino = path.resolve('.generated/wrangler.production.deploy.json')
   await writeFile(destino, `${JSON.stringify(config, null, 2)}\n`)
   for (const args of [
