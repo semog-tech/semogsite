@@ -159,6 +159,8 @@ export async function GET(req: Request): Promise<Response> {
         key: sa.private_key,
         scopes: [SCOPE],
         subject: SUBJECT,
+        // No Worker, o transporte padrão do Gaxios pode entregar o corpo gzip sem decodificar.
+        transporterOptions: { fetchImplementation: fetch },
       })
       try {
         accessToken = (await jwt.authorize()).access_token ?? null
