@@ -18,7 +18,7 @@ import '../../styles/theme.css'
  * custo de JS e os links no HTML).
  *
  * A landing do Experience é peça de campanha: sem header, rodapé, WhatsApp
- * flutuante, preloader, grain ou scroll suave do Lenis — nenhuma saída da
+ * flutuante, grain ou scroll suave do Lenis — nenhuma saída da
  * página que não seja a inscrição.
  *
  * O que É mantido e por quê:

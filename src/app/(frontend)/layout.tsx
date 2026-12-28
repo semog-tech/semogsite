@@ -8,7 +8,6 @@ import { RDStation } from '@/components/analytics/RDStation'
 import { FooterServer } from '@/components/layout/FooterServer'
 import { Grain } from '@/components/layout/Grain'
 import { HeaderServer } from '@/components/layout/HeaderServer'
-import { Preloader } from '@/components/layout/Preloader'
 import { WhatsAppFloat } from '@/components/layout/WhatsAppFloat'
 import { siteUrl } from '@/lib/seo'
 import { ConsentProvider } from '@/providers/ConsentProvider'
@@ -42,7 +41,6 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
         </a>
-        <Preloader />
         <Grain />
         <ConsentProvider>
           <Analytics />
