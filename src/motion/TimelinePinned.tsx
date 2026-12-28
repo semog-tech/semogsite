@@ -77,9 +77,8 @@ export function TimelinePinned({
     // — o refresh de segurança do ref é perdido e start/end do pin ficam
     // presos na medição de mount, sem reagir a qualquer reflow que só se
     // resolva depois (imagens sem dimensão reservada, fontes, etc.).
-    // `Preloader.tsx` já resolve exatamente essa mesma corrida assim: checar
-    // `document.readyState` antes de escutar. Reaplicamos o mesmo padrão
-    // aqui e ainda somamos um refresh em `document.fonts.ready` (o `load`
+    // Checamos `document.readyState` antes de escutar e ainda somamos
+    // um refresh em `document.fonts.ready` (o `load`
     // sozinho não cobre troca de webfont que termine depois dele).
     const onLoad = () => ScrollTrigger.refresh()
     if (document.readyState === 'complete') {
