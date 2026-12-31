@@ -34,6 +34,13 @@ import { RegistrosBlock } from './Registros/Component'
 import { RichTextBlock } from './RichText/Component'
 import { SelfServeBlock } from './SelfServe/Component'
 import { SemogOneBlock } from './SemogOne/Component'
+import { ServicoAberturaBlock } from './Servico/Abertura'
+import { ServicoComparadorBlock } from './Servico/Comparador'
+import { ServicoMesBlock } from './Servico/Mes'
+import { ServicoMosaicoBlock } from './Servico/Mosaico'
+import { ServicoPassosBlock } from './Servico/Passos'
+import { ServicoPrecoBlock } from './Servico/Preco'
+import { ServicoRiscadoBlock } from './Servico/Riscado'
 import { ShowcaseBlock } from './Showcase/Component'
 import { SociosBlock } from './Socios/Component'
 import { SolucoesAberturaBlock } from './Solucoes/Abertura'
@@ -96,6 +103,13 @@ const map: Record<string, (props: any) => React.ReactNode> = {
   solucoesServicos: SolucoesServicosBlock,
   solucoesFilme: SolucoesFilmeBlock,
   solucoesPublicos: SolucoesPublicosBlock,
+  servicoAbertura: ServicoAberturaBlock,
+  servicoMes: ServicoMesBlock,
+  servicoMosaico: ServicoMosaicoBlock,
+  servicoPreco: ServicoPrecoBlock,
+  servicoComparador: ServicoComparadorBlock,
+  servicoPassos: ServicoPassosBlock,
+  servicoRiscado: ServicoRiscadoBlock,
   obraEtapas: ObraEtapasBlock,
   obraPapeis: ObraPapeisBlock,
   obraGanhos: ObraGanhosBlock,

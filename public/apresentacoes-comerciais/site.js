@@ -29,8 +29,6 @@
     todos('[data-percurso]').forEach((el) => (el.hidden = el.dataset.percurso !== p))
     todos('[data-publico-btn]').forEach((b) => b.setAttribute('aria-current', b.dataset.publicoBtn === p ? 'page' : 'false'))
     todos('[data-pdf]').forEach((a) => { a.href = PDF[p][0]; a.setAttribute('download', PDF[p][1]) })
-    const logo = document.querySelector('.topo-logo')
-    if (logo) logo.setAttribute('href', '/para-' + p)
     S.publico = p
     document.dispatchEvent(new CustomEvent('publico', { detail: p }))
     medir()
@@ -49,16 +47,26 @@
     if (el) { if (mudou || inicial) el.scrollIntoView({ behavior: 'instant' }) } else if (!inicial) scrollTo({ top: 0, behavior: 'instant' })
     quadro()
   }
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.topo-logo')) {
-      // Voltar ao início sem trocar de público. Instantâneo: com rolagem suave o
-      // layout das cenas ainda mudava no caminho e a página parava fora do topo.
-      e.preventDefault()
-      history.replaceState(null, '', '/para-' + S.publico)
-      scrollTo({ top: 0, behavior: 'instant' })
-      return
-    }
-  })
+
+  // ---------- Menu do site ----------
+  const topo = document.querySelector('.nav')
+  const abre = document.querySelector('.nav-burger')
+  const menu = document.getElementById('menu-mobile')
+  function abrirMenu(aberto) {
+    topo.classList.toggle('is-menu-open', aberto)
+    menu.classList.toggle('is-open', aberto)
+    abre.setAttribute('aria-expanded', String(aberto))
+    abre.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu')
+    document.body.style.overflow = aberto ? 'hidden' : ''
+  }
+  abre.addEventListener('click', () => abrirMenu(abre.getAttribute('aria-expanded') !== 'true'))
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMenu(false) })
+  // Ao voltar pelo navegador a página pode vir da memória com o menu ainda aberto.
+  addEventListener('pageshow', () => abrirMenu(false))
+  const tingir = () => topo.classList.toggle('is-scrolled', scrollY > 24)
+  addEventListener('scroll', tingir, { passive: true })
+  tingir()
+
   addEventListener('hashchange', () => aplicarEndereco(false))
 
   // ---------- Cenas fixadas ----------
@@ -166,7 +174,6 @@
     const id = atual ? atual.id : S.publico
     if (id === atoAtual) return
     atoAtual = id
-    todos('.atos a').forEach((l) => (l.getAttribute('href') === '#' + id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')))
     // O endereço acompanha a leitura: recarregar volta ao mesmo público e capítulo.
     if (id && location.hash !== '#' + id) history.replaceState(null, '', '#' + id)
   }

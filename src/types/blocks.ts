@@ -1105,6 +1105,77 @@ interface BlocoBase {
   blockName?: string | null
 }
 
+// ---------------------------------------------------------------------------
+// Páginas de serviço: administração, prestação de contas e software de gestão
+// ---------------------------------------------------------------------------
+
+/** Em todos, `titleAccent` é o fim exato de `title`, em degradê. */
+export interface ServicoAberturaBlock extends BlocoBase {
+  blockType: 'servicoAbertura'
+  title: string
+  titleAccent: string
+  text: string
+  image?: Media
+  /** No lugar da foto: o mês em lista, com a nota de cada despesa. Dados fictícios. */
+  despesas?: {
+    title: string
+    items: { nome: string; valor: string; documento: string; fornecedor: string }[]
+    note: string
+  }
+  ctas: { label: string; href: string; variant: 'white' | 'glass' }[]
+}
+
+export interface ServicoMesBlock extends BlocoBase {
+  blockType: 'servicoMes'
+  title: string
+  titleAccent: string
+  /** `dias` acendem no calendário quando o passo chega. */
+  items: { title: string; text: string; quem: 'semog' | 'sindico'; dias: number[] }[]
+  note: string
+}
+
+export interface ServicoMosaicoBlock extends BlocoBase {
+  blockType: 'servicoMosaico'
+  title: string
+  titleAccent: string
+  items: { title: string; text: string }[]
+}
+
+export interface ServicoPrecoBlock extends BlocoBase {
+  blockType: 'servicoPreco'
+  title: string
+  titleAccent: string
+  text: string
+  cta: { label: string; href: string }
+  listTitle: string
+  items: string[]
+}
+
+export interface ServicoComparadorBlock extends BlocoBase {
+  blockType: 'servicoComparador'
+  title: string
+  titleAccent: string
+  antes: string
+  depois: string
+  note: string
+}
+
+export interface ServicoPassosBlock extends BlocoBase {
+  blockType: 'servicoPassos'
+  title: string
+  titleAccent: string
+  items: { title: string; text: string }[]
+}
+
+export interface ServicoRiscadoBlock extends BlocoBase {
+  blockType: 'servicoRiscado'
+  title: string
+  items: string[]
+  end: string
+  endAccent: string
+  text: string
+}
+
 export interface SolucoesAberturaBlock extends BlocoBase {
   blockType: 'solucoesAbertura'
   /** Uma linha do título por item. */
@@ -1237,6 +1308,13 @@ export type Block =
   | SolucoesServicosBlock
   | SolucoesFilmeBlock
   | SolucoesPublicosBlock
+  | ServicoAberturaBlock
+  | ServicoMesBlock
+  | ServicoMosaicoBlock
+  | ServicoPrecoBlock
+  | ServicoComparadorBlock
+  | ServicoPassosBlock
+  | ServicoRiscadoBlock
   | ObraEtapasBlock
   | ObraPapeisBlock
   | ObraGanhosBlock

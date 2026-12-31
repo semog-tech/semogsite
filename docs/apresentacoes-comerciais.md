@@ -20,6 +20,10 @@ Desde 30/12/2026 elas usam a identidade do site (Clash Display, Satoshi, navy e 
 imagens de cidade de `public/media/cidades`, geradas com IA e avisadas no rodapé. Os desenhos e
 as cenas vêm da versão de 15/12/2026 (`cenas.js`). O Semog Garante saiu.
 
+O menu é o do site, copiado no template; `tests/int/apresentacoes-menu.int.spec.ts` falha se os
+links divergirem de `content/site.ts`. O efeito de vidro do menu vem de `/vidro.js`, o mesmo arquivo
+que o site carrega. A escolha de público fica na capa.
+
 A pasta pública permite somente dois HTML, `site.css`, `site.js`, `cenas.js`, dois PDFs e cinco
 WOFF2, cópias de `src/fonts/files`. Fontes e PDFs mantêm URLs estáveis e revalidação, sem cache
 imutável.

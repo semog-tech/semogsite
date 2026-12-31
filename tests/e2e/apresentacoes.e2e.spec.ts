@@ -23,11 +23,12 @@ for (const publico of ['condominios', 'construtoras']) {
       await expect(page.locator('body')).toHaveAttribute('data-publico', publico)
       await expect(page.locator(`main > [data-percurso="${publico}"]`)).toBeVisible()
       await expect(page.locator('main > [data-percurso]:not([hidden])')).toHaveCount(1)
-      await expect(page.locator(`.publico a[href="/para-${publico}"]`)).toBeVisible()
-      await expect(page.locator('.pdf-topo')).toHaveAttribute(
+      await expect(page.locator(`#${publico} .publico a[href="/para-${publico}"]`)).toBeVisible()
+      await expect(page.locator(`#${publico} .capa a[download]`)).toHaveAttribute(
         'href',
         `/apresentacoes-comerciais/semog-${publico}.pdf`,
       )
+      await expect(page.locator('.nav a[href="/solucoes"]:visible')).toBeVisible()
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
         `https://www.semog.com.br/para-${publico}`,
@@ -54,7 +55,7 @@ test('capítulos de ambos os públicos sobrevivem à recarga, troca, voltar e av
     await page.reload()
     await expect(page.locator('body')).toHaveAttribute('data-publico', 'construtoras')
   }
-  await page.locator('[data-publico-btn="condominios"]').click()
+  await page.locator('[data-publico-btn="condominios"]:visible').click()
   await expect(page).toHaveURL(/\/para-condominios(?:#.*)?$/)
   await expect(page.locator('body')).toHaveAttribute('data-publico', 'condominios')
   await page.goBack()
@@ -98,14 +99,25 @@ test('mobile mantém página dentro da viewport e pausa os desenhos', async ({ p
   await expect(page.locator('#construtoras .capa a[download]')).toHaveText(
     'Baixar apresentação em PDF',
   )
-  await page.locator('[data-publico-btn="condominios"]').click()
+  await page.locator('[data-publico-btn="condominios"]:visible').click()
   await expect(page.locator('#condominios .capa a[download]')).toHaveAttribute(
     'href',
     '/apresentacoes-comerciais/semog-condominios.pdf',
   )
-  await page.locator('[data-publico-btn="construtoras"]').click()
+  await page.locator('[data-publico-btn="construtoras"]:visible').click()
   await page.locator('#k-comeco').scrollIntoViewIfNeeded()
   await expect(page.locator('#k-comeco a[href="/incorporadoras#proposta"]')).toBeVisible()
+})
+
+test('no celular, o menu abre, leva ao site e fecha com Esc', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`${base}/para-condominios`)
+  const menu = page.locator('#menu-mobile')
+  await expect(menu).toBeHidden()
+  await page.locator('[aria-controls="menu-mobile"]').click()
+  await expect(menu.locator('a[href="/solucoes"]')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
 })
 
 test('setas percorrem as etapas da cena', async ({ page }) => {
@@ -135,10 +147,9 @@ test('breakpoint 1279px e redução de movimento preservam navegação e conteú
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1279, height: 900 })
   await page.goto(`${base}/para-construtoras`)
-  await expect(page.locator('.atos:visible')).toHaveCount(0)
-  await expect(page.locator('.pdf-topo')).toBeVisible()
-  await page.locator('[data-publico-btn="condominios"]').focus()
-  await expect(page.locator('[data-publico-btn="condominios"]')).toBeFocused()
+  await expect(page.locator('.nav a[href="/solucoes"]:visible')).toBeVisible()
+  await page.locator('[data-publico-btn="condominios"]:visible').focus()
+  await expect(page.locator('[data-publico-btn="condominios"]:visible')).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.locator('body')).toHaveAttribute('data-publico', 'condominios')
   await page.locator('#c-demanda').scrollIntoViewIfNeeded()

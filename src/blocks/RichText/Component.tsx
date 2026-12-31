@@ -1,28 +1,46 @@
+import type { ReactNode } from 'react'
 import { StaticMdx } from '@/components/StaticMdx'
 import { Container } from '@/components/ui/Container'
 import type { RichTextBlock as RichTextBlockType } from '@/types/blocks'
 
+const ancora = (titulo: string) =>
+  titulo
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+
 /**
- * Renderiza o `body` em MDX pré-compilado por `scripts/build-mdx.mjs`, sem
- * geração de código em runtime (proibida no Workers). Sem
- * `legal`: dentro do `Container` do Plano 2 — sem estilos próprios além do
- * container (comportamento anterior, inalterado). Com `legal`: fiel a
- * `.legal-body` do ref (ver doc em `config.ts`/CSS em `theme.css`) —
- * `<section class="legal-body">` + `Container` + `div.wrap` (medida de
- * 760px), reproduzindo `_reference/privacidade.html:72-99`/
- * `termos.html:72-96`. `StaticMdx` não envolve a saída em nenhum elemento
- * próprio (compila pra JSX direto), então `.article-body`/`.legal-body`
- * seguem os mesmos seletores de tag (`p`/`h2`/`ul`/`a`/`blockquote`...) que
- * o CSS portado de `_reference` já usava com o lexical do Payload.
+ * Renderiza o `body` em MDX pré-compilado por `scripts/build-mdx.mjs`, sem geração de código em
+ * runtime (proibida no Workers). Com `legal`, a página ganha um índice montado dos próprios `##`
+ * do texto; os títulos do jurídico são texto puro, e é isso que garante a mesma âncora nos dois.
  */
 export function RichTextBlock({ body, legal }: RichTextBlockType) {
   if (!body) return null
   if (legal) {
+    const titulos = [...body.matchAll(/^## (.+)$/gm)].map(([, titulo]) => titulo.trim())
     return (
-      <section className="legal-body">
+      <section className="legal-body legal-folha sec-light">
         <Container>
+          <nav className="legal-indice" aria-label="Nesta página">
+            <ul>
+              {titulos.map((titulo) => (
+                <li key={titulo}>
+                  <a href={`#${ancora(titulo)}`}>{titulo.replace(/^\d+\.\s*/, '')}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="wrap">
-            <StaticMdx source={body} />
+            <StaticMdx
+              source={body}
+              components={{
+                h2: ({ children }: { children?: ReactNode }) => (
+                  <h2 id={ancora(String(children))}>{children}</h2>
+                ),
+              }}
+            />
           </div>
         </Container>
       </section>

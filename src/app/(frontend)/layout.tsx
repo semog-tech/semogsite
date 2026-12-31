@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import type React from 'react'
 import { Analytics } from '@/components/analytics/Analytics'
 import { AttributionTracker } from '@/components/analytics/AttributionTracker'
@@ -50,6 +51,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           <LeadClickTracker />
           <LenisProvider>
             <HeaderServer />
+            <Script src="/vidro.js" strategy="lazyOnload" />
             <main id="conteudo">{children}</main>
             <FooterServer />
           </LenisProvider>
