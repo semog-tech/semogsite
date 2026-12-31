@@ -124,6 +124,10 @@ export const semog: PageData = {
         {
           title: 'Transparência',
           text: 'Cada número da prestação de contas tem o documento ao lado. Você confere, não precisa acreditar.',
+          link: {
+            label: 'Conheça a prestação de contas',
+            href: '/prestacao-de-contas-condominio',
+          },
         },
         {
           title: 'Retidão',

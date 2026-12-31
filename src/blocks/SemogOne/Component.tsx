@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { Destaque } from '@/components/ui/Destaque'
 import { Section } from '@/components/ui/Section'
+import { Seguir } from '@/components/ui/Seguir'
 import { AoVer } from '@/motion/AoVer'
 import { Reveal } from '@/motion/reveal'
 import type { SemogOneBlock as SemogOneBlockType } from '@/types/blocks'
@@ -120,6 +121,7 @@ export function SemogOneBlock({ title, titleAccent, text, cards, note, cta }: Se
               <div className="so-diz">
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
+                {card.link && <Seguir {...card.link} />}
               </div>
               <div aria-hidden="true">{TELAS[card.tela]}</div>
             </AoVer>

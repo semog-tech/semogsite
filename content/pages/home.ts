@@ -97,6 +97,7 @@ export const home: PageData = {
           tela: 'despesa',
           title: 'O comprovante encontra a despesa.',
           text: 'O sistema sugere a conta de cada pagamento, e uma pessoa da equipe confere.',
+          link: { label: 'Conheça a prestação de contas', href: '/prestacao-de-contas-condominio' },
         },
         {
           tela: 'previsao',

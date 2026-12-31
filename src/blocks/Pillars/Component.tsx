@@ -1,6 +1,7 @@
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Section } from '@/components/ui/Section'
+import { Seguir } from '@/components/ui/Seguir'
 import { Reveal, Stagger } from '@/motion/reveal'
 import type { PillarsBlock as PillarsBlockType } from '@/types/blocks'
 
@@ -80,7 +81,10 @@ export function PillarsBlock({
             ) : (
               <h3>{item.title}</h3>
             )}
-            <p>{item.text}</p>
+            <div>
+              <p>{item.text}</p>
+              {item.link && <Seguir {...item.link} />}
+            </div>
           </Reveal>
         ))}
       </Container>

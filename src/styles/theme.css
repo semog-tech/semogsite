@@ -985,24 +985,23 @@
     width: 56px;
     height: 56px;
     border-radius: var(--radius-pill);
-    background: var(--grad-brand);
-    border: 1px solid var(--line-strong);
+    background: linear-gradient(145deg, #e6f3fa, var(--color-ice-400) 70%);
+    border: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--shadow-card);
+    box-shadow: 0 12px 30px -10px rgb(10 16 46 / 0.55);
     transition:
       transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 0.3s ease;
+      background-color 0.3s ease;
   }
   .wa-float:hover {
-    transform: translateY(-4px) scale(1.05);
-    box-shadow: var(--shadow-glow);
+    transform: translateY(-3px);
   }
   .wa-float svg {
     width: 26px;
     height: 26px;
-    fill: var(--color-ice-300);
+    fill: var(--color-navy-900);
   }
   /* Quem pede movimento reduzido não vê o botão saltar e crescer no hover.
      Vem depois das regras acima e com a mesma especificidade, então vence na
@@ -1018,12 +1017,18 @@
      `showModal()`: o navegador cuida do `Esc`, do fundo inerte e da camada de
      topo (acima do `.grain` e do `.wa-float`). Formato "A" da spec: folha que
      sobe do rodapé no celular, balão ancorado acima do botão no computador.
-     Painel claro, direção C: cabeçalho navy curto (`.tr-topo`: alça, título,
-     voltar, fechar e etapa) e corpo branco. O `.tr-painel` leva a classe
+     Painel todo branco: título grande em degradê (`.tr-topo`: alça, voltar,
+     fechar, título e etapa) e as três opções em cartões de cor com seta. O `.tr-painel` leva a classe
      `sec-light`, que troca os semânticos (`--text`, `--line`, `--color-*`)
      para os da seção clara; os `--tr-*` abaixo cobrem o que é só da triagem. */
   .wa-float .wa-float-fechar {
     display: none;
+  }
+  .wa-float[aria-expanded='true'] {
+    background: var(--color-navy-600);
+  }
+  .wa-float[aria-expanded='true'] svg {
+    fill: #fff;
   }
   .wa-float[aria-expanded='true'] .wa-float-icone {
     display: none;
@@ -1062,17 +1067,16 @@
     --tr-nota-bg: #eef2fb;
     --tr-nota-borda: #d3dbf0;
     --tr-nota-icone: var(--color-navy-500);
-    /* Cabeçalho navy. Branco sobre navy-600 12,7:1; ice-300 10,4:1; a barra
-       cheia ice-400 sobre o trilho #34488f 5,5:1. */
-    --tr-cab-bg: var(--color-navy-600);
-    --tr-cab-texto: #ffffff;
-    --tr-cab-texto-2: var(--color-ice-300);
-    --tr-cab-icone-hover: var(--color-navy-500);
-    --tr-etapa-trilho: #34488f;
-    --tr-etapa-cheio: var(--color-ice-400);
-    --tr-alca: #6f80bf;
-    /* Anel gelo: separa o cabeçalho navy do navy da página. */
-    --tr-anel: rgba(173, 213, 235, 0.32);
+    /* Topo branco: título em degradê navy-900 → navy-400 (6,6:1 no ponto mais
+       claro) e ícones navy-600. */
+    --tr-cab-texto: var(--color-navy-900);
+    --tr-cab-texto-2: var(--color-navy-600);
+    --tr-cab-icone-bg: #eef2fb;
+    --tr-cab-icone-hover: #dfe6f6;
+    --tr-etapa-trilho: #e3e7f1;
+    --tr-etapa-cheio: var(--color-navy-500);
+    --tr-alca: #c9d0e2;
+    --tr-anel: rgb(10 16 46 / 0.08);
     /* Field, PhoneField e CountrySelect (tokens `--campo-*` do :root). */
     --campo-bg: #ffffff;
     --campo-borda: var(--tr-borda-controle);
@@ -1106,7 +1110,7 @@
     overflow: hidden;
     border: 1px solid var(--tr-anel);
     border-bottom: 0;
-    border-radius: 22px 22px 0 0;
+    border-radius: 28px 28px 0 0;
     background: var(--tr-superficie);
     color: var(--text);
     box-shadow:
@@ -1116,7 +1120,6 @@
   }
   .tr-topo {
     flex: none;
-    background: var(--tr-cab-bg);
     color: var(--tr-cab-texto);
   }
   .tr-alca {
@@ -1129,8 +1132,8 @@
   }
   @media (min-width: 640px) {
     .triagem {
-      inset: auto 22px 90px auto;
-      width: 380px;
+      inset: auto 22px 92px auto;
+      width: 400px;
     }
     .triagem::backdrop {
       background: transparent;
@@ -1138,7 +1141,7 @@
     .tr-painel {
       max-height: min(640px, calc(100dvh - 120px));
       border-bottom: 1px solid var(--tr-anel);
-      border-radius: var(--radius-card);
+      border-radius: 28px;
       padding-bottom: 0;
     }
     .tr-alca {
@@ -1151,23 +1154,32 @@
     outline-offset: 2px;
   }
   .tr-topo :is(a, button):focus-visible {
-    outline-color: var(--tr-etapa-cheio);
+    outline-color: var(--color-accent);
   }
-  /* Respiro do protótipo aprovado: a faixa navy fecha com 14px (ou 16px com a
-     etapa) e o corpo branco abre com 18px. */
+  /* Aberta com o mouse ou o dedo, a primeira opção recebe o foco sem o anel;
+     a primeira tecla o traz de volta (`data-ponteiro` em TriagemWhatsApp). */
+  .triagem[data-ponteiro] .tr-opcao:focus-visible {
+    outline: none;
+  }
   .tr-cabecalho {
     flex: none;
     display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 14px 12px 14px 20px;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px 20px 6px 24px;
   }
   .tr-cabecalho h2 {
     flex: 1;
     margin: 0;
-    color: var(--tr-cab-texto);
-    font-size: 1.35rem;
-    line-height: 1.15;
+    padding-block: 5px 0.12em;
+    background: linear-gradient(100deg, var(--color-navy-900) 20%, var(--color-navy-400));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    font-size: clamp(1.7rem, 7.4vw, 1.95rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
   }
   .tr-cabecalho h2:focus {
     outline: none;
@@ -1181,8 +1193,9 @@
     height: 44px;
     border: 0;
     border-radius: var(--radius-pill);
-    background: transparent;
+    background: var(--tr-cab-icone-bg);
     color: var(--tr-cab-texto-2);
+    transition: background-color 0.2s ease;
   }
   .tr-icone-btn:hover {
     background: var(--tr-cab-icone-hover);
@@ -1193,17 +1206,17 @@
     opacity: 0.5;
   }
   .tr-icone-btn svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
   .tr-voltar {
-    margin-left: -12px;
+    margin-left: -4px;
   }
   .tr-corpo {
     flex: 1 1 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 18px 20px 20px;
+    padding: 16px 20px 20px;
   }
   .tr-lead {
     margin: 0 0 16px;
@@ -1223,44 +1236,25 @@
   .tr-opcao {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 16px;
     width: 100%;
     min-height: 72px;
-    padding: 14px;
-    border: 1px solid var(--tr-cartao-borda);
-    border-radius: 16px;
-    background: var(--tr-superficie);
+    padding: 16px;
+    border: 0;
+    border-radius: 20px;
+    background: #f2f4f9;
     color: var(--text);
     text-align: left;
-    transition:
-      border-color 0.2s ease,
-      background-color 0.2s ease;
+    transition: background-color 0.2s ease;
   }
   .tr-opcao:hover {
-    border-color: var(--tr-borda-controle);
-    background: var(--tr-cartao-hover);
-  }
-  .tr-opcao-ico {
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid var(--tr-icone-bg);
-    border-radius: 12px;
-    background: var(--tr-icone-bg);
-    color: var(--color-accent);
-  }
-  .tr-opcao-ico svg {
-    width: 22px;
-    height: 22px;
+    background: #e8ecf6;
   }
   .tr-opcao-texto {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 4px;
   }
   .tr-opcao-texto strong {
     font-size: 1rem;
@@ -1269,21 +1263,68 @@
   }
   .tr-opcao-texto span {
     color: var(--text-2);
-    font-size: 0.88rem;
+    font-size: 0.9rem;
     line-height: 1.4;
+  }
+  /* Cartões do menu: a cor diz o caminho, a seta diz que ele leva adiante. */
+  .tr-caminho {
+    align-items: flex-end;
+    min-height: 116px;
+    padding: 18px;
+  }
+  .tr-caminho .tr-opcao-texto {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .tr-caminho strong {
+    font-family: var(--font-display);
+    font-size: 1.22rem;
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .tr-caminho-cliente,
+  .tr-caminho-cliente:hover {
+    background: linear-gradient(135deg, #d8ecf7, var(--color-ice-400));
+  }
+  .tr-caminho-cliente .tr-opcao-texto span {
+    color: var(--color-navy-800);
+  }
+  .tr-caminho-proposta,
+  .tr-caminho-proposta:hover {
+    background: linear-gradient(135deg, var(--color-navy-900), var(--color-navy-500));
+    color: #fff;
+  }
+  .tr-caminho-proposta .tr-opcao-texto span {
+    color: var(--color-ice-300);
+  }
+  .tr-caminho-outro {
+    align-items: center;
+    min-height: 84px;
   }
   .tr-opcao-seta {
     flex: none;
-    width: 20px;
-    height: 20px;
-    color: var(--text-3);
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--color-navy-900);
+    transition: transform 0.35s var(--sobe);
+  }
+  .tr-opcao:hover .tr-opcao-seta {
+    transform: translateX(4px);
   }
   .tr-portal {
-    margin: 8px 0 4px 72px;
+    margin: 2px 0 4px 18px;
     color: var(--text-2);
-    font-size: 0.85rem;
+    font-size: 0.88rem;
   }
   .tr-portal a {
+    display: inline-block;
+    padding-block: 10px;
     color: var(--color-accent);
     font-weight: 500;
     text-decoration: underline;
@@ -1473,7 +1514,7 @@
       height: auto;
       max-height: calc(100dvh - 48px);
       border: 1px solid var(--tr-anel);
-      border-radius: var(--radius-card);
+      border-radius: 28px;
     }
   }
 
@@ -1482,8 +1523,8 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    padding: 0 20px 16px;
-    color: var(--tr-cab-texto-2);
+    padding: 6px 24px 8px;
+    color: var(--text-2);
     font-size: 0.82rem;
     font-weight: 500;
   }
@@ -1842,6 +1883,7 @@
     .triagem .tr-painel,
     .triagem::backdrop,
     .tr-opcao,
+    .tr-opcao-seta,
     .tr-primario,
     .tr-etapa-barra span {
       animation: none !important;
@@ -5735,7 +5777,7 @@ body:has(.proposta-final) .manifesto .big em {
 .so-card-previsao {
   background: linear-gradient(165deg, #2a3f96 0%, #3b6fae 100%);
 }
-:is(.so-card-assinatura, .so-card-despesa) :is(h3, .so-diz p) {
+:is(.so-card-assinatura, .so-card-despesa) :is(h3, .so-diz p, .seguir) {
   color: var(--color-navy-900);
 }
 .so-card-previsao .so-prev i {
@@ -6097,7 +6139,7 @@ body:has(.hist) .hero h1 .ln:last-child .ch {
   --line: rgb(10 16 46 / 0.22);
 }
 .valores-gelo .pillar-row {
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: 1.85fr 1fr;
   padding-block: clamp(1.8rem, 3.6vw, 3.2rem);
 }
 .valores-gelo .pillar-row h3 {
@@ -11245,4 +11287,27 @@ main:has(.srv-abre) section:not(.srv-abre, .srv-mes) {
     margin-top: -28px;
     border-radius: 28px 28px 0 0;
   }
+}
+
+/* Link de "saiba mais" dentro de um cartão */
+.seguir {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 1rem;
+  color: inherit;
+  font-weight: 600;
+}
+.seguir span {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1.5px no-repeat;
+  padding-bottom: 2px;
+}
+.seguir svg {
+  flex: none;
+  width: 20px;
+  transition: transform 0.35s var(--sobe);
+}
+.seguir:hover svg {
+  transform: translateX(6px);
 }

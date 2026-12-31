@@ -114,6 +114,7 @@ export const solucoes: PageData = {
           title: 'Uma prestação que ajuda a decidir.',
           text: 'Leituras e resumos mostram ao síndico o que merece atenção. Cada prestação passa por auditoria, guarda as versões e leva o parecer assinado.',
           dica: 'Veja por dentro.',
+          link: { label: 'Conheça a prestação de contas', href: '/prestacao-de-contas-condominio' },
         },
         {
           demo: 'recados',

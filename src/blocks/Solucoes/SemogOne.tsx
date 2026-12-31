@@ -1,4 +1,5 @@
 import { Destaque } from '@/components/ui/Destaque'
+import { Seguir } from '@/components/ui/Seguir'
 import type { SolucoesFilmeBlock as Props } from '@/types/blocks'
 import { Filme } from './Filme'
 import { Novidades } from './Novidades'
@@ -35,6 +36,7 @@ export function SolucoesFilmeBlock({
                 <h3>{o.title}</h3>
                 <p>{o.text}</p>
                 {o.dica && <p className="oficina-dica">{o.dica}</p>}
+                {o.link && <Seguir {...o.link} />}
               </div>
               <Demo />
             </article>

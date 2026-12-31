@@ -542,3 +542,4 @@ h2 b { display: block; width: fit-content; }
 svg .comum { fill: var(--ac); fill-opacity: 0.24; stroke: none; }
 
 /* O seletor também funciona como navegação sem JavaScript. */
+.cartao .seguir { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; color: inherit; font-weight: 600; text-underline-offset: 4px; }

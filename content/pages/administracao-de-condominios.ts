@@ -69,7 +69,7 @@ export const administracaoDeCondominios: PageData = {
       items: [
         { title: 'Gestão financeira', text: 'Boletos, contas a pagar, fluxo de caixa e previsão orçamentária.' },
         { title: 'Cobrança', text: 'Inadimplência acompanhada mês a mês.' },
-        { title: 'Prestação de contas', text: 'Digital, com o documento em cada lançamento.' },
+        { title: 'Prestação de contas', text: 'Digital, com o documento em cada lançamento.', link: { label: 'Veja como funciona', href: '/prestacao-de-contas-condominio' } },
         { title: 'Departamento pessoal', text: 'Folha, férias e encargos da equipe do condomínio.' },
         { title: 'Assembleias', text: 'Convocação, votação por link e ata, presencial ou online.' },
         { title: 'Manutenção', text: 'Preventivas em dia e cotações comparadas.' },

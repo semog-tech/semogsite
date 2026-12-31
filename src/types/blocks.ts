@@ -159,6 +159,8 @@ export interface PillarsBlock {
     glyph?: string | null
     title: string
     text: string
+    /** Só no desenho em linhas. */
+    link?: { label: string; href: string }
     id?: string | null
   }[]
   /** `gelo`: fundo azul gelo com as palavras gigantes. */
@@ -1090,6 +1092,7 @@ export interface SemogOneBlock {
     tela: 'ata' | 'assinatura' | 'whatsapp' | 'despesa' | 'previsao'
     title: string
     text: string
+    link?: { label: string; href: string }
   }[]
   /** Aviso de que os desenhos usam dados fictícios. */
   note: string
@@ -1138,7 +1141,7 @@ export interface ServicoMosaicoBlock extends BlocoBase {
   blockType: 'servicoMosaico'
   title: string
   titleAccent: string
-  items: { title: string; text: string }[]
+  items: { title: string; text: string; link?: { label: string; href: string } }[]
 }
 
 export interface ServicoPrecoBlock extends BlocoBase {
@@ -1232,6 +1235,7 @@ export interface SolucoesFilmeBlock extends BlocoBase {
     /** Convite para mexer na demonstração. */
     dica?: string
     anchor?: string
+    link?: { label: string; href: string }
   }[]
   /** Aviso de que as demonstrações usam dados fictícios. */
   note: string

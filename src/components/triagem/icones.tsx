@@ -53,33 +53,7 @@ export function IconeSeta() {
       {...TRACO}
       strokeWidth={2}
     >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  )
-}
-
-export function IconeBoleto() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" {...TRACO}>
-      <path d="M6 3h9l3 3v15H6z" />
-      <path d="M9 10h6M9 14h6M9 18h3" />
-    </svg>
-  )
-}
-
-export function IconePredio() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" {...TRACO}>
-      <path d="M4 21V8l8-5 8 5v13" />
-      <path d="M9 21v-6h6v6M9 10h.01M15 10h.01" />
-    </svg>
-  )
-}
-
-export function IconeConversa() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" {...TRACO}>
-      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+      <path d="M4 12h16M14 6l6 6-6 6" />
     </svg>
   )
 }

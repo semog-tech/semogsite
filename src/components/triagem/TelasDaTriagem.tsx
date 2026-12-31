@@ -8,14 +8,7 @@ import {
   MENSAGEM_DO_CLIENTE,
   mensagemDaProposta,
 } from '@/lib/triagem'
-import {
-  IconeBoleto,
-  IconeConfirmado,
-  IconeConversa,
-  IconePredio,
-  IconeSeta,
-  IconeWhatsApp,
-} from './icones'
+import { IconeConfirmado, IconeSeta, IconeWhatsApp } from './icones'
 import { registrarCaminho } from './medicao'
 
 type MenuProps = {
@@ -57,24 +50,18 @@ export function MenuDaTriagem({
   )
   const proposta = <OpcaoProposta key="proposta" aoEscolher={aoEscolherProposta} />
   return (
-    <>
-      <p className="tr-lead">Escolha o assunto para falar com a pessoa certa.</p>
-      <ul className="tr-opcoes">
-        {propostaPrimeiro ? [proposta, cliente] : [cliente, proposta]}
-        <OpcaoOutroAssunto aoSair={aoSair} />
-      </ul>
-    </>
+    <ul className="tr-opcoes">
+      {propostaPrimeiro ? [proposta, cliente] : [cliente, proposta]}
+      <OpcaoOutroAssunto aoSair={aoSair} />
+    </ul>
   )
 }
 
 const CONTEUDO_DO_CLIENTE = (
   <>
-    <span className="tr-opcao-ico" aria-hidden="true">
-      <IconeBoleto />
-    </span>
     <span className="tr-opcao-texto">
       <strong>Sou cliente: 2ª via e atendimento</strong>
-      <span>Boletos em aberto da sua unidade, ou atendimento</span>
+      <span>Boletos em aberto da sua unidade</span>
     </span>
     <IconeSeta />
   </>
@@ -93,7 +80,7 @@ function OpcaoCliente({
       {aoEscolherSegundaVia ? (
         <button
           type="button"
-          className="tr-opcao"
+          className="tr-opcao tr-caminho tr-caminho-cliente"
           onClick={() => {
             registrarCaminho('cliente')
             aoEscolherSegundaVia()
@@ -103,7 +90,7 @@ function OpcaoCliente({
         </button>
       ) : (
         <a
-          className="tr-opcao"
+          className="tr-opcao tr-caminho tr-caminho-cliente"
           href={linkWhatsApp(MENSAGEM_DO_CLIENTE)}
           target="_blank"
           rel="noopener"
@@ -139,18 +126,15 @@ function OpcaoProposta({ aoEscolher }: { aoEscolher: () => void }) {
     <li>
       <button
         type="button"
-        className="tr-opcao"
+        className="tr-opcao tr-caminho tr-caminho-proposta"
         onClick={() => {
           registrarCaminho('proposta')
           aoEscolher()
         }}
       >
-        <span className="tr-opcao-ico" aria-hidden="true">
-          <IconePredio />
-        </span>
         <span className="tr-opcao-texto">
           <strong>Quero uma proposta para meu condomínio</strong>
-          <span>Deixe seus dados e um consultor fala com você</span>
+          <span>Um consultor fala com você</span>
         </span>
         <IconeSeta />
       </button>
@@ -162,7 +146,7 @@ function OpcaoOutroAssunto({ aoSair }: { aoSair: () => void }) {
   return (
     <li>
       <a
-        className="tr-opcao"
+        className="tr-opcao tr-caminho tr-caminho-outro"
         href={linkWhatsApp(MENSAGEM_DE_OUTRO_ASSUNTO)}
         target="_blank"
         rel="noopener"
@@ -172,12 +156,9 @@ function OpcaoOutroAssunto({ aoSair }: { aoSair: () => void }) {
           aoSair()
         }}
       >
-        <span className="tr-opcao-ico" aria-hidden="true">
-          <IconeConversa />
-        </span>
         <span className="tr-opcao-texto">
           <strong>Outro assunto</strong>
-          <span>Fale com a equipe pelo WhatsApp</span>
+          <span>Pelo WhatsApp</span>
         </span>
         <IconeSeta />
       </a>

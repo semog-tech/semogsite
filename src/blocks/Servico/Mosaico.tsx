@@ -1,5 +1,6 @@
 import { Container } from '@/components/ui/Container'
 import { Destaque } from '@/components/ui/Destaque'
+import { Seguir } from '@/components/ui/Seguir'
 import { AoVer } from '@/motion/AoVer'
 import type { ServicoMosaicoBlock as Props } from '@/types/blocks'
 
@@ -15,7 +16,10 @@ export function ServicoMosaicoBlock({ title, titleAccent, items }: Props) {
           {items.map((item) => (
             <li key={item.title}>
               <h3>{item.title}</h3>
-              <p>{item.text}</p>
+              <div>
+                <p>{item.text}</p>
+                {item.link && <Seguir {...item.link} />}
+              </div>
             </li>
           ))}
         </AoVer>

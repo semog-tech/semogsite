@@ -1,6 +1,13 @@
 'use client'
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import {
+  type MouseEvent as CliqueNoReact,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { type CidadeDaLanding, cidadeDaLanding } from '@/lib/cidadeDaLanding'
 import { Cabecalho } from './Cabecalho'
 import { IconeFechar, IconeWhatsApp } from './icones'
@@ -107,11 +114,14 @@ function useDialogoAnimado(aoFechar: () => void) {
       e.preventDefault()
       fechar()
     }
+    const aoTeclar = () => dialogo.removeAttribute('data-ponteiro')
+    dialogo.addEventListener('keydown', aoTeclar)
     dialogo.addEventListener('pointerdown', aoPressionar)
     dialogo.addEventListener('click', aoClicar)
     dialogo.addEventListener('cancel', aoCancelar)
     dialogo.addEventListener('close', aoFechar)
     return () => {
+      dialogo.removeEventListener('keydown', aoTeclar)
       dialogo.removeEventListener('pointerdown', aoPressionar)
       dialogo.removeEventListener('click', aoClicar)
       dialogo.removeEventListener('cancel', aoCancelar)
@@ -157,7 +167,7 @@ function Triagem({ segundaViaAtiva }: { segundaViaAtiva: boolean }) {
   const { dialogoRef, abrir, fechar } = useDialogoAnimado(aoFechar)
   useEffect(() => () => document.documentElement.classList.remove('tr-travado'), [])
 
-  function abrirTriagem() {
+  function abrirTriagem(e: CliqueNoReact) {
     if (aberto) {
       fechar()
       return
@@ -167,6 +177,8 @@ function Triagem({ segundaViaAtiva }: { segundaViaAtiva: boolean }) {
     // decide a ordem do menu (landing de cidade: proposta primeiro).
     setCidade(cidadeDaLanding(window.location.pathname))
     primeiraOpcao.current = true
+    // `detail` 0 é clique de teclado: aí o anel de foco aparece desde o início.
+    dialogoRef.current?.toggleAttribute('data-ponteiro', e.detail > 0)
     setTela('menu')
     setAberto(true)
     document.documentElement.classList.add('tr-travado')
