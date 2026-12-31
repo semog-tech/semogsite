@@ -111,17 +111,6 @@ export interface StatsBlock {
 // ValuesMarquee
 // ---------------------------------------------------------------------------
 
-export interface ValuesMarqueeBlock {
-  blockType: 'valuesMarquee'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('values' | 'ticker') | null
-  /** Valores exibidos na faixa (ex.: TRANSPARÊNCIA, RETIDÃO, DINÂMICA). */
-  items: string[]
-  /** Divisor entre os valores. Default "/". */
-  separator?: string | null
-}
-
 // ---------------------------------------------------------------------------
 // WordsSection
 // ---------------------------------------------------------------------------
@@ -201,124 +190,17 @@ export interface TimelineBlock {
 // SolucoesBento
 // ---------------------------------------------------------------------------
 
-export interface SolucoesBentoBlock {
-  blockType: 'solucoesBento'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  cards: {
-    image: number | Media
-    tag?: string | null
-    title: string
-    text: string
-    href?: string | null
-    /** Ocupa o card alto (coluna larga) do bento. */
-    tall?: boolean | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // SolutionSplit
 // ---------------------------------------------------------------------------
-
-export interface SolutionSplitBlock {
-  blockType: 'solutionSplit'
-  id?: string | number | null
-  blockName?: string | null
-  items: {
-    variant?: ('split' | 'assoc') | null
-    kicker?: string | null
-    title: string
-    text?: string | null
-    /** Pills de serviços incluídos — só na variante split. */
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-    image: number | Media
-    /** Inverte o lado: imagem à esquerda, texto à direita. Só na variante split. */
-    reversed?: boolean | null
-    /** Link-arrow — só na variante full-bleed. */
-    ctaLabel?: string | null
-    ctaHref?: string | null
-    /**
-     * Âncora da seção deste item (ex.: `residenciais` para
-     * `/solucoes#residenciais`). Fica no item, não no bloco, porque cada item
-     * vira uma `<section>` própria e os links da home apontam pra uma delas.
-     */
-    anchor?: string | null
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // ProdutosGrid
 // ---------------------------------------------------------------------------
 
-export interface ProdutosGridBlock {
-  blockType: 'produtosGrid'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  cards: {
-    image: number | Media
-    theme: 'on-white' | 'on-navy' | 'on-deep'
-    tag?: string | null
-    title: string
-    text: string
-    href?: string | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // FeatureGrid
 // ---------------------------------------------------------------------------
-
-export interface FeatureGridBlock {
-  blockType: 'featureGrid'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('dark' | 'light' | 'rows') | null
-  /** Só com `variant:"dark"`. Envolve o grid em `Section light`. */
-  light?: boolean | null
-  /** Só com `light` ativo — troca `.sec-light` por `.sec-light white`. */
-  white?: boolean | null
-  /** `2` reproduz `.why-grid` (2 colunas); `3` é o grid genérico padrão. */
-  columns?: ('2' | '3') | null
-  /** Só com `variant:"dark"`. Troca a entrada por card por entrada em grupo. */
-  stagger?: boolean | null
-  eyebrow?: string | null
-  title?: string | null
-  /** Trecho final de `title` a destacar em gradiente. */
-  titleAccent?: string | null
-  /** Só com `variant:"rows"`. Parágrafo de apresentação abaixo do `title`. */
-  intro?: string | null
-  /** Só com `variant:"rows"`. Link ao fim da lista (`.svc-more`). */
-  moreLink?: {
-    label?: string | null
-    href?: string | null
-  }
-  features?:
-    | {
-        /** Glifo/emoji livre — só é renderizado no variant escuro, e só quando `iconSvg` não está preenchido. */
-        icon?: string | null
-        /** Markup interno do ícone (paths/circles/rects, sem a tag `<svg>` em volta). Tem prioridade sobre `icon`. */
-        iconSvg?: string | null
-        title: string
-        /** Não usado no `variant:"rows"`. */
-        description?: string | null
-        /** Só com `variant:"rows"`. Selo inline ao lado do título da linha. */
-        badge?: string | null
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // Cities
@@ -349,97 +231,17 @@ export interface CitiesBlock {
 // HumanQuote
 // ---------------------------------------------------------------------------
 
-export interface HumanQuoteBlock {
-  blockType: 'humanQuote'
-  id?: string | number | null
-  blockName?: string | null
-  quote: string
-  author?: string | null
-  image: number | Media
-  caption?: string | null
-}
-
 // ---------------------------------------------------------------------------
 // Prestacao
 // ---------------------------------------------------------------------------
-
-export interface PrestacaoBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'prestacao'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  image: number | Media
-  list: {
-    icon?: string | null
-    title: string
-    text: string
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // TecnologiaRoadmap
 // ---------------------------------------------------------------------------
 
-export interface TecnologiaRoadmapBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'tecnologiaRoadmap'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  intro: {
-    /** Ex.: dashboard do Semog One. */
-    image?: (number | null) | Media
-    /** Selo acima do nome (ex.: "Plataforma própria"). */
-    badge?: string | null
-    name: string
-    description: string
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-  }
-  roadmapLabel?: string | null
-  steps: {
-    title: string
-    text: string
-    status: string
-    /** Destaca o status como "no ar" (`.status.live`). */
-    live?: boolean | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // ClubeBeneficios
 // ---------------------------------------------------------------------------
-
-export interface ClubeBeneficiosBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'clubeBeneficios'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  items: {
-    icon?: string | null
-    title: string
-    text: string
-    id?: string | null
-  }[]
-  note?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // Socios
@@ -466,22 +268,6 @@ export interface SociosBlock {
 // ---------------------------------------------------------------------------
 // Registros
 // ---------------------------------------------------------------------------
-
-export interface RegistrosBlock {
-  blockType: 'registros'
-  id?: string | number | null
-  blockName?: string | null
-  title?: string | null
-  light?: boolean | null
-  /** Só com `light` ativo — troca `.sec-light` por `.sec-light white`. */
-  white?: boolean | null
-  items?:
-    | {
-        label: string
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // AppShowcase
@@ -533,36 +319,6 @@ export interface AppShowcaseBlock {
 // Testimonials
 // ---------------------------------------------------------------------------
 
-export interface TestimonialsBlock {
-  blockType: 'testimonials'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title?: string | null
-  items?:
-    | {
-        quote: string
-        author: string
-        role?: string | null
-        /** Condomínio ou empresa */
-        org?: string | null
-        city?: string | null
-        /** Estrelas. Vazio = sem estrelas. */
-        rating?: number | null
-        photo?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-  /** Faixa de nomes/logos abaixo dos depoimentos. Sem imagem, renderiza o nome em texto. */
-  logos?:
-    | {
-        name: string
-        logo?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-}
-
 // ---------------------------------------------------------------------------
 // Faq
 // ---------------------------------------------------------------------------
@@ -591,58 +347,9 @@ export interface FaqBlock {
 // CTABand
 // ---------------------------------------------------------------------------
 
-export interface CTABandBlock {
-  blockType: 'ctaBand'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('band' | 'centered') | null
-  title: string
-  /** Trecho final de `title` a destacar em gradiente. Só no variant `centered`. */
-  titleAccent?: string | null
-  text?: string | null
-  cta: {
-    label: string
-    href: string
-  }
-  /** Segundo caminho, ao lado do CTA principal (ex.: WhatsApp). Só tem efeito na variante `centered`. */
-  secondaryCta?: {
-    label?: string | null
-    href?: string | null
-  }
-  /** Só no variant `centered`. Default `white`. */
-  buttonVariant?: ('white' | 'primary') | null
-  /** Só no variant `centered`. `max-width` do `.final-cta h2`. */
-  headingMaxWidth?: string | null
-  /** Só no variant `centered`. `font-size` do `.final-cta h2`. Vazio = tamanho padrão de `h2`. */
-  headingFontSize?: string | null
-}
-
 // ---------------------------------------------------------------------------
 // CustoChecklist
 // ---------------------------------------------------------------------------
-
-export interface CustoChecklistBlock {
-  blockType: 'custoChecklist'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  /** Trecho final de `title` a destacar em gradiente `.gx`. */
-  titleAccent?: string | null
-  paragraphs: {
-    text: string
-    id?: string | null
-  }[]
-  cta: {
-    label: string
-    href: string
-  }
-  /** Rótulo acima da lista (`.cost-card .top`). */
-  checklistLabel: string
-  checklist: {
-    text: string
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // RichText
@@ -714,52 +421,9 @@ export interface BlogFeaturedBlock {
 // Showcase
 // ---------------------------------------------------------------------------
 
-export interface ShowcaseBlock {
-  blockType: 'showcase'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  features?:
-    | {
-        title: string
-        description: string
-        id?: string | null
-      }[]
-    | null
-  cta?: {
-    label?: string | null
-    href?: string | null
-  }
-  mediaSide?: ('left' | 'right') | null
-}
-
 // ---------------------------------------------------------------------------
 // Benefits
 // ---------------------------------------------------------------------------
-
-export interface BenefitsBlock {
-  blockType: 'benefits'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('grid' | 'bento') | null
-  eyebrow?: string | null
-  title?: string | null
-  /** Trecho final de `title` a destacar em gradiente. Só no variant bento. */
-  titleAccent?: string | null
-  items?:
-    | {
-        title: string
-        description: string
-        /** Número gigante da célula (.num). Só no variant bento. */
-        value?: string | null
-        /** Foto de fundo da célula (c4). Só no variant bento. */
-        image?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // ContactInfo
@@ -895,27 +559,6 @@ export interface PropostaBandBlock {
 // Compare
 // ---------------------------------------------------------------------------
 
-export interface CompareBlock {
-  blockType: 'compare'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  before: {
-    tag: string
-    items: {
-      text: string
-      id?: string | null
-    }[]
-  }
-  after: {
-    tag: string
-    items: {
-      text: string
-      id?: string | null
-    }[]
-  }
-}
-
 // ---------------------------------------------------------------------------
 // DevQuote
 // ---------------------------------------------------------------------------
@@ -933,45 +576,9 @@ export interface DevQuoteBlock {
 // ProcessoTimeline
 // ---------------------------------------------------------------------------
 
-export interface ProcessoTimelineBlock {
-  blockType: 'processoTimeline'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  items: {
-    /** Markup interno do ícone do dot (paths/circles/rects, sem a tag `<svg>` em volta), viewBox 24x24. */
-    iconSvg: string
-    title: string
-    text: string
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // Bairros
 // ---------------------------------------------------------------------------
-
-export interface BairrosBlock {
-  blockType: 'bairros'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  items?:
-    | {
-        label: string
-        id?: string | null
-      }[]
-    | null
-  /** Nota de apoio abaixo dos pills. */
-  note?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // QuickLinks
@@ -1296,39 +903,21 @@ export interface ObraPapeisBlock extends BlocoBase {
 export type Block =
   | HeroBlock
   | StatsBlock
-  | ValuesMarqueeBlock
   | WordsSectionBlock
   | PillarsBlock
   | TimelineBlock
-  | SolucoesBentoBlock
-  | SolutionSplitBlock
-  | ProdutosGridBlock
-  | FeatureGridBlock
   | CitiesBlock
-  | HumanQuoteBlock
-  | PrestacaoBlock
-  | TecnologiaRoadmapBlock
-  | ClubeBeneficiosBlock
   | SociosBlock
-  | RegistrosBlock
   | AppShowcaseBlock
-  | TestimonialsBlock
   | FaqBlock
-  | CTABandBlock
-  | CustoChecklistBlock
   | RichTextBlock
   | BlogListBlock
   | BlogFeaturedBlock
-  | ShowcaseBlock
-  | BenefitsBlock
   | ContactInfoBlock
   | FormEmbedBlock
   | PropostaAberturaBlock
   | PropostaBandBlock
-  | CompareBlock
   | DevQuoteBlock
-  | ProcessoTimelineBlock
-  | BairrosBlock
   | QuickLinksBlock
   | SelfServeBlock
   | LegalHeroBlock

@@ -19,6 +19,15 @@ vi.mock('@/components/forms/Turnstile', () => ({
 import { submitForm } from '@/app/(frontend)/_actions/submit-form'
 import { PropostaForm } from '@/components/forms/PropostaForm'
 
+// O jsdom não tem ResizeObserver; `useEnvioVisivelNoErro` o usa quando o envio dá erro.
+vi.stubGlobal(
+  'ResizeObserver',
+  class {
+    observe() {}
+    disconnect() {}
+  },
+)
+
 const preenche = (rotulo: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(rotulo), { target: { value } })
 
