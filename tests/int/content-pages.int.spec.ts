@@ -10,6 +10,7 @@ const ESPERADAS = [
   'blog',
   'contato',
   'proposta',
+  'eventos',
   'privacidade',
   'termos',
 ]

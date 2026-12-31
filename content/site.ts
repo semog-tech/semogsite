@@ -117,8 +117,9 @@ const footer: FooterConfig = {
         { label: 'Soluções', href: '/solucoes' },
         { label: 'Incorporadoras', href: '/incorporadoras' },
         { label: 'Blog', href: '/blog' },
-        // O Semog Experience 26 (26/09/2026) já passou: o link saiu daqui e a
-        // entrada saiu do sitemap. A página `/experience` continua no ar.
+        // O Semog Experience 26 (26/09/2026) já passou: `/experience` saiu do sitemap e só
+        // é alcançada por aqui.
+        { label: 'Eventos', href: '/eventos' },
         { label: 'Contato', href: '/contato' },
       ],
     },

@@ -7,6 +7,7 @@ const ROTAS = [
   '/incorporadoras',
   '/contato',
   '/proposta',
+  '/eventos',
   '/privacidade',
   '/termos',
 ]

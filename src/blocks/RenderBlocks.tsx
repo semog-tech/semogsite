@@ -13,6 +13,7 @@ import { CookiePreferencesBlock } from './CookiePreferences/Component'
 import { CTABandBlock } from './CTABand/Component'
 import { CustoChecklistBlock } from './CustoChecklist/Component'
 import { DevQuoteBlock } from './DevQuote/Component'
+import { EventosBlock } from './Eventos/Component'
 import { FaqBlock } from './Faq/Component'
 import { FeatureGridBlock } from './FeatureGrid/Component'
 import { FormEmbedBlock } from './FormEmbed/Component'
@@ -103,6 +104,7 @@ const map: Record<string, (props: any) => React.ReactNode> = {
   solucoesServicos: SolucoesServicosBlock,
   solucoesFilme: SolucoesFilmeBlock,
   solucoesPublicos: SolucoesPublicosBlock,
+  eventos: EventosBlock,
   servicoAbertura: ServicoAberturaBlock,
   servicoMes: ServicoMesBlock,
   servicoMosaico: ServicoMosaicoBlock,

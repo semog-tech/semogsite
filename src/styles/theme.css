@@ -877,7 +877,7 @@
     line-height: 1.1;
     letter-spacing: normal;
     margin: 0;
-    max-width: 18ch;
+    max-width: none;
   }
   .foot-cta .slog em {
     font-style: normal;
@@ -4029,9 +4029,6 @@
   .legal-cookies [role="switch"][aria-checked="true"] {
     border-color: var(--color-navy-600);
     background: var(--color-navy-600);
-  }
-  body:has(.legal-hero) .foot-cta .slog {
-    max-width: none;
   }
   @media (min-width: 1000px) {
     .legal-body > div {
@@ -8693,7 +8690,7 @@ body:has(.sol-one) .footer {
   }
 }
 
-/* ---------- Incorporadoras: src/blocks/Obra ---------- */
+/* ---------- Incorporadoras (src/blocks/Obra) ---------- */
 /* Cada seção sobe sobre a anterior, como nas outras páginas. */
 main:has(.papeis) .argument {
   padding-bottom: clamp(8rem, 13vw, 12rem);
@@ -11065,5 +11062,176 @@ main:has(.srv-abre) section:not(.srv-abre, .srv-mes) {
   .srv-cal span {
     animation: none;
     transition: none;
+  }
+}
+
+/* ── Eventos ── */
+.ev-abre {
+  padding: clamp(8rem, 12vw, 10rem) 0 clamp(6rem, 9vw, 8rem);
+  background: linear-gradient(160deg, var(--color-navy-900) 20%, var(--color-navy-700) 70%, var(--color-navy-400));
+}
+.ev-abre-grade {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+}
+.ev-abre h1 {
+  max-width: 12ch;
+  margin: 0;
+  font-size: clamp(2.6rem, 6.4vw, 6rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+.ev-abre h1 + p {
+  max-width: 34ch;
+  margin: 1.6rem 0 0;
+  color: #e3e9f6;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+}
+.ev-video {
+  position: relative;
+  width: min(100%, 24rem);
+  margin: 0 auto;
+}
+.ev-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 14;
+  border-radius: 36px;
+  object-fit: cover;
+  box-shadow: 0 60px 100px -50px rgb(5 8 26 / 0.95);
+}
+.ev-video figcaption {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  color: #dbe2f2;
+  font-size: 0.95rem;
+}
+.ev-video button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--color-navy-900);
+}
+.ev-video svg {
+  width: 22px;
+}
+.ev-painel {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: end;
+  min-height: 100svh;
+  margin-top: -40px;
+  padding: 8rem 0 clamp(6.5rem, 14vh, 9rem);
+  border-radius: 40px 40px 0 0;
+  background: var(--color-navy-800);
+  overflow: clip;
+  isolation: isolate;
+}
+.ev-painel[data-tom="gelo"] {
+  align-items: center;
+  background: linear-gradient(150deg, #e6f3fa, var(--color-ice-400) 60%, var(--color-ice-500));
+  color: var(--color-navy-900);
+}
+.ev-foto {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.ev-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(5 8 26 / 0.92), rgb(5 8 26 / 0.45) 55%, rgb(5 8 26 / 0.1));
+}
+.ev-foto img {
+  object-fit: cover;
+}
+.ev-onde {
+  display: inline-block;
+  margin: 0;
+  padding: 0.45rem 1rem;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--color-navy-900);
+  font-weight: 600;
+}
+.ev-painel h2 {
+  max-width: 11ch;
+  margin: 1.4rem 0 0;
+  font-size: clamp(2.7rem, 8vw, 7.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.ev-texto {
+  max-width: 36ch;
+  margin: 1.4rem 0 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+}
+.ev-painel ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.4rem 3.5rem;
+  margin: 2rem 0;
+  padding: 0;
+  list-style: none;
+}
+.ev-painel li b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.6vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ev-proximo {
+  position: relative;
+  margin-top: -40px;
+  padding: clamp(5rem, 9vw, 8rem) 0;
+  border-radius: 40px 40px 0 0;
+}
+.ev-proximo > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem 4rem;
+  align-items: end;
+  justify-content: space-between;
+}
+.ev-proximo h2 {
+  max-width: 13ch;
+  margin: 0;
+}
+.ev-proximo small {
+  display: block;
+  margin-top: 1.6rem;
+  color: var(--text-3);
+  font-size: 0.92rem;
+}
+.ev-proximo p {
+  max-width: 44ch;
+  margin: 1.3rem 0 0;
+  color: var(--text-2);
+  font-size: 1.15rem;
+}
+@media (min-width: 900px) {
+  .ev-abre-grade {
+    grid-template-columns: 1fr auto;
+  }
+  .ev-video {
+    width: clamp(18rem, 26vw, 24rem);
+  }
+}
+@media (max-width: 640px) {
+  .ev-painel,
+  .ev-proximo {
+    margin-top: -28px;
+    border-radius: 28px 28px 0 0;
   }
 }

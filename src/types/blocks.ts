@@ -1167,6 +1167,32 @@ export interface ServicoPassosBlock extends BlocoBase {
   items: { title: string; text: string }[]
 }
 
+/** Página `/eventos` inteira. `titleAccent` é o fim exato de `title`. */
+export interface EventosBlock extends BlocoBase {
+  blockType: 'eventos'
+  title: string
+  titleAccent: string
+  text: string
+  video: { arquivo: Media; poster: Media; legenda: string; inicio?: number }
+  paineis: {
+    onde: string
+    title: string
+    text: string
+    tom: 'foto' | 'gelo'
+    image?: Media
+    edicoes?: { ano: string; text: string }[]
+    cta?: { label: string; href: string }
+  }[]
+  proximo: {
+    title: string
+    titleAccent: string
+    text: string
+    cta: { label: string; href: string }
+    /** Aviso sobre as imagens da página. */
+    nota: string
+  }
+}
+
 export interface ServicoRiscadoBlock extends BlocoBase {
   blockType: 'servicoRiscado'
   title: string
@@ -1308,6 +1334,7 @@ export type Block =
   | SolucoesServicosBlock
   | SolucoesFilmeBlock
   | SolucoesPublicosBlock
+  | EventosBlock
   | ServicoAberturaBlock
   | ServicoMesBlock
   | ServicoMosaicoBlock
