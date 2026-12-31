@@ -918,6 +918,11 @@
     color: var(--text-3);
     font-size: 0.85rem;
   }
+  /* O botão de atendimento (`.wa-float`, fixo) para em cima deste canto no fim
+     da página: os links legais param antes dele. */
+  .footer-bottom {
+    padding-right: max(0px, 92px - (100vw - min(1240px, 100vw - 48px)) / 2);
+  }
   .footer-bottom .legal {
     display: flex;
     gap: 1.6rem;

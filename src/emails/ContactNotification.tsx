@@ -11,6 +11,7 @@ import {
   Section,
   Text,
 } from '@react-email/components'
+import { Fragment } from 'react'
 import { SemogMark } from './SemogMark'
 import {
   ALERTA_BG,
@@ -75,6 +76,17 @@ const valueCellStyle = { padding: '10px 0', verticalAlign: 'top' as const }
 const labelTextStyle = { color: TEXT_MUTED, fontSize: '13px', fontWeight: 700, margin: 0 }
 const valueTextStyle = { color: TEXT_DARK, fontSize: '14px', lineHeight: '20px', margin: 0 }
 
+/** `<br>` em vez de `white-space`, que o Outlook ignora: a mensagem das incorporadoras traz empresa e fase em linhas próprias. */
+function comQuebras(texto: string) {
+  return texto.split('\n').map((linha, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: linhas fixas de um texto já pronto
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {linha}
+    </Fragment>
+  ))
+}
+
 /**
  * E-mail interno enviado à equipe Semog a cada submissão de formulário —
  * lista os campos recebidos pra permitir contato rápido com o lead.
@@ -109,7 +121,7 @@ export default function ContactNotification({
                   <Text style={labelTextStyle}>{field.label}</Text>
                 </Column>
                 <Column style={valueCellStyle}>
-                  <Text style={valueTextStyle}>{field.value || '—'}</Text>
+                  <Text style={valueTextStyle}>{comQuebras(field.value || '—')}</Text>
                 </Column>
               </Row>
             ))}

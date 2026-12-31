@@ -77,7 +77,7 @@ export const semog: PageData = {
         {
           date: '2020',
           title: 'Assembleia pelo WhatsApp',
-          text: 'Na pandemia, as assembleias viraram virtuais. Lançamos o primeiro chatbot de administradora com votação pelo WhatsApp.',
+          text: 'Na pandemia, as assembleias viraram virtuais. Lançamos o primeiro chatbot com votação pelo WhatsApp.',
           cena: 'chat',
         },
         {
