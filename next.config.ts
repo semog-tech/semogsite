@@ -7,6 +7,12 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  experimental: {
+    // CSS dentro do HTML em vez de arquivo à parte. Em 4G simulado o arquivo de
+    // estilo disputava a conexão com as fontes e o Turnstile e segurava a primeira
+    // pintura em ~3,3 s. Quem chega pelo anúncio é visita nova, sem cache.
+    inlineCss: true,
+  },
   images: {
     localPatterns: [
       {
