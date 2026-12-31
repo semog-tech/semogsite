@@ -20,6 +20,9 @@ import { GaranteBlock } from './Garante/Component'
 import { HeroBlock } from './Hero/Component'
 import { HumanQuoteBlock } from './HumanQuote/Component'
 import { LegalHeroBlock } from './LegalHero/Component'
+import { ObraEtapasBlock } from './Obra/Etapas'
+import { ObraGanhosBlock } from './Obra/Ganhos'
+import { ObraPapeisBlock } from './Obra/Papeis'
 import { PartnerSplitBlock } from './PartnerSplit/Component'
 import { PillarsBlock } from './Pillars/Component'
 import { PrestacaoBlock } from './Prestacao/Component'
@@ -32,8 +35,13 @@ import { ReconhecimentoBlock } from './Reconhecimento/Component'
 import { RegistrosBlock } from './Registros/Component'
 import { RichTextBlock } from './RichText/Component'
 import { SelfServeBlock } from './SelfServe/Component'
+import { SemogOneBlock } from './SemogOne/Component'
 import { ShowcaseBlock } from './Showcase/Component'
 import { SociosBlock } from './Socios/Component'
+import { SolucoesAberturaBlock } from './Solucoes/Abertura'
+import { SolucoesPublicosBlock } from './Solucoes/Publicos'
+import { SolucoesFilmeBlock } from './Solucoes/SemogOne'
+import { SolucoesServicosBlock } from './Solucoes/Servicos'
 import { SolucoesBentoBlock } from './SolucoesBento/Component'
 import { SolutionSplitBlock } from './SolutionSplit/Component'
 import { StatsBlock } from './Stats/Component'
@@ -89,6 +97,14 @@ const map: Record<string, (props: any) => React.ReactNode> = {
   trustPanel: TrustPanelBlock,
   legalHero: LegalHeroBlock,
   reconhecimento: ReconhecimentoBlock,
+  semogOne: SemogOneBlock,
+  solucoesAbertura: SolucoesAberturaBlock,
+  solucoesServicos: SolucoesServicosBlock,
+  solucoesFilme: SolucoesFilmeBlock,
+  solucoesPublicos: SolucoesPublicosBlock,
+  obraEtapas: ObraEtapasBlock,
+  obraPapeis: ObraPapeisBlock,
+  obraGanhos: ObraGanhosBlock,
 }
 
 export function RenderBlocks({ blocks }: { blocks?: Block[] | null }) {

@@ -39,7 +39,7 @@ export function PropostaFormAb({ cidade }: { cidade: PropostaValues['cidade'] })
     <>
       {variante !== 'b' && (
         <div className={variante === null ? 'in-data-[form-ab=b]:hidden' : undefined}>
-          <PropostaForm compact cidade={cidade} testeFormulario="a" />
+          <PropostaForm compact cidade={cidade} testeFormulario="a" temaTurnstile="light" />
         </div>
       )}
       {variante !== 'a' && (

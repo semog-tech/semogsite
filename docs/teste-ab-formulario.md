@@ -14,6 +14,11 @@ o mesmo pipeline (`cms.leads` como `form = 'proposta'` e e-mail ao comercial da 
 Desde 11/12/2026, nenhum dos dois é enviado ao RD pelo servidor. O `b` ainda passa pela deduplicação por telefone da proposta
 curta e grava `variante = 'contato-rapido'` e um protocolo, que a tela não mostra.
 
+**Redesenho das landings (preparado em 30/12/2026, ainda não publicado):** os dois formulários
+passam juntos do cartão escuro para o branco, sem mudar campo, envio nem sorteio. Como a página
+em volta muda inteira, leia o resultado do teste separando antes e depois da data de publicação,
+ou encerre o teste antes de publicar.
+
 ## Como funciona
 
 - **Sorteio**: 50/50, uma vez por navegador, guardado no cookie de 1ª parte `semog-form-ab`

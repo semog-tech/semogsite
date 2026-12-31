@@ -43,7 +43,7 @@ function CenteredTitle({
  *   padrão do Hero/HumanQuote) com o glow radial `::before` portado pra
  *   `theme.css`, h2/p/botão em `Reveal` escalonado (0/0.1/0.2, como
  *   `data-reveal`/`data-reveal-delay` no ref) e o botão branco magnético
- *   (`.btn-white ... data-magnetic`). `.final-cta h2` do ref varia por
+ *   (`.btn-white`). `.final-cta h2` do ref varia por
  *   página (`max-width`/`font-size` próprios em `index.html`/`garante.html`,
  *   as outras usam o genérico `20ch`/tamanho padrão de `h2`) — `theme.css`
  *   só porta o genérico; `headingMaxWidth`/`headingFontSize` (campos do
@@ -76,7 +76,7 @@ export function CTABandBlock({
             </Reveal>
           )}
           <Reveal delay={0.2} className="final-cta-actions">
-            <Button href={cta.href} variant={buttonVariant ?? 'white'} size="lg" withArrow magnetic>
+            <Button href={cta.href} variant={buttonVariant ?? 'white'} size="lg" withArrow>
               {cta.label}
             </Button>
             {/* Segundo caminho (ex.: WhatsApp) — só aparece com label E href
@@ -84,7 +84,7 @@ export function CTABandBlock({
                 proposta" ter pra onde ir. Botão `glass` (não magnético, pra
                 não competir com o CTA principal) — só afeta `centered`. */}
             {secondaryCta?.label && secondaryCta.href && (
-              <Button href={secondaryCta.href} variant="glass" size="lg" magnetic={false}>
+              <Button href={secondaryCta.href} variant="glass" size="lg">
                 {secondaryCta.label}
               </Button>
             )}

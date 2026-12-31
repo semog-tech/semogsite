@@ -91,7 +91,9 @@ export interface StatsBlock {
   eyebrow?: string | null
   title?: string | null
   /** `grid` = grade de mini-stats. `feature` = ledger editorial (número + rótulo + `detail`). `band` = faixa horizontal de 5 colunas (usada na home). Vazio = 'grid'. */
-  variant?: ('grid' | 'feature' | 'band') | null
+  variant?: ('grid' | 'feature' | 'band' | 'mapa') | null
+  /** Fim de `title` em degradê. Só com `variant: 'mapa'`. */
+  titleAccent?: string | null
   items?:
     | {
         value: number
@@ -159,6 +161,8 @@ export interface PillarsBlock {
     text: string
     id?: string | null
   }[]
+  /** `gelo`: fundo azul gelo com as palavras gigantes. */
+  tom?: 'gelo' | null
 }
 
 // ---------------------------------------------------------------------------
@@ -171,12 +175,20 @@ export interface TimelineBlock {
   blockName?: string | null
   eyebrow?: string | null
   title?: string | null
+  /** Fim de `title` em degradê. Só com `variant: 'palco'`. */
+  titleAccent?: string | null
+  /** `palco`: um marco por vez em tela cheia, com o ano girando (`Historia`). */
+  variant?: 'palco' | null
   text?: string | null
   items: {
     date: string
     title: string
     text: string
     image?: (number | null) | Media
+    /** `object-position` da foto no palco. */
+    foco?: string | null
+    /** Ilustração animada no lugar da foto. */
+    cena?: 'chat' | 'contas' | 'one' | null
     /** Marca o cartão atual (glow). */
     now?: boolean | null
     id?: string | null
@@ -349,6 +361,8 @@ export interface GaranteBlock {
 
 export interface CitiesBlock {
   blockType: 'cities'
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -480,6 +494,8 @@ export interface SociosBlock {
   }[]
   image: number | Media
   caption?: string | null
+  /** `aberta`: a foto ocupa a largura da tela e se dissolve no fundo azul. */
+  tom?: 'aberta' | null
 }
 
 // ---------------------------------------------------------------------------
@@ -510,6 +526,8 @@ export interface AppShowcaseBlock {
   /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
   anchor?: string | null
   blockType: 'appShowcase'
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -535,6 +553,8 @@ export interface AppShowcaseBlock {
     | {
         title: string
         description: string
+        /** Tela do app que este item abre no celular (`AppShowcase/Telas.tsx`). */
+        tela?: 'inicio' | 'encomenda' | 'gestao' | 'perfil'
         id?: string | null
       }[]
     | null
@@ -810,6 +830,10 @@ export interface ContactInfoBlock {
       }[]
     | null
   whatsapp?: string | null
+  /** Só na variante `units`. Horário comum a todas, uma vez só. */
+  text?: string | null
+  /** Só na variante `units`. Autores dos vídeos; vazio mostra só o aviso de imagem ilustrativa. */
+  creditos?: { texto: string; href: string }[]
 }
 
 // ---------------------------------------------------------------------------
@@ -823,6 +847,7 @@ export interface FormEmbedBlock {
   formType: 'contato' | 'proposta'
   eyebrow?: string | null
   title?: string | null
+  titleAccent?: string | null
   text?: string | null
 }
 
@@ -837,6 +862,10 @@ export interface FormEmbedBlock {
  */
 export interface PropostaBandBlock {
   blockType: 'propostaBand'
+  /** Só na variante `final`: já marca o tipo no formulário. */
+  tipo?: 'Incorporadora'
+  /** Só na variante `final`: o que ter em mãos para a primeira conversa. */
+  levar?: { title: string; items: string[] }
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -871,6 +900,12 @@ export interface PropostaBandBlock {
   /** `gradiente` usa a textura de banda do site; `foto` usa `image` com overlay. */
   background?: ('gradiente' | 'foto') | null
   image?: (number | null) | Media
+  /** Fim de `title` em degradê. Só com `variant: 'final'`. */
+  titleAccent?: string | null
+  /** Autores das fotos da página, em letra pequena sob o painel. Só no `final`. */
+  creditos?: { texto: string; href: string }[] | null
+  /** `final`: desfecho da página, num painel único e sem `highlight`/`proofs`/foto. Usado pela home. */
+  variant?: 'final' | null
 }
 
 // ---------------------------------------------------------------------------
@@ -998,7 +1033,7 @@ export interface QuickLinksBlock {
         icon: 'whatsapp' | 'email' | 'document'
         title: string
         description: string
-        /** Linha em destaque no fim do card (`.quick-card .val`). */
+        /** Linha em destaque do cartão. */
         value: string
         href: string
         /** Abre em nova aba (`target="_blank" rel="noopener"`). */
@@ -1023,13 +1058,14 @@ export interface SelfServeBlock {
   items?:
     | {
         title: string
+        /** Por onde resolve: "Pelo WhatsApp", "Na área do cliente". */
         description: string
-        href: string
+        /** Destino, ou `mensagem` para abrir o WhatsApp com o pedido escrito (sem números). */
+        href?: string
+        mensagem?: string
         id?: string | null
       }[]
     | null
-  /** Nota de apoio abaixo da grade (`.ss-note`). */
-  note?: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -1108,10 +1144,131 @@ export interface ReconhecimentoBlock {
     label: string
     href: string
   } | null
+  /** Foto real do reconhecimento. Com ela, a faixa vira seção: `position` grande, texto e foto. */
+  image?: (string | null) | Media
+  /** Cor da seção seguinte: a borda de baixo se dissolve nela em janelas. Só com `image`. */
+  passagem?: string | null
+  /** Posição em destaque, ex.: "5º". Só aparece com `image`. */
+  position?: string | null
 }
 
 // ---------------------------------------------------------------------------
-// Union — todos os 42 blocos (mesma ordem do `layout` de `Page` em payload-types.ts)
+// SemogOne
+// ---------------------------------------------------------------------------
+
+export interface SemogOneBlock {
+  blockType: 'semogOne'
+  id?: string | number | null
+  blockName?: string | null
+  title: string
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
+  text: string
+  /** Cada cartão aponta para um desenho de tela do próprio componente. */
+  cards: {
+    tela: 'ata' | 'assinatura' | 'whatsapp' | 'despesa' | 'previsao'
+    title: string
+    text: string
+  }[]
+  /** Aviso de que os desenhos usam dados fictícios. */
+  note: string
+  cta: { label: string; href: string }
+}
+
+// ---------------------------------------------------------------------------
+// Soluções
+// ---------------------------------------------------------------------------
+
+interface BlocoBase {
+  id?: string | number | null
+  blockName?: string | null
+}
+
+export interface SolucoesAberturaBlock extends BlocoBase {
+  blockType: 'solucoesAbertura'
+  /** Uma linha do título por item. */
+  headline: string[]
+  text: string
+  pedidos: { assunto: string; resolvido: string }[]
+  ctas: { label: string; href: string; variant: 'white' | 'glass' }[]
+}
+
+export interface SolucoesServicosBlock extends BlocoBase {
+  blockType: 'solucoesServicos'
+  title: string
+  titleAccent?: string | null
+  items: { title: string; text: string }[]
+}
+
+export interface SolucoesFilmeBlock extends BlocoBase {
+  blockType: 'solucoesFilme'
+  title: string
+  titleAccent?: string | null
+  text: string
+  /** Seis passos, na ordem das cenas de `Solucoes/Filme.tsx`. */
+  passos: { title: string; text: string }[]
+  oficinas: {
+    demo: 'previsao' | 'contas' | 'recados'
+    title: string
+    text: string
+    /** Convite para mexer na demonstração. */
+    dica?: string
+    anchor?: string
+  }[]
+  /** Aviso de que as demonstrações usam dados fictícios. */
+  note: string
+  /** O que ainda vai ser lançado, sempre com o ano no título. */
+  novidades?: {
+    title: string
+    items: { cena: 'contratos' | 'manutencao'; title: string; text: string }[]
+    /** Diz que é ilustração e que ainda não foi lançado. */
+    note: string
+  }
+}
+
+export interface SolucoesPublicosBlock extends BlocoBase {
+  blockType: 'solucoesPublicos'
+  title: string
+  titleAccent?: string | null
+  image: number | Media
+  items: { anchor: string; title: string; text: string; lista: string[] }[]
+  /** Apresentação completa, fora do shell do site. */
+  convite?: { label: string; href: string }
+}
+
+export interface ObraEtapasBlock extends BlocoBase {
+  blockType: 'obraEtapas'
+  title: string
+  titleAccent?: string | null
+  /** Cinco etapas, na ordem dos documentos de `Obra/Folhas`. `icone`: `d` dos traços, 24x24. */
+  items: { icone: string[]; title: string; text: string; tags: string[] }[]
+  note: string
+}
+
+export interface ObraGanhosBlock extends BlocoBase {
+  blockType: 'obraGanhos'
+  title: string
+  titleAccent?: string | null
+  image: number | Media
+  principal: { title: string; text: string }
+  items: { title: string; text: string }[]
+  cidades: { title: string; text: string; fotos: { nome: string; image: number | Media }[] }
+}
+
+export interface ObraPapeisBlock extends BlocoBase {
+  blockType: 'obraPapeis'
+  title: string
+  titleAccent?: string | null
+  text: string
+  /** O que cada lado cuida, em poucas palavras, sob o nome da coluna. */
+  lados: { construtora: string; semog: string }
+  fases: { nome: string; nota?: string; construtora: string[]; semog: string[] }[]
+  note: string
+  convite: { label: string; href: string }
+}
+
+// ---------------------------------------------------------------------------
+// Union — todos os blocos (mesma ordem do `layout` de `Page` em payload-types.ts)
 // ---------------------------------------------------------------------------
 
 export type Block =
@@ -1157,4 +1314,12 @@ export type Block =
   | TrustPanelBlock
   | LegalHeroBlock
   | ReconhecimentoBlock
+  | SemogOneBlock
+  | SolucoesAberturaBlock
+  | SolucoesServicosBlock
+  | SolucoesFilmeBlock
+  | SolucoesPublicosBlock
+  | ObraEtapasBlock
+  | ObraPapeisBlock
+  | ObraGanhosBlock
   | CookiePreferencesBlock

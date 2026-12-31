@@ -197,7 +197,7 @@ export function ContactForm() {
         {...register('mensagem')}
       />
 
-      <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+      <Turnstile key={turnstileKey} onToken={setToken} theme="light" className="min-h-[65px]" />
 
       {status === 'error' && message && (
         <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
@@ -209,9 +209,7 @@ export function ContactForm() {
         <Button type="submit" variant="primary" size="lg" disabled={isSubmitting} withArrow>
           {isSubmitting ? 'Enviando…' : 'Enviar mensagem'}
         </Button>
-        <span className="text-[0.86rem] text-fg-3">
-          Respondemos em horário comercial, geralmente em poucos minutos.
-        </span>
+        <span className="text-[0.86rem] text-fg-3">Respondemos em horário comercial.</span>
       </div>
     </form>
   )

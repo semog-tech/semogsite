@@ -41,10 +41,12 @@ export function Chars({
     const frag = document.createDocumentFragment()
     const lines = text.split('\n')
     lines.forEach((line, lineIdx) => {
+      const linha = document.createElement('span')
+      linha.className = 'ln'
       line.split(/(\s+)/).forEach((part) => {
         if (!part) return
         if (/^\s+$/.test(part)) {
-          frag.appendChild(document.createTextNode(' '))
+          linha.appendChild(document.createTextNode(' '))
           return
         }
         const word = document.createElement('span')
@@ -58,8 +60,9 @@ export function Chars({
           idx++
           word.appendChild(ch)
         })
-        frag.appendChild(word)
+        linha.appendChild(word)
       })
+      frag.appendChild(linha)
       if (lineIdx < lines.length - 1) {
         frag.appendChild(document.createElement('br'))
       }

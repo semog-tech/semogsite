@@ -14,9 +14,27 @@ import type { Media } from '@/types/media'
  * `Reveal dir="right"`: `.founders-media` com imagem + legenda
  * `.cap.liquid-glass`). CSS portada em `theme.css`.
  */
-export function SociosBlock({ eyebrow, title, text, items, image, caption }: SociosBlockType) {
+export function SociosBlock({ eyebrow, title, text, items, image, caption, tom }: SociosBlockType) {
   const media = image && typeof image === 'object' ? (image as Media) : undefined
-  if (!media || !items || items.length === 0) return null
+  if (!media) return null
+
+  if (tom === 'aberta') {
+    return (
+      <section className="gente">
+        <Container>
+          <Reveal className="gente-diz">
+            <h2 className="text-h2">{title}</h2>
+            {text && <p>{text}</p>}
+          </Reveal>
+        </Container>
+        <div className="gente-foto">
+          <ImageMedia resource={media} sizes="100vw" />
+        </div>
+      </section>
+    )
+  }
+
+  if (!items || items.length === 0) return null
 
   return (
     <Section light white className="founders">

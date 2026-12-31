@@ -94,7 +94,7 @@ export function FooterView({
             {footCta?.slogan} <em>{footCta?.sloganEm}</em>
           </p>
           {cta?.label && cta?.href && (
-            <Button href={cta.href} variant="white" size="lg" withArrow magnetic>
+            <Button href={cta.href} variant="white" size="lg" withArrow>
               {cta.label}
             </Button>
           )}

@@ -21,6 +21,16 @@ Aplicação: `content/pages/semog.ts` no site atual e narrativa de presença em
 `src/components/prototype/AboutSemog.tsx` na nova prévia. Teste de regressão em
 `tests/int/semog-history.int.spec.ts`.
 
+## Produto e tecnologia (Leandro, 30/12/2026)
+
+| Marco | Ano confirmado |
+| --- | --- |
+| Início da prestação de contas digital | 2018 |
+| Primeiro chatbot com votação pelo WhatsApp, para assembleias virtuais, na pandemia, **sem IA** | 2020 |
+| Equipe própria de desenvolvimento e início do trabalho com IA | 2025 |
+| Lançamento do Semog One, pela equipe própria de desenvolvimento | 2026 |
+| Gestão de documentos e contratos, e gestão de manutenção (previsão de lançamento) | 2027 |
+
 ## Publicação e verificação em 10/09/2026
 
 Publicação direta autorizada pelo pedido de corrigir o site no ar. Exportação

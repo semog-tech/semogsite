@@ -1,9 +1,12 @@
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { Creditos } from '@/components/ui/Creditos'
+import { Destaque } from '@/components/ui/Destaque'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { GradientText } from '@/components/ui/GradientText'
 import { Section } from '@/components/ui/Section'
+import { AoVer } from '@/motion/AoVer'
 import { Reveal, Stagger } from '@/motion/reveal'
 import type { ContactInfoBlock as ContactInfoBlockType } from '@/types/blocks'
 import type { Media } from '@/types/media'
@@ -56,90 +59,56 @@ function CardTitle({ title, accent }: { title: string; accent?: string | null })
  *   `Reveal` separado (2 `data-reveal` distintos no ref). Usa só
  *   `items[0]` — o ref sempre mostra 1 unidade nesse padrão.
  */
-/**
- * Uma unidade (`<article class="unit">`), fiel a `_reference/contato.html:
- * 278-336`: foto de um lado (`.uimg`, `nth-child(even)` inverte a ordem via
- * CSS em `theme.css`) + corpo do outro (`.ubody`: `.role` + `h3` + `dl` de
- * contato + um único CTA "Ver no mapa"). Usa `as="article"` no `Reveal`
- * (`_reference/contato.html:278` — `data-reveal` no próprio `<article>`, sem
- * o truque de link esticado do `BlogFeatured`/`SelfServe` porque o CTA aqui
- * já é um `<a>` de verdade dentro do card, não o card inteiro).
- */
+/** Unidade na página de Contato: a cidade ao anoitecer e o que se faz ali. */
 function UnitCard({ item }: { item: ContactInfoItem }) {
   const photo = item.photo && typeof item.photo === 'object' ? (item.photo as Media) : undefined
+  const tel = telHref(item.phone)
   return (
-    <Reveal as="article" className="unit">
-      <div className="uimg">
-        {photo && (
-          <ImageMedia
-            resource={photo}
-            fill
-            className="absolute inset-0 object-cover"
-            sizes="(min-width: 860px) 45vw, 100vw"
-          />
-        )}
-      </div>
-      <div className="ubody">
-        {item.chip && <span className="role">{item.chip}</span>}
+    <AoVer as="article" className="unidade">
+      {photo && <ImageMedia resource={photo} fill sizes="(min-width: 860px) 50vw, 100vw" />}
+      <div>
         <h3>{item.city}</h3>
-        <dl>
-          <dt>Endereço</dt>
-          <dd>{item.address}</dd>
-          <dt>Telefone</dt>
-          <dd>
-            <PhoneLink phone={item.phone} />
-          </dd>
-          {item.whatsappDisplay && (
-            <>
-              <dt>WhatsApp</dt>
-              <dd>{item.whatsappDisplay}</dd>
-            </>
+        <p>{item.address}</p>
+        <div className="unidade-acoes">
+          {tel && <a href={tel}>{item.phone}</a>}
+          {item.mapsHref && (
+            <a href={item.mapsHref} target="_blank" rel="noopener">
+              Ver no mapa<span className="sr-only"> a {item.city}</span>
+            </a>
           )}
-          {item.hours && (
-            <>
-              <dt>Horário</dt>
-              <dd>{item.hours}</dd>
-            </>
-          )}
-        </dl>
-        {item.mapsHref && (
-          <Button href={item.mapsHref} variant="ghost" size="sm">
-            Ver no mapa
-          </Button>
-        )}
+        </div>
       </div>
-    </Reveal>
+    </AoVer>
   )
 }
 
-/**
- * Lista de unidades (`.units`), fiel a `_reference/contato.html:271-338`:
- * `Section` com `bg-deep` (`.units{background:var(--bg-deep)}`, estilo
- * inline da própria página) + cabeçalho padrão (`eyebrow`/`title`, mesmo
- * `.sec-head` do resto do site) + um `UnitCard` por item, direto como filho
- * de `Container` — a alternância par/ímpar do ref depende de `.unit` ser
- * irmão direto (`nth-child(even)`), por isso nada de wrapper extra aqui.
- */
 function UnitsVariant({
-  eyebrow,
   title,
+  titleAccent,
+  text,
   items,
-}: Pick<ContactInfoBlockType, 'eyebrow' | 'title' | 'items'>) {
+  creditos,
+}: Pick<ContactInfoBlockType, 'title' | 'titleAccent' | 'text' | 'items' | 'creditos'>) {
   if (!items || items.length === 0) return null
   return (
-    <Section className="units">
+    <section className="unidades">
       <Container>
-        {(eyebrow || title) && (
-          <div className="mb-[clamp(2.5rem,6vw,4.5rem)] max-w-2xl">
-            {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            {title && <h2 className="text-h2">{title}</h2>}
-          </div>
-        )}
-        {items.map((item) => (
-          <UnitCard key={item.id ?? item.city} item={item} />
-        ))}
+        <div className="unidades-abre">
+          {title && (
+            <h2 className="text-h2">
+              <Destaque texto={title} trecho={titleAccent} />
+            </h2>
+          )}
+          {text && <p>{text}</p>}
+        </div>
+        <div className="unidades-grade">
+          {items.map((item) => (
+            <UnitCard key={item.id ?? item.city} item={item} />
+          ))}
+        </div>
+        {creditos && <Creditos itens={creditos} />}
       </Container>
-    </Section>
+    </section>
   )
 }
 
@@ -150,11 +119,13 @@ export function ContactInfoBlock({
   titleAccent,
   items,
   whatsapp,
+  text,
+  creditos,
 }: ContactInfoBlockType) {
   if (!items || items.length === 0) return null
 
   if (variant === 'units') {
-    return <UnitsVariant eyebrow={eyebrow} title={title} items={items} />
+    return <UnitsVariant {...{ title, titleAccent, text, items, creditos }} />
   }
 
   if (variant === 'card') {

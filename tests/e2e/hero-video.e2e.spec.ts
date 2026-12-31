@@ -9,7 +9,12 @@ const KB = 1024
 // ciclo). Lido do arquivo em vez de hardcoded para não desalinhar se os
 // clipes forem trocados.
 const HERO_DIR = join(process.cwd(), 'public', 'hero')
-const CLIP_FILES = ['recife.mp4', 'joao-pessoa.mp4', 'campina-grande.mp4', 'belem.mp4']
+const CLIP_FILES = [
+  'home-recife.mp4',
+  'home-joao-pessoa.mp4',
+  'home-campina-grande.mp4',
+  'home-belem.mp4',
+]
 const CLIPS_TOTAL_BYTES = CLIP_FILES.reduce(
   (sum, file) => sum + statSync(join(HERO_DIR, file)).size,
   0,
@@ -45,7 +50,7 @@ test.describe('Vídeo de fundo do hero', () => {
     // Janela de carga inicial (~2s): pega o defeito original desta task —
     // carregar a sequência inteira já na carga da página (`preload="auto"`
     // ou `src` atribuído a todos os elementos no mount) — que o teto de 30s
-    // acima sozinho NÃO cobre (baixar os 4 clipes uma única vez, ~2,9 MB,
+    // acima sozinho NÃO cobre (baixar os 4 clipes uma única vez, ~3,5 MB,
     // fica dentro do orçamento de 1.15x). Em ~2s o desktop já pediu 2 clipes
     // distintos, não 1: o primeiro toca desde o `load()`, e o `tick` de rAF
     // libera o `src` do segundo elemento assim que `shouldPreload` fica

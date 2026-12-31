@@ -34,6 +34,15 @@ const TIPO_OPTIONS: { label: string; value: PropostaValues['tipo'] }[] = [
   { label: 'Incorporadora', value: 'Incorporadora' },
 ]
 
+/** Fase do empreendimento, só na versão para incorporadoras. Segue dentro da `mensagem`. */
+const FASE_OPTIONS = [
+  'Em projeto',
+  'Em lançamento',
+  'Em obras',
+  'Perto da entrega',
+  'Já entregue',
+].map((fase) => ({ label: fase, value: fase }))
+
 const CARGO_OPTIONS: { label: string; value: NonNullable<PropostaValues['cargo']> }[] = [
   { label: 'Síndico(a)', value: 'Síndico(a)' },
   { label: 'Conselheiro(a)', value: 'Conselheiro(a)' },
@@ -82,6 +91,8 @@ export function PropostaForm({
   cidade,
   campanha,
   testeFormulario,
+  temaTurnstile = 'dark',
+  tipo,
 }: {
   compact?: boolean
   withCityField?: boolean
@@ -111,6 +122,13 @@ export function PropostaForm({
    * `generate_lead`. Fora do teste fica ausente.
    */
   testeFormulario?: VarianteTesteFormulario
+  /** `light` quando o formulário vive em fundo claro (fecho da home). */
+  temaTurnstile?: 'light' | 'dark'
+  /**
+   * `Incorporadora` na variante compacta troca o formulário pelo da página de
+   * incorporadoras: fala em empreendimento e não pergunta o tipo.
+   */
+  tipo?: PropostaValues['tipo']
 } = {}) {
   const {
     register,
@@ -130,6 +148,7 @@ export function PropostaForm({
       telefone: '',
       mensagem: campanha ? `Campanha: ${campanha}` : '',
       cidade,
+      tipo,
     },
   })
 
@@ -155,6 +174,11 @@ export function PropostaForm({
     if (cidadeDoSlug) setValue('cidade', cidadeDoSlug)
   }, [cidade, setValue])
 
+  // Empresa e fase não têm campo próprio no banco nem no CRM: vão como texto na
+  // `mensagem`, que já chega aos dois e ao e-mail da equipe.
+  const [empresa, setEmpresa] = useState('')
+  const [fase, setFase] = useState('')
+
   const [token, setToken] = useState<string | null>(null)
   const [turnstileKey, setTurnstileKey] = useState(0)
   const [status, setStatus] = useState<Status>('idle')
@@ -173,11 +197,20 @@ export function PropostaForm({
       return
     }
 
+    const mensagem = [
+      values.mensagem,
+      empresa.trim() && `Construtora ou incorporadora: ${empresa.trim()}`,
+      fase && `Fase do empreendimento: ${fase}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+    const dados = { ...values, mensagem }
+
     let result: SubmitFormResult
     try {
       result = await submitForm(
         'proposta',
-        testeFormulario ? { ...values, testeFormulario } : values,
+        testeFormulario ? { ...dados, testeFormulario } : dados,
         token,
         lerOrigemDoNavegador(),
       )
@@ -221,6 +254,109 @@ export function PropostaForm({
 
   if (status === 'success') {
     return <PropostaRecebida titulo={message} />
+  }
+
+  if (compact && tipo === 'Incorporadora') {
+    return (
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <input type="hidden" {...register('tipo')} />
+        <Field
+          permitirCapturaRd
+          label="Seu nome"
+          required
+          autoComplete="name"
+          placeholder="Como devemos te chamar"
+          error={errors.nome?.message}
+          {...register('nome')}
+        />
+        <Field
+          permitirCapturaRd
+          label="Construtora ou incorporadora"
+          name="empresa"
+          autoComplete="organization"
+          maxLength={120}
+          placeholder="Nome da empresa"
+          value={empresa}
+          onChange={(e) => setEmpresa(e.currentTarget.value)}
+        />
+        <PhoneField
+          permitirCapturaRd
+          control={control}
+          name="telefone"
+          label="WhatsApp"
+          required
+          error={errors.telefone?.message}
+        />
+        <Field
+          permitirCapturaRd
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="voce@empresa.com.br"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Field
+          permitirCapturaRd
+          label="Nome do empreendimento"
+          placeholder="Se já tiver"
+          error={errors.nomeCondominio?.message}
+          {...register('nomeCondominio')}
+        />
+        <Field
+          permitirCapturaRd
+          as="select"
+          label="Cidade do empreendimento"
+          required
+          placeholder="Selecione"
+          options={CIDADE_OPTIONS}
+          error={errors.cidade && 'Selecione a cidade do empreendimento.'}
+          {...register('cidade')}
+        />
+        <Field
+          permitirCapturaRd
+          as="select"
+          label="Fase do empreendimento"
+          name="fase"
+          placeholder="Selecione"
+          options={FASE_OPTIONS}
+          value={fase}
+          onChange={(e) => setFase(e.currentTarget.value)}
+        />
+        <Field
+          permitirCapturaRd
+          label="Número de unidades"
+          type="number"
+          min={1}
+          step={1}
+          placeholder="Ex.: 120"
+          error={errors.unidades?.message}
+          {...register('unidades')}
+        />
+        <Turnstile
+          key={turnstileKey}
+          onToken={setToken}
+          theme={temaTurnstile}
+          className="min-h-[65px]"
+        />
+        {status === 'error' && message && (
+          <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
+            {message}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitting}
+          withArrow
+          className="w-full justify-center"
+        >
+          {isSubmitting ? 'Enviando…' : 'Falar sobre o empreendimento'}
+        </Button>
+      </form>
+    )
   }
 
   // Variante COMPACTA (hero das landings de cidade): menos atrito = mais
@@ -301,7 +437,12 @@ export function PropostaForm({
           error={errors.email?.message}
           {...register('email')}
         />
-        <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+        <Turnstile
+          key={turnstileKey}
+          onToken={setToken}
+          theme={temaTurnstile}
+          className="min-h-[65px]"
+        />
         {status === 'error' && message && (
           <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
             {message}
@@ -417,7 +558,12 @@ export function PropostaForm({
         {...register('mensagem')}
       />
 
-      <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+      <Turnstile
+        key={turnstileKey}
+        onToken={setToken}
+        theme={temaTurnstile}
+        className="min-h-[65px]"
+      />
 
       {status === 'error' && message && (
         <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">

@@ -25,17 +25,17 @@ export const blog: PageData = {
       'Artigos práticos sobre prestação de contas, inadimplência, assembleias e escolha de administradora, por quem administra 650 condomínios.',
   },
   layout: [
-    // `.page-hero` de `_reference/blog.html:37-46`: SEM `poster` — só o
-    // gradiente, 46dvh, h1 sozinho (sem eyebrow/subhead/CTAs).
+    // Só gradiente e título. O respiro de baixo é o espaço que o cartão do
+    // destaque ocupa ao subir (`.blog-destaque` em theme.css).
     {
       blockType: 'hero',
       headline: 'Quem administra 650 condomínios tem muito a compartilhar.',
       pageHeroOverlay: true,
-      pageHeroMinHeight: '46dvh',
-      pageHeroPaddingBottom: 'clamp(2.5rem, 5vw, 4rem)',
+      pageHeroMinHeight: '66dvh',
+      pageHeroPaddingBottom: 'clamp(9rem, 15vw, 14rem)',
       pageHeroHeadlineMaxWidth: '16ch',
       pageHeroGradient:
-        'radial-gradient(80% 70% at 15% 0%, rgba(42,63,150,0.45) 0%, transparent 55%), var(--grad-hero)',
+        'linear-gradient(155deg, var(--color-navy-950), var(--color-navy-800) 55%, var(--color-navy-500))',
     },
     {
       blockType: 'blogFeatured',

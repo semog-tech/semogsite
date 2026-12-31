@@ -57,7 +57,7 @@ export const softwareDeGestaoCondominial: PageData = {
       blockType: 'tecnologiaRoadmap',
       eyebrow: 'A plataforma',
       title: 'Software de dono, não de prateleira.',
-      text: 'A Semog tem equipe de desenvolvimento própria desde a década passada — em 2019, criamos o primeiro chatbot do setor. Hoje, toda a operação roda no Semog One, a plataforma que construímos sobre o nosso ERP.',
+      text: 'Em 2020, criamos o primeiro chatbot do setor com votação pelo WhatsApp. Em 2025, montamos nossa equipe própria de desenvolvimento. Hoje, toda a operação roda no Semog One, a plataforma que construímos sobre o nosso ERP.',
       intro: {
         image: img('semog-one.webp'),
         badge: 'Plataforma própria',
@@ -72,7 +72,7 @@ export const softwareDeGestaoCondominial: PageData = {
           { label: 'Integração com o app' },
         ],
       },
-      roadmapLabel: 'Roadmap 2026',
+      roadmapLabel: 'No ar e a caminho',
       steps: [
         {
           title: 'Nova prestação de contas digital',
@@ -82,19 +82,19 @@ export const softwareDeGestaoCondominial: PageData = {
         },
         {
           title: 'Chatbot de atendimento',
-          text: 'Pioneiro no setor desde 2019, em evolução contínua.',
+          text: 'Pioneiro no setor desde 2020, em evolução contínua.',
           status: 'No ar',
           live: true,
         },
         {
-          title: 'Gestão de Manutenções',
-          text: 'Preventivas programadas, chamados e histórico por equipamento.',
-          status: 'Em desenvolvimento',
+          title: 'Gestão de documentos e contratos',
+          text: 'Cada contrato vai mostrar o índice de reajuste, a data de renovação e se ela é automática. Os documentos do condomínio ficam no mesmo lugar, sem custo à parte.',
+          status: 'Previsto para 2027',
         },
         {
-          title: 'Gestão de Contratos',
-          text: 'Fornecedores, vigências e reajustes monitorados automaticamente.',
-          status: 'Previsto para 2026',
+          title: 'Gestão de manutenção',
+          text: 'As manutenções obrigatórias vão formar um plano, com o calendário à vista. Cada serviço guarda fotos, nota fiscal e contrato, aparece detalhado na prestação do mês e entra na apresentação da assembleia anual (AGO), com tudo o que foi feito no ano. Será contratada à parte.',
+          status: 'Previsto para 2027',
         },
       ],
     },
@@ -154,7 +154,7 @@ export const softwareDeGestaoCondominial: PageData = {
           iconSvg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z"/>',
           title: 'Atendimento com IA',
           description:
-            'Chatbot pioneiro no setor desde 2019, que resolve o pedido simples na hora e encaminha o complexo.',
+            'Chatbot pioneiro no setor desde 2020, que resolve o pedido simples na hora e encaminha o complexo.',
         },
         {
           iconSvg: '<path d="M4 4h16v16H4z"/><path d="M9 4v16M4 9h5"/>',
@@ -177,13 +177,33 @@ export const softwareDeGestaoCondominial: PageData = {
       eyebrow: 'Do lado do morador',
       title: 'O condomínio inteiro na palma da mão.',
       text: 'A mesma plataforma abastece o aplicativo: boleto, reserva, assembleia, encomenda e portaria. O morador resolve sozinho, sem ligar para a administradora.',
-      image: img('app-inicio.webp'),
-      imageSecondary: img('app-encomenda.webp'),
       rating: { score: '4,8', label: '1.133 avaliações na App Store e no Google Play' },
       stores: {
         appStore: 'https://apps.apple.com/br/app/semog-condom%C3%ADnios/id6504202916',
         playStore: 'https://play.google.com/store/apps/details?id=br.com.semog',
       },
+      features: [
+        {
+          tela: 'inicio',
+          title: 'Boleto do mês',
+          description: 'A taxa aparece na primeira tela, com pagamento e 2ª via.',
+        },
+        {
+          tela: 'encomenda',
+          title: 'Encomendas',
+          description: 'Aviso de chegada e código para retirar na portaria.',
+        },
+        {
+          tela: 'gestao',
+          title: 'Gestão do síndico',
+          description: 'Reservas, acessos, avisos e portaria no mesmo lugar.',
+        },
+        {
+          tela: 'perfil',
+          title: 'Acesso seguro',
+          description: 'Rosto, celular, CPF e e-mail validados pelo próprio aplicativo.',
+        },
+      ],
     },
 
     {
@@ -193,7 +213,7 @@ export const softwareDeGestaoCondominial: PageData = {
       title: 'Quer ver a plataforma por dentro?',
       text: 'Diga onde fica e como é o condomínio. Um consultor da unidade mais próxima mostra o Semog One rodando, com dado real de operação.',
       highlight: {
-        value: '2019',
+        value: '2020',
         label: 'é o ano do nosso primeiro chatbot — o primeiro do setor.',
       },
       proofs: [
@@ -215,7 +235,7 @@ export const softwareDeGestaoCondominial: PageData = {
         {
           question: 'Dá para contratar só o Semog One, sem a administração?',
           answer:
-            'Não. O Semog One não é vendido como software: ele é a plataforma que sustenta o nosso serviço de administração de condomínios. Quem contrata a Semog passa a operar nela, sem custo de licença à parte.',
+            'Não. O Semog One não é vendido como software: ele é a plataforma que sustenta o nosso serviço de administração de condomínios. Quem contrata a Semog passa a operar nela, sem custo de licença à parte. São contratados separadamente o envio pelo WhatsApp e, quando for lançada, a gestão de manutenção.',
         },
         {
           question: 'O condomínio paga alguma coisa pela plataforma?',

@@ -22,7 +22,7 @@ import { CityLanding } from '@/components/city/CityLanding'
 import { CITY_LANDINGS } from '@/data/cityLandings'
 import { cityLandingJsonLd } from '@/lib/seo'
 
-const TITULO_DEPOIMENTOS = 'A voz de quem vive nossos resultados.'
+const TITULO_DEPOIMENTOS = 'Quem já é Semog conta.'
 const ROLE_GOOGLE =
   /^Avaliação no Google · (jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\/20\d\d$/
 
@@ -44,14 +44,13 @@ describe('depoimentos das landings de cidade', () => {
 
   it('sem depoimento, a seção some inteira — título incluído', () => {
     render(<CityLanding data={CITY_LANDINGS['campina-grande']} />)
-    expect(screen.queryByText(TITULO_DEPOIMENTOS)).toBeNull()
-    expect(screen.queryByText(/Quem já é Semog em/)).toBeNull()
+    expect(screen.queryByRole('heading', { name: TITULO_DEPOIMENTOS })).toBeNull()
   })
 
   it('com depoimento, a seção aparece com os trechos', () => {
     const recife = CITY_LANDINGS.recife
     render(<CityLanding data={recife} />)
-    expect(screen.getByText(TITULO_DEPOIMENTOS)).toBeTruthy()
+    expect(screen.getByRole('heading', { name: TITULO_DEPOIMENTOS })).toBeTruthy()
     for (const t of recife.testimonials) expect(screen.getByText(t.quote)).toBeTruthy()
   })
 

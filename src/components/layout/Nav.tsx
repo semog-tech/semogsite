@@ -114,7 +114,6 @@ export function Nav({
                   href={clientArea.href}
                   variant="ghost"
                   size="sm"
-                  magnetic={false}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-secondary"
@@ -123,13 +122,7 @@ export function Nav({
                 </Button>
               )}
               {hasCta && cta.href && (
-                <Button
-                  href={cta.href}
-                  variant="primary"
-                  size="sm"
-                  magnetic={false}
-                  className="nav-cta"
-                >
+                <Button href={cta.href} variant="primary" size="sm" className="nav-cta">
                   {cta.label}
                 </Button>
               )}
@@ -166,7 +159,6 @@ export function Nav({
               <Button
                 href={clientArea.href}
                 variant="ghost"
-                magnetic={false}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -174,7 +166,7 @@ export function Nav({
               </Button>
             )}
             {hasCta && cta.href && (
-              <Button href={cta.href} variant="primary" magnetic={false}>
+              <Button href={cta.href} variant="primary">
                 {cta.label}
               </Button>
             )}

@@ -29,6 +29,7 @@ export function PillarsBlock({
   white,
   compact,
   variant,
+  tom,
   items,
 }: PillarsBlockType) {
   if (!items || items.length === 0) return null
@@ -59,7 +60,11 @@ export function PillarsBlock({
   }
 
   return (
-    <Section light={!!light} white={!!white} className={tightTop === false ? '' : '!pt-0'}>
+    <Section
+      light={!!light}
+      white={!!white}
+      className={tom === 'gelo' ? 'sec-light valores-gelo' : tightTop === false ? '' : '!pt-0'}
+    >
       <Container>
         {header}
         {items.map((item) => (

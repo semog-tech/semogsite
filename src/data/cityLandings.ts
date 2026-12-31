@@ -26,20 +26,11 @@ export type CityLandingData = {
   cidadeNoFormulario: PropostaValues['cidade']
   uf: string
   ufFull: string
-  /**
-   * Gênero do nome do estado — Pernambuco e Pará no masculino, Paraíba no
-   * feminino. Alimenta `wholeState`; obrigatório de propósito, pra uma praça
-   * nova não entrar sem declarar a concordância.
-   */
-  ufGender: 'm' | 'f'
-  /**
-   * Se o nome do estado leva artigo: "o Pará", "a Paraíba", mas "Pernambuco"
-   * sem artigo ("todo Pernambuco", nunca "todo o Pernambuco"). Como o gênero,
-   * não é dedutível do nome, e é obrigatório pelo mesmo motivo.
-   */
-  ufComArtigo: boolean
-  /** Foto aérea em `public/cities/<slug-curto>.jpg`. */
+  /** Imagem de compartilhamento, em `public/cities/<slug-curto>.jpg`. */
   image: string
+  /** Imagens da página (`content/media.ts`): a abertura e uma rua de bairro. */
+  abertura: string
+  bairro: string
   /**
    * Título e descrição da SERP, escritos um a um — NÃO um template com o
    * topônimo trocado, que era o formato anterior (as quatro descrições eram a
@@ -67,9 +58,13 @@ export type CityLandingData = {
    */
   meta: { title: string; description: string }
   heroSubhead: string
-  /** Parágrafo único por cidade (SEO local + evita conteúdo quase-duplicado). */
+  /** Frase que acende ao rolar; o trecho em `<em>` sai em degradê. Datas da cronologia confirmada. */
+  frase: string
+  /** Título da seção de bairros e o fim dele, em degradê. */
+  bairrosTitulo: string
+  bairrosAccent: string
+  /** Texto único por cidade (SEO local). */
   localContext: string
-  coverageText: string
   neighborhoods: string[]
   unit: {
     address: string
@@ -105,23 +100,14 @@ export type CityLandingData = {
 type Gendered = { name: string; gender: 'm' | 'f' }
 
 /**
- * "todo o Grande Recife", "toda a Paraíba" — o quantificador concorda com o
- * gênero declarado, nunca com um artigo escrito à mão. O artigo estava fixo no
- * masculino no título da unidade ("todo o Paraíba", nas duas praças da PB) e no
- * feminino na pergunta do FAQ ("toda a Grande Recife", que ainda vai pro
- * JSON-LD de FAQPage) — dois lugares, o mesmo erro, agora uma regra só.
+ * "todo o Grande Recife", "toda a Grande Belém" — o quantificador concorda com o
+ * gênero declarado, nunca com um artigo escrito à mão. O artigo já esteve fixo
+ * no feminino na pergunta do FAQ ("toda a Grande Recife"), que ainda vai pro
+ * JSON-LD de FAQPage.
  */
-function whole(subject: Gendered, comArtigo = true): string {
+function whole(subject: Gendered): string {
   const todo = subject.gender === 'f' ? 'toda' : 'todo'
-  if (!comArtigo) return `${todo} ${subject.name}`
   return `${todo} ${subject.gender === 'f' ? 'a' : 'o'} ${subject.name}`
-}
-
-/** "todo Pernambuco", "toda a Paraíba", "todo o Pará" — pro título da unidade. */
-export function wholeState(
-  data: Pick<CityLandingData, 'ufFull' | 'ufGender' | 'ufComArtigo'>,
-): string {
-  return whole({ name: data.ufFull, gender: data.ufGender }, data.ufComArtigo)
 }
 
 const WHATSAPP = '551130034506'
@@ -161,20 +147,21 @@ export const CITY_LANDINGS: Record<string, CityLandingData> = {
     cidadeNoFormulario: 'Recife e região',
     uf: 'PE',
     ufFull: 'Pernambuco',
-    ufGender: 'm',
-    ufComArtigo: false,
     image: '/cities/recife.jpg',
+    abertura: 'recife-hora-azul.webp',
+    bairro: 'recife-bairro.webp',
     meta: {
       title: 'Administradora de Condomínios em Recife há 35 anos | Semog',
       description:
         'Desde 1991 no Recife, com unidade na Madalena e equipe de Boa Viagem a Casa Forte. Contas 100% digitais e proposta em até 24h úteis.',
     },
-    heroSubhead:
-      'Tecnologia, transparência e uma equipe local que cuida do seu patrimônio como se fosse dela.',
+    heroSubhead: 'Desde 1991, uma equipe daqui cuida do condomínio, do boleto à assembleia.',
+    frase:
+      'A Semog nasceu no Recife, em 1991. <em>A cidade cresceu para cima, e nós seguimos cuidando de quem mora nela.</em>',
+    bairrosTitulo: 'De Boa Viagem a Casa Forte.',
+    bairrosAccent: 'a Casa Forte.',
     localContext:
-      'Capital pernambucana e maior economia do Norte-Nordeste, o Recife concentra uma verticalização intensa — de Boa Viagem à orla, passando por Casa Forte, Graças e Espinheiro — onde a boa gestão condominial faz diferença real no valor do imóvel. É aqui que nascem os 35 anos da Semog: a unidade do Recife reúne financeiro e contábil próprios, suporte jurídico com escritório parceiro e a tecnologia que hoje atende todo o Nordeste e o Norte. Do prédio na praia ao condomínio de bairro, a administração é conduzida por quem conhece o mercado imobiliário do Recife de perto.',
-    coverageText:
-      'Da Região Metropolitana do Recife ao interior de Pernambuco, sua gestão é local de ponta a ponta. Presença especialmente forte em:',
+      'A unidade fica na Madalena, com financeiro e contábil próprios. Atendemos do prédio na praia ao condomínio de bairro, no Grande Recife e em todo Pernambuco.',
     neighborhoods: [
       'Boa Viagem',
       'Casa Forte',
@@ -223,20 +210,21 @@ export const CITY_LANDINGS: Record<string, CityLandingData> = {
     cidadeNoFormulario: 'João Pessoa e região',
     uf: 'PB',
     ufFull: 'Paraíba',
-    ufGender: 'f',
-    ufComArtigo: true,
     image: '/cities/joao-pessoa.jpg',
+    abertura: 'joao-pessoa-hora-azul-larga.webp',
+    bairro: 'joao-pessoa-bairro.webp',
     meta: {
       title: 'Administradora de Condomínios em João Pessoa | G20 · Semog',
       description:
         'Unidade em Manaíra, contas 100% digitais e assembleia online para quem mora fora. 5º no G20 Condo da Superlógica. Proposta em até 24h úteis.',
     },
-    heroSubhead:
-      'Gestão local, prestação de contas 100% digital e uma equipe que trata o seu condomínio como se fosse o dela.',
+    heroSubhead: 'Uma equipe em Manaíra para cuidar do condomínio, do boleto à assembleia.',
+    frase:
+      'Desde 2004 em João Pessoa. <em>Com gente que conhece a orla, os bairros e a pressa de quem precisa de resposta.</em>',
+    bairrosTitulo: 'Do Bessa ao Altiplano.',
+    bairrosAccent: 'ao Altiplano.',
     localContext:
-      'Uma das capitais que mais crescem no Nordeste, João Pessoa vive um forte adensamento no litoral — Manaíra, Cabo Branco, Tambaú e Bessa — com condomínios cada vez mais verticais e exigentes em gestão. A Semog leva à Paraíba a mesma estrutura que a tornou líder no Recife: prestação de contas 100% digital, aplicativo para moradores e uma equipe pessoense que resolve perto de você. Seja na orla ou em bairros em expansão como Altiplano e Bancários, o seu condomínio conta com gestão local de ponta a ponta.',
-    coverageText:
-      'De Manaíra ao Bessa, do litoral ao interior da Paraíba, sua gestão é local e próxima. Presença especialmente forte em:',
+      'A unidade fica em Manaíra. Atendemos dos prédios da orla aos condomínios do Altiplano e dos Bancários, em João Pessoa e em toda a Paraíba.',
     neighborhoods: [
       'Manaíra',
       'Tambaú',
@@ -285,20 +273,21 @@ export const CITY_LANDINGS: Record<string, CityLandingData> = {
     cidadeNoFormulario: 'Campina Grande e região',
     uf: 'PB',
     ufFull: 'Paraíba',
-    ufGender: 'f',
-    ufComArtigo: true,
     image: '/cities/campina-grande.jpg',
+    abertura: 'campina-grande-hora-azul-larga.webp',
+    bairro: 'campina-grande-bairro.webp',
     meta: {
       title: 'Administradora de Condomínios em Campina Grande | Semog',
       description:
         'Unidade no Catolé, equipe campinense e prestação de contas 100% digital, do Alto Branco ao Mirante. Proposta em até 24h úteis.',
     },
-    heroSubhead:
-      'A gestão condominial da Rainha da Borborema com tecnologia própria, transparência e equipe local.',
+    heroSubhead: 'Uma equipe no Catolé para cuidar do condomínio, do boleto à assembleia.',
+    frase:
+      'Campina Grande ganhou a sua Semog em 2025. <em>Chegamos com 35 anos de estrada, equipe da cidade e um sistema que é só nosso.</em>',
+    bairrosTitulo: 'Do Catolé ao Alto Branco.',
+    bairrosAccent: 'ao Alto Branco.',
     localContext:
-      'Rainha da Borborema e principal polo tecnológico e universitário do interior nordestino, Campina Grande combina tradição e inovação — e o mesmo vale para a gestão de condomínios. Do Catolé ao Mirante e ao Alto Branco, o mercado condominial cresce junto com a cidade, e a Semog atende com tecnologia própria e um atendimento próximo, no jeito campinense. Aqui você tem a estrutura de uma administradora líder do Norte e Nordeste sem abrir mão da proximidade que o interior valoriza.',
-    coverageText:
-      'Do Catolé ao Centro, em toda Campina Grande e no agreste paraibano, sua gestão é local e próxima. Presença especialmente forte em:',
+      'A unidade fica no Catolé. Atendemos toda Campina Grande e o agreste paraibano, com a proximidade de quem está na mesma cidade.',
     neighborhoods: [
       'Catolé',
       'Mirante',
@@ -328,20 +317,21 @@ export const CITY_LANDINGS: Record<string, CityLandingData> = {
     cidadeNoFormulario: 'Belém e região',
     uf: 'PA',
     ufFull: 'Pará',
-    ufGender: 'm',
-    ufComArtigo: true,
     image: '/cities/belem.jpg',
+    abertura: 'belem-hora-azul-larga.webp',
+    bairro: 'belem-bairro.webp',
     meta: {
       title: 'Administradora de Condomínios em Belém | Semog, 35 anos',
       description:
         'Unidade na Cremação e equipe paraense, com os 35 anos e +650 condomínios da Semog. Contas 100% digitais e proposta em até 24h úteis.',
     },
-    heroSubhead:
-      'A força de uma administradora líder do Norte e Nordeste, agora no coração da Amazônia: tecnologia, transparência e equipe local.',
+    heroSubhead: 'Uma equipe na Cremação para cuidar do condomínio, do boleto à assembleia.',
+    frase:
+      'Em Belém desde 2019. <em>Com equipe paraense e a estrutura de quem administra condomínios há 35 anos.</em>',
+    bairrosTitulo: 'Do Umarizal a Nazaré.',
+    bairrosAccent: 'a Nazaré.',
     localContext:
-      'No coração da Amazônia, Belém une o charme histórico da Cidade Velha e do Ver-o-Peso à verticalização acelerada de Umarizal, Nazaré e Batista Campos. Levar uma gestão condominial moderna à capital paraense é a missão da Semog no Norte: tecnologia que ainda era rara por aqui, prestação de contas transparente e uma equipe local que entende as particularidades do clima e do mercado amazônico. Do edifício histórico ao lançamento de alto padrão, seu condomínio ganha a estrutura de uma administradora com 35 anos de mercado e mais de 650 condomínios.',
-    coverageText:
-      'De Nazaré a Umarizal, em toda Belém e Região Metropolitana, sua gestão é local e próxima. Presença especialmente forte em:',
+      'A unidade fica na Cremação. Atendemos do edifício antigo ao recém-entregue, em Belém, na região metropolitana e em todo o Pará.',
     neighborhoods: [
       'Umarizal',
       'Nazaré',

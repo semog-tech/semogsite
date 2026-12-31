@@ -68,7 +68,7 @@ export function GaranteBlock({
               {text && <p>{text}</p>}
               {cta?.label && cta?.href && (
                 <div className="mt-[1.8rem]">
-                  <Button href={cta.href} variant="primary" withArrow magnetic>
+                  <Button href={cta.href} variant="primary" withArrow>
                     {cta.label}
                   </Button>
                 </div>
@@ -119,7 +119,7 @@ export function GaranteBlock({
             <div className="row">
               {cta?.label && cta?.href && (
                 <Reveal delay={0.1}>
-                  <Button href={cta.href} variant="white" size="lg" withArrow magnetic>
+                  <Button href={cta.href} variant="white" size="lg" withArrow>
                     {cta.label}
                   </Button>
                 </Reveal>

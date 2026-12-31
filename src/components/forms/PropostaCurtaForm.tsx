@@ -24,7 +24,7 @@ type Status = 'idle' | 'success' | 'error'
  * só nome, WhatsApp e condomínio (opcional), com a cidade da landing num hidden.
  *
  * Visual e comportamento do `PropostaForm` compacto (mesmo `Field`, `PhoneField`,
- * `Button`, Turnstile escuro, aviso de erro e `useEnvioVisivelNoErro`), para a
+ * `Button`, Turnstile claro, aviso de erro e `useEnvioVisivelNoErro`), para a
  * diferença medida ser só o número de campos. O envio é o da proposta curta da
  * triagem (`submitPropostaRapida` + `propostaRapidaSchema`): mesmo rate limit,
  * Turnstile, deduplicação por telefone, gravação como `form = 'proposta'`,
@@ -134,9 +134,9 @@ export function PropostaCurtaForm({ cidade }: { cidade: PropostaRapidaValues['ci
         error={errors.nomeCondominio?.message}
         {...register('nomeCondominio')}
       />
-      <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+      <Turnstile key={turnstileKey} onToken={setToken} theme="light" className="min-h-[65px]" />
       {status === 'error' && message && (
-        <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
+        <p role="alert" className="m-0 text-[0.9rem] text-[#b42339]">
           {message}
         </p>
       )}

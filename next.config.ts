@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
         // recusa o caminho e a página inteira quebra em runtime.
         pathname: '/media/experience/**',
       },
+      {
+        // Foto da equipe (página A Semog).
+        pathname: '/media/equipe/**',
+      },
+      {
+        // Fotos das cidades (home e A Semog).
+        pathname: '/media/cidades/**',
+      },
     ],
     remotePatterns: [
       {

@@ -5,7 +5,6 @@ import { Eyebrow } from '@/components/ui/Eyebrow'
 import { GradientText } from '@/components/ui/GradientText'
 import { Section } from '@/components/ui/Section'
 import { Counter } from '@/motion/Counter'
-import { Magnetic } from '@/motion/Magnetic'
 import { Parallax } from '@/motion/Parallax'
 import { Reveal, Stagger } from '@/motion/reveal'
 import { SplitHeadline } from '@/motion/SplitHeadline'
@@ -337,15 +336,6 @@ export default function StyleguidePage() {
               Cada palavra deste parágrafo começa esmaecida e ganha opacidade total conforme a seção
               entra na tela — role a página para ver o efeito.
             </Words>
-          </div>
-
-          <div className="mb-14">
-            <p className={kicker}>Magnetic — aproxime o cursor do botão</p>
-            <Magnetic className="inline-block">
-              <Button size="lg" variant="primary" withArrow>
-                Fale conosco
-              </Button>
-            </Magnetic>
           </div>
 
           <div>

@@ -31,7 +31,7 @@ const GRADIENT_OVERLAY =
  * embaixo pra manter headline/tagbox legíveis (o conteúdo é `justify-end`).
  */
 const VIDEO_SEQUENCE_OVERLAY =
-  'linear-gradient(180deg, rgba(5,8,26,0.30) 0%, rgba(5,8,26,0.24) 42%, rgba(5,8,26,0.74) 100%)'
+  'linear-gradient(180deg, rgba(5,8,26,0.42) 0%, rgba(5,8,26,0.12) 34%, rgba(5,8,26,0.5) 66%, rgba(10,16,46,1) 100%)'
 
 /**
  * Faixa de prova no rodapé do hero. Renderiza como o último item do wrapper
@@ -86,18 +86,22 @@ function ProofBar({ items }: { items: NonNullable<HeroBlockType['proofItems']> }
 }
 
 /**
- * Clipes drone das unidades para `background: 'videoSequence'`, servidos
- * de `public/hero/`. Ordem = Recife primeiro, depois as demais cidades.
+ * Imagens reais das cidades para `background: 'videoSequence'`, servidas de
+ * `public/hero/`. Recife e Belém: Romerito Pontes (Pexels 39170241 e 40889187);
+ * João Pessoa: BANDEIRADRONES (Pixabay 356636); Campina Grande: a foto CC BY de
+ * `content/creditos.ts`, com água, nuvens e câmera em movimento: não há
+ * vídeo livre da cidade. Os
+ * `/hero/<cidade>.mp4` sem prefixo são das landings (`CityLanding`).
  */
 const HERO_SEQUENCE = [
-  '/hero/recife.mp4',
-  '/hero/joao-pessoa.mp4',
-  '/hero/campina-grande.mp4',
-  '/hero/belem.mp4',
+  '/hero/home-recife.mp4',
+  '/hero/home-joao-pessoa.mp4',
+  '/hero/home-campina-grande.mp4',
+  '/hero/home-belem.mp4',
 ]
 
-/** Primeiro frame de `recife.mp4`, para o hero não abrir preto. */
-const HERO_POSTER = '/hero/poster.webp'
+/** Primeiro frame de `home-recife.mp4`, para o hero não abrir preto. */
+const HERO_POSTER = '/hero/home-poster.webp'
 
 /**
  * Fiel a `.hero`/`.hero-video`/`.hero-layout` de `_reference/index.html`:
@@ -245,7 +249,7 @@ export function HeroBlock({
 
   return (
     <Section
-      className={`overflow-hidden !py-0 bg-navy-950 ${hasPriceChip ? 'g-hero' : ''}`}
+      className={`overflow-hidden !py-0 bg-navy-950 ${hasPriceChip ? 'g-hero' : ''} ${isVideoSequence ? 'abertura' : ''}`}
       style={
         isPageHero
           ? { minHeight, ...(hasPosterImage ? {} : { background: gradient }) }
