@@ -117,8 +117,9 @@ const footer: FooterConfig = {
         { label: 'Soluções', href: '/solucoes' },
         { label: 'Incorporadoras', href: '/incorporadoras' },
         { label: 'Blog', href: '/blog' },
-        // O Semog Experience 26 (26/09/2026) já passou: o link saiu daqui e a
-        // entrada saiu do sitemap. A página `/experience` continua no ar.
+        // O Semog Experience 26 (26/09/2026) já passou: `/experience` saiu do sitemap e só
+        // é alcançada por aqui.
+        { label: 'Eventos', href: '/eventos' },
         { label: 'Contato', href: '/contato' },
       ],
     },
@@ -126,11 +127,9 @@ const footer: FooterConfig = {
       title: 'Soluções',
       links: [
         { label: 'Administração de condomínios', href: '/administracao-de-condominios' },
-        { label: 'Semog Garante', href: '/garante' },
         { label: 'Prestação de contas', href: '/prestacao-de-contas-condominio' },
         { label: 'Aplicativo', href: '/solucoes#aplicativo' },
         { label: 'Semog One', href: '/software-de-gestao-condominial' },
-        { label: 'Benefícios', href: '/solucoes#beneficios' },
       ],
     },
     {
@@ -205,7 +204,7 @@ const company: CompanyConfig = {
 export const site: SiteConfig = {
   defaultTitle: 'Semog | Administradora de Condomínios líder do Norte e Nordeste há 35 anos',
   defaultDescription:
-    'Administradora de condomínios em Recife, João Pessoa, Campina Grande e Belém. 650 condomínios, 70 mil clientes, prestação de contas 100% digital e inadimplência zero com o Semog Garante.',
+    'Administradora de condomínios em Recife, João Pessoa, Campina Grande e Belém. 650 condomínios, 70 mil clientes, prestação de contas 100% digital e atendimento de quem conhece a cidade.',
   ogImage: null,
   social: {},
   header,

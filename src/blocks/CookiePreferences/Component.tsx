@@ -56,22 +56,22 @@ export function CookiePreferencesBlock({ title, description }: CookiePreferences
   const pendente = analytics !== consent.analytics || marketing !== consent.marketing
 
   return (
-    <section className="legal-body" id="cookies">
+    <section className="legal-body legal-cookies sec-light" id="cookies">
       <Container>
         <div className="wrap">
           <h2>{title ?? 'Suas preferências de cookies'}</h2>
           {description ? <p>{description}</p> : null}
 
-          <div className="mt-6 space-y-3 rounded-card border border-line bg-navy-900/60 p-5">
+          <div className="mt-6 space-y-3 rounded-card bg-white p-6">
             <ToggleRow
               label="Cookies necessários"
-              description="Sempre ativos — essenciais para o funcionamento do site."
+              description="Sempre ativos, porque o site depende deles para funcionar."
               checked
               disabled
             />
             <ToggleRow
               label="Cookies de análise"
-              description="Ajudam a entender como o site é usado, de forma agregada."
+              description="Ajudam a entender como o site é usado, com números e gravações da navegação."
               checked={analytics}
               onChange={(v) => {
                 setAnalytics(v)
@@ -100,12 +100,12 @@ export function CookiePreferencesBlock({ title, description }: CookiePreferences
               */}
               <p aria-live="polite" className="m-0 text-[0.84rem] text-fg-3">
                 {pendente
-                  ? 'Você mudou algo — clique em "Salvar preferências" para aplicar.'
+                  ? 'Você mudou algo. Clique em "Salvar preferências" para aplicar.'
                   : salvo
                     ? 'Preferências salvas. Elas valem a partir de agora e ficam guardadas neste navegador.'
                     : decided
                       ? 'Estas são as preferências que você já salvou neste navegador.'
-                      : 'Você ainda não alterou nada — estas são as configurações padrão do site.'}
+                      : 'Você ainda não alterou nada. Estas são as configurações padrão do site.'}
               </p>
             </div>
           </div>

@@ -1,8 +1,12 @@
+import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { Destaque } from '@/components/ui/Destaque'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { GradientText } from '@/components/ui/GradientText'
 import { Section } from '@/components/ui/Section'
+import { AoVer } from '@/motion/AoVer'
+import { Janelas } from '@/motion/Janelas'
 import { Reveal, Stagger } from '@/motion/reveal'
 import type { ReconhecimentoBlock as ReconhecimentoBlockType } from '@/types/blocks'
 
@@ -40,8 +44,44 @@ export function ReconhecimentoBlock({
   text,
   history,
   cta,
+  image,
+  position,
+  passagem,
 }: ReconhecimentoBlockType) {
   const accented = titleAccent && title.endsWith(titleAccent)
+  const foto = image && typeof image === 'object' ? image : undefined
+
+  if (foto) {
+    return (
+      <Section className="rec-foto">
+        <Container className="rec-grade">
+          <div>
+            {position && (
+              <AoVer as="p" className="rec-posicao">
+                <span aria-hidden="true">{position}</span>
+              </AoVer>
+            )}
+            <Reveal as="h2" delay={0.06} className="m-0 text-h2">
+              <Destaque texto={title} trecho={titleAccent} />
+            </Reveal>
+            <Reveal as="p" delay={0.12} className="mt-5 mb-7 max-w-[46ch] text-fg-2">
+              {text}
+            </Reveal>
+            {cta?.label && cta?.href && (
+              <Button href={cta.href} variant="ghost" withArrow>
+                {cta.label}
+              </Button>
+            )}
+          </div>
+          <AoVer className="rec-img">
+            <ImageMedia resource={foto} fill sizes="(min-width: 1024px) 58vw, 100vw" />
+          </AoVer>
+        </Container>
+        {passagem && <Janelas cor={passagem} className="jan-passagem" />}
+      </Section>
+    )
+  }
+
   return (
     <Section className="!py-[clamp(3rem,6.5vw,5rem)] border-y border-line bg-[image:var(--grad-band)]">
       {/* Três filhos diretos do grid, e não "coluna de texto + coluna de

@@ -1,3 +1,4 @@
+import { HistoriaBlock } from '@/blocks/Historia/Component'
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
@@ -37,8 +38,10 @@ function TlCard({ item }: { item: Item }) {
  * fixa que ficava nesta linha ("8 cartões datados") envelheceu no primeiro
  * marco novo que a Semog acrescentou.
  */
-export function TimelineBlock({ eyebrow, title, text, items }: TimelineBlockType) {
+export function TimelineBlock(bloco: TimelineBlockType) {
+  const { eyebrow, title, text, items, variant } = bloco
   if (!items || items.length === 0) return null
+  if (variant === 'palco') return <HistoriaBlock {...bloco} />
 
   return (
     <TimelinePinned

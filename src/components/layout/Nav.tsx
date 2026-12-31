@@ -21,7 +21,9 @@ type ClientArea = { label?: string | null; href?: string | null }
  *    em theme.css, só faltava o Nav marcar o link ativo.
  *
  * A pílula usa o material `liquid-glass` real do reference (semog.css:204-232),
- * não o `backdrop-blur-md` aproximado. Estrutura/CSS em src/styles/theme.css.
+ * não o `backdrop-blur-md` aproximado. Estrutura/CSS em src/styles/theme.css; a
+ * curvatura do fundo nas bordas vem de `public/vidro.js` (`data-vidro`).
+ * As apresentações (`presentations/template.html`) repetem este menu em HTML puro.
  *
  * `clientArea` é o botão secundário "Área do cliente" (global `header`,
  * `src/globals/Header.ts`), renderizado ao lado do `cta` primário — `.nav-actions`
@@ -91,7 +93,7 @@ export function Nav({
           .filter(Boolean)
           .join(' ')}
       >
-        <div className="nav-inner liquid-glass">
+        <div className="nav-inner liquid-glass" data-vidro>
           <a href="/" className="nav-logo" aria-label="Semog, página inicial">
             {/* biome-ignore lint/performance/noImgElement: sem next/image (localPatterns não cobre /public fora de /api/media) */}
             <img src={logoSrc} alt="Semog" width={140} height={22} />
@@ -114,7 +116,6 @@ export function Nav({
                   href={clientArea.href}
                   variant="ghost"
                   size="sm"
-                  magnetic={false}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-secondary"
@@ -123,13 +124,7 @@ export function Nav({
                 </Button>
               )}
               {hasCta && cta.href && (
-                <Button
-                  href={cta.href}
-                  variant="primary"
-                  size="sm"
-                  magnetic={false}
-                  className="nav-cta"
-                >
+                <Button href={cta.href} variant="primary" size="sm" className="nav-cta">
                   {cta.label}
                 </Button>
               )}
@@ -166,7 +161,6 @@ export function Nav({
               <Button
                 href={clientArea.href}
                 variant="ghost"
-                magnetic={false}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -174,7 +168,7 @@ export function Nav({
               </Button>
             )}
             {hasCta && cta.href && (
-              <Button href={cta.href} variant="primary" magnetic={false}>
+              <Button href={cta.href} variant="primary">
                 {cta.label}
               </Button>
             )}

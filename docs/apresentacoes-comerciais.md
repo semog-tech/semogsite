@@ -12,25 +12,36 @@ na produção ou em preview durante QA:** o preview pode usar banco e e-mail rea
 
 ## Fonte e reprodução
 
-A arte aprovada veio de `semogapp/docs/apresentacoes-comerciais/site/` em 15/12/2026.
-`presentations/template.html` é a base única versionada. `pnpm presentations:build`
-gera as duas entradas em `public/apresentacoes-comerciais/`; `pnpm presentations:check`
-confere se as saídas correspondem ao template. `pnpm dev` e `pnpm build` geram antes de iniciar.
-Os ajustes de integração limitam-se a URLs, navegação entre públicos, metadados e público
-inicial no HTML. Saira/Inter, logo literal, cenas e movimentos da fonte são preservados.
+`presentations/template.html` é a base única das duas páginas. `pnpm presentations:build`
+gera as entradas em `public/apresentacoes-comerciais/`; `pnpm presentations:check` confere se
+as saídas correspondem ao template. `pnpm dev` e `pnpm build` geram antes de iniciar.
 
-A pasta pública permite somente dois HTML, `site.css`, `site.js`, `cenas.js`, dois PDFs,
-seis WOFF2 utilizados e as respectivas licenças. Template, gerador, pesquisas, arquivos
-internos, fontes de desenho e rascunhos não são publicados. Não copiar diretórios inteiros
-sem conferir essa lista. Fontes e PDFs mantêm URLs estáveis e revalidação, sem cache imutável.
+Desde 30/12/2026 elas usam a identidade do site (Clash Display, Satoshi, navy e gelo) e as
+imagens de cidade de `public/media/cidades`, geradas com IA e avisadas no rodapé. Os desenhos e
+as cenas vêm da versão de 15/12/2026 (`cenas.js`). O Semog Garante saiu.
+
+O menu é o do site, copiado no template; `tests/int/apresentacoes-menu.int.spec.ts` falha se os
+links divergirem de `content/site.ts`. O efeito de vidro do menu vem de `/vidro.js`, o mesmo arquivo
+que o site carrega. A escolha de público fica na capa.
+
+A pasta pública permite somente dois HTML, `site.css`, `site.js`, `cenas.js`, dois PDFs e cinco
+WOFF2, cópias de `src/fonts/files`. Fontes e PDFs mantêm URLs estáveis e revalidação, sem cache
+imutável.
+
+## PDFs
+
+`pnpm presentations:pdf` gera os dois arquivos a partir de `presentations/pdf/` (um `deck-*.mjs`
+por público, `base.css` e as peças em `arte-site/`). Usa o Chrome da máquina, não roda na CI, e
+para se algum texto sair da página ou cobrir outro. Com `PROVA=<pasta>` grava uma imagem por
+página. Ao mudar um texto na página online, confira se o PDF diz o mesmo.
 
 ## Rotas, headers e indexação
 
 `public/_redirects` usa proxy 200 exato das URLs públicas para os HTMLs, pois o Worker
 usa `assets.html_handling: none`. `next.config.ts` tem rewrites equivalentes no Next.
 A CSP é exclusiva destas apresentações: scripts e fontes locais, SVG e estilos inline;
-sem tags, analytics, formulário próprio ou chamadas externas. O link de proposta navega
-para o formulário já existente.
+sem tags, analytics, formulário próprio ou chamadas externas. Os links de proposta levam a
+`/proposta` e a `/incorporadoras#proposta`.
 
 Cada HTML tem título, descrição, Open Graph textual e canonical do público correspondente.
 O sitemap inclui apenas as URLs públicas. Os HTMLs brutos apontam para a URL limpa por
@@ -61,13 +72,3 @@ localmente com banco/e-mail/CRM desativados pelo config de preview. A revisão i
 normal. Isso remove rotas, assets, metadados e sitemap em conjunto; não altera DNS, banco,
 cron, segredos nem configurações de cobrança. A coordenação guarda a versão Cloudflare
 anterior antes de publicar e confere as URLs reais depois do deploy.
-
-## PDFs aprovados em 15/12/2026
-
-A coordenação liberou os arquivos após revisão independente dos links e do rodapé.
-Hashes SHA256 das cópias públicas:
-
-- `semog-condominios.pdf`:
-  `3b04f61ea05b9fda5637e7d102687cfaab96a2d1e22971a947890d620d6f8bb9`
-- `semog-construtoras.pdf`:
-  `d359718f10aabef5a88737004a878683d5ba6fb276878b811998d099d1a353c3`

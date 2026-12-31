@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import type React from 'react'
 import { Analytics } from '@/components/analytics/Analytics'
 import { AttributionTracker } from '@/components/analytics/AttributionTracker'
@@ -33,10 +34,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
   const { children } = props
 
   return (
-    // `suppressHydrationWarning`: o script do teste A/B das landings de cidade
-    // marca `data-form-ab` neste elemento antes da hidratação (ver
-    // `@/lib/testeFormulario`). Vale só para os atributos do próprio <html>.
-    <html className={`${clash.variable} ${satoshi.variable}`} lang="pt-BR" suppressHydrationWarning>
+    <html className={`${clash.variable} ${satoshi.variable}`} lang="pt-BR">
       <body>
         <a href="#conteudo" className="skip-link">
           Pular para o conteúdo
@@ -50,6 +48,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
           <LeadClickTracker />
           <LenisProvider>
             <HeaderServer />
+            <Script src="/vidro.js" strategy="lazyOnload" />
             <main id="conteudo">{children}</main>
             <FooterServer />
           </LenisProvider>

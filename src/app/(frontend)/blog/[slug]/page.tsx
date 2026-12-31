@@ -1,14 +1,16 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import type { ReactNode } from 'react'
+import { Capa, temFotoDeCidade } from '@/components/blog/Capa'
+import { Cartao, paraCartao } from '@/components/blog/Cartao'
+import { Indice } from '@/components/blog/Indice'
 import { PostImage } from '@/components/blog/PostImage'
 import { PostVideo } from '@/components/blog/PostVideo'
-import { ReadingProgress } from '@/components/blog/ReadingProgress'
-import { ImageMedia } from '@/components/Media/ImageMedia'
 import { StaticMdx } from '@/components/StaticMdx'
 import { Container } from '@/components/ui/Container'
 import { Section } from '@/components/ui/Section'
-import type { PostData } from '@/lib/blog'
+import { ancora, subtitulos } from '@/lib/ancoras'
 import { getPostBySlug, getRelatedPosts, getSiteSettings } from '@/lib/content'
 import { buildMetadata, getPostJsonLd } from '@/lib/seo'
 
@@ -26,7 +28,11 @@ export const revalidate = 3600
  * casos (o `![]()` do markdown não rende `<figure>`/`<figcaption>` nem passa
  * pelo `next/image`); título, lista e citação não são.
  */
-const MDX_COMPONENTS = { PostVideo, PostImage }
+function Subtitulo({ children }: { children?: ReactNode }) {
+  return <h2 id={typeof children === 'string' ? ancora(children) : undefined}>{children}</h2>
+}
+
+const MDX_COMPONENTS = { PostVideo, PostImage, h2: Subtitulo }
 
 export async function generateMetadata({
   params,
@@ -83,20 +89,16 @@ const CheckIcon = () => (
   </svg>
 )
 
-function relatedMeta(post: PostData): string | null {
-  if (post.readingTime) return `Equipe Semog · ${post.readingTime} min`
-  return formatDate(post.date)
-}
+const Seta = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
 
 /**
- * Página do artigo `/blog/[slug]` — layout editorial "flagship" (fora do
- * `_reference`, que só tem a listagem): barra de progresso de leitura, chip
- * de categoria, título/dek, meta (Equipe Semog · data · tempo), hero,
- * corpo em MDX (`.article-body` estiliza por tag — `p`/`h2`/`ul`/`a`/
- * `blockquote` — os mesmos seletores que já valiam pro lexical do Payload,
- * ver `RichText/Component.tsx`), caixa "Em resumo" (`post.keyTakeaways`),
- * CTA de proposta e "Continue lendo" (`getRelatedPosts`, mesma categoria com
- * fallback a recentes — agora por `category`/slug, sem id numérico).
+ * Página do artigo: abertura escura com a capa, resumo antes do texto
+ * (`post.keyTakeaways`), corpo em MDX com o índice ao lado, convite e
+ * "Continue lendo" (`getRelatedPosts`, mesma categoria e depois recentes).
  */
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
@@ -107,6 +109,8 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   const takeaways = post.keyTakeaways ?? []
   const related = await getRelatedPosts(post.category, post.slug, 3)
   const jsonLd = getPostJsonLd(post)
+  const capaIlustrada = temFotoDeCidade(post.slug)
+  const incorporadora = post.category === 'incorporadoras'
 
   return (
     <>
@@ -115,143 +119,105 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD serializado por nós, a partir do frontmatter do post
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <ReadingProgress />
-      <Section light>
+      <header className="artigo-abre">
         <Container>
-          <Link href="/blog" className="article-back">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            Voltar para o Blog
-          </Link>
-
-          <header className="article-head">
-            {post.categoryTitle && <span className="article-cat">{post.categoryTitle}</span>}
-            <h1>{post.title}</h1>
-            {post.excerpt && <p className="article-dek">{post.excerpt}</p>}
-            <div className="article-meta">
-              <span className="article-avatar" aria-hidden="true">
-                S
-              </span>
-              <span className="article-who">Equipe Semog</span>
-              {date && (
-                <>
-                  <span className="article-dot" aria-hidden="true" />
-                  <span>{date}</span>
-                </>
-              )}
-              {post.readingTime ? (
-                <>
-                  <span className="article-dot" aria-hidden="true" />
-                  <span>{post.readingTime} min de leitura</span>
-                </>
-              ) : null}
+          <div className="artigo-abre-grade">
+            <div>
+              <Link href="/blog" className="article-back">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  aria-hidden="true"
+                >
+                  <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                Blog
+              </Link>
+              <h1>{post.title}</h1>
+              <p className="article-meta">
+                {[
+                  post.categoryTitle,
+                  date,
+                  post.readingTime && `${post.readingTime} min de leitura`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
             </div>
-          </header>
-
-          {post.heroImage && (
-            <figure className="article-hero">
-              <ImageMedia
-                resource={post.heroImage}
-                fill
-                priority
-                // Disputa o LCP do artigo com o `<h1>` e vence no DESKTOP.
-                // Quem decide é a LARGURA DA TELA, não a velocidade da rede:
-                // medido em 11/09/2026, o vencedor é o mesmo com e sem
-                // limitação de banda — a rede só muda o relógio (desktop, a
-                // imagem: 104 ms à vontade, 3,2 s limitado; celular, o `<h1>`:
-                // 144 ms e 3,8 s).
-                //
-                // O motivo é a dobra. Em qualquer largura o hero nasce abaixo
-                // dela, e o LCP só conta a parte visível: num desktop de
-                // 1440×900 sobra uma faixa larga (198 mil px² contra 50 mil do
-                // título pintado), enquanto num celular de 390 px a mesma faixa
-                // é estreita (36 mil px²) e perde para o título. Otimizar rede
-                // não muda esse resultado. Ver a doc do prop em `ImageMedia`.
-                fetchPriority="high"
-                sizes="(min-width: 1120px) 1120px, 100vw"
-              />
-            </figure>
-          )}
-
-          <div className="article-body">
-            <StaticMdx source={post.body} components={MDX_COMPONENTS} />
+            <Capa
+              slug={post.slug}
+              imagem={post.heroImage}
+              sizes="(min-width: 1000px) 46vw, 100vw"
+              prioridade
+            />
           </div>
+        </Container>
+      </header>
 
-          {takeaways.length > 0 && (
-            <aside className="article-resumo">
-              <h2>Em resumo</h2>
-              <ul>
-                {takeaways.map((point) => (
-                  <li key={point}>
-                    <CheckIcon />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          )}
-
-          <div className="article-cta">
-            <div className="article-cta__text">
-              <h2>Quer uma proposta para o seu condomínio?</h2>
-              <p>Um consultor da Semog monta o diagnóstico com você — sem compromisso.</p>
+      <Section light className="artigo-texto">
+        <Container>
+          <div className="artigo-colunas">
+            <Indice itens={subtitulos(post.body)} />
+            <div className="artigo-corpo">
+              {takeaways.length > 0 && (
+                <aside className="article-resumo">
+                  <h2>Em resumo</h2>
+                  <ul>
+                    {takeaways.map((point) => (
+                      <li key={point}>
+                        <CheckIcon />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </aside>
+              )}
+              <div className="article-body">
+                <StaticMdx source={post.body} components={MDX_COMPONENTS} />
+              </div>
+              {capaIlustrada && (
+                <p className="artigo-credito">Imagem da capa ilustrativa, criada com IA.</p>
+              )}
             </div>
-            <Link href="/proposta" className="article-cta__btn">
-              Pedir proposta
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2.2}
-                aria-hidden="true"
-              >
-                <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
           </div>
         </Container>
       </Section>
 
+      <section className="artigo-convite">
+        <Container>
+          <h2>
+            {incorporadora
+              ? 'Tem lançamento no radar?'
+              : 'Quer uma proposta para o seu condomínio?'}
+          </h2>
+          <Link
+            href={incorporadora ? '/incorporadoras#proposta' : '/proposta'}
+            className="article-cta__btn"
+          >
+            {incorporadora ? 'Falar sobre o empreendimento' : 'Pedir proposta'}
+            <Seta />
+          </Link>
+        </Container>
+      </section>
+
       {related.length > 0 && (
-        <Section light className="!pt-0">
+        <Section light className="artigo-mais">
           <Container>
             <div className="article-related-head">
               <h2 className="text-h2">Continue lendo</h2>
               <Link href="/blog" className="article-all">
-                Ver todos os artigos →
+                Ver todos os artigos
               </Link>
             </div>
-            <div className="posts">
-              {related.map((rp) => {
-                const meta = relatedMeta(rp)
-                return (
-                  <a key={rp.slug} href={`/blog/${rp.slug}`} className="post">
-                    <div className="pimg">
-                      {rp.heroImage && (
-                        <ImageMedia
-                          resource={rp.heroImage}
-                          fill
-                          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                        />
-                      )}
-                    </div>
-                    <div className="pbody">
-                      {rp.categoryTitle && <span className="cat">{rp.categoryTitle}</span>}
-                      <h3>{rp.title}</h3>
-                      {rp.excerpt && <p>{rp.excerpt}</p>}
-                      {meta && <span className="meta">{meta}</span>}
-                    </div>
-                  </a>
-                )
-              })}
-            </div>
+            <ul className="posts">
+              {related.map((outro) => (
+                <li key={outro.slug} data-colunas={related.length}>
+                  <Cartao post={paraCartao(outro)} />
+                </li>
+              ))}
+            </ul>
           </Container>
         </Section>
       )}

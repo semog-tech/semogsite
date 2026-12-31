@@ -16,7 +16,7 @@ export const FADE_MS = 1400
 export const PRELOAD_LEAD_S = 3
 
 /**
- * No mobile, um clipe só: o ciclo completo custa ~2,9 MB, o que é caro demais
+ * No mobile, um clipe só: o ciclo completo custa ~3,5 MB, o que é caro demais
  * em rede móvel para um fundo decorativo. O primeiro clipe é o do Recife.
  */
 export function sequenceFor(videos: string[], isMobile: boolean): string[] {

@@ -1,5 +1,8 @@
 import { PropostaForm } from '@/components/forms/PropostaForm'
+import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Container } from '@/components/ui/Container'
+import { Creditos } from '@/components/ui/Creditos'
+import { Destaque } from '@/components/ui/Destaque'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Reveal } from '@/motion/reveal'
 import type { PropostaBandBlock as PropostaBandBlockType } from '@/types/blocks'
@@ -58,9 +61,63 @@ export function PropostaBandBlock({
   phone,
   background,
   image,
+  variant,
+  titleAccent,
+  creditos,
+  tipo,
+  levar,
 }: PropostaBandBlockType) {
   const imageUrl = mediaUrl(image)
   const usaFoto = background === 'foto' && imageUrl
+
+  if (variant === 'final') {
+    return (
+      <section
+        className={image ? 'proposta-final' : 'proposta-final pf-aberta'}
+        aria-label="Solicitar proposta"
+      >
+        <Container>
+          <div className="pf-painel">
+            <div className="pf-diz">
+              {image && (
+                <div className="pf-foto" aria-hidden="true">
+                  <ImageMedia
+                    resource={typeof image === 'number' ? null : image}
+                    fill
+                    sizes="(max-width: 900px) 200vw, 1200px"
+                  />
+                </div>
+              )}
+              <h2>
+                <Destaque texto={title} trecho={titleAccent} variant={image ? 'ice' : 'brand'} />
+              </h2>
+              {text && <p>{text}</p>}
+              {levar && (
+                <div className="pf-levar">
+                  <h3>{levar.title}</h3>
+                  <ul>
+                    {levar.items.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              <div className="pf-canais">
+                {whatsapp?.href && (
+                  <a href={whatsapp.href}>{whatsapp.label ?? 'Falar no WhatsApp'}</a>
+                )}
+                {phone?.href && <a href={phone.href}>{phone.label ?? 'Falar por telefone'}</a>}
+              </div>
+            </div>
+            <div id="proposta" className="pf-form sec-light">
+              <PropostaForm compact withCityField temaTurnstile="light" tipo={tipo} />
+            </div>
+          </div>
+          {creditos && <Creditos itens={creditos} />}
+        </Container>
+      </section>
+    )
+  }
 
   return (
     <section

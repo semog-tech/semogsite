@@ -1,12 +1,7 @@
 import { Container } from '@/components/ui/Container'
 import type { LegalHeroBlock as LegalHeroBlockType } from '@/types/blocks'
 
-/**
- * Fiel a `.legal-hero` de `_reference/privacidade.html`/`termos.html` (ver
- * doc completa em `config.ts` e no CSS portado em `theme.css`): `h1` plano
- * (sem `Chars`) e `p.upd` plano (sem `Fade`) — a seção não tem NENHUMA
- * animação no ref, ao contrário do `Hero` genérico.
- */
+/** Abertura das páginas de Privacidade e Termos: título e data da última atualização. */
 export function LegalHeroBlock({ headline, updatedText }: LegalHeroBlockType) {
   return (
     <section className="legal-hero">

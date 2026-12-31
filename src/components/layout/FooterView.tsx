@@ -1,5 +1,3 @@
-'use client'
-import { usePathname } from 'next/navigation'
 import type { FooterConfig } from '@/../content/site'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -24,28 +22,11 @@ const AWARD_SEAL = 'G20 Condo Superlógica · 3º ciclo consecutivo'
 /** O post que conta o resultado — o selo é a porta de entrada pra ele. */
 const AWARD_HREF = '/blog/g20-superlogica-next-2026'
 
-const LEGAL_PATHS = new Set(['/privacidade', '/termos'])
-
 type Column = FooterConfig['columns'][number]
 type LegalLink = FooterConfig['legalLinks'][number]
 type FootCta = FooterConfig['footCta']
 
-/**
- * Ilha client só pra decidir a variante do rodapé pelo pathname — mesmo
- * padrão de `Nav.tsx` (`usePathname`). Os dados já vêm resolvidos (fetch +
- * fallback) de `FooterServer`, que continua Server Component; aqui só
- * escolhe entre o markup completo e o `.footer-bottom` isolado das páginas
- * legais, sem refazer nenhum fetch.
- *
- * Por que client e não um `params`/rota dedicada: o layout de
- * `(frontend)` é compartilhado por TODAS as rotas (a raiz de `[[...slug]]`),
- * então não recebe o slug da página — só o próprio segmento renderizado
- * sabe disso, e isso quebraria a árvore de layout se o footer tentasse
- * "ler" a rota do lado do servidor sem `headers()`/middleware (que tornaria
- * o site inteiro dinâmico, incompatível com a SSG de `generateStaticParams`
- * + `revalidate`). `usePathname()` resolve certo tanto no HTML estático
- * gerado por página quanto na hidratação, sem custo de fetch duplicado.
- */
+/** Rodapé único de todas as páginas; os dados chegam prontos de `FooterServer`. */
 export function FooterView({
   footCta,
   columns,
@@ -57,33 +38,6 @@ export function FooterView({
   legalLinks: LegalLink[]
   bottomText: string
 }) {
-  const pathname = usePathname()
-  const isLegal = LEGAL_PATHS.has(pathname)
-
-  // `/privacidade` e `/termos` do ref usam só o `.footer-bottom`, sem
-  // `.foot-cta`/`.footer-grid` — fiel a `_reference/privacidade.html:102-112`
-  // / `_reference/termos.html` (mesmo markup nas 2), inclusive o
-  // `border-top:0;padding-top:0;` inline que zera o hairline/padding que
-  // `.footer-bottom` normalmente herda de estar depois do `.footer-grid`.
-  if (isLegal) {
-    return (
-      <footer className="footer">
-        <Container>
-          <div className="footer-bottom" style={{ borderTop: 0, paddingTop: 0 }}>
-            <span>{bottomText}</span>
-            <nav className="legal" aria-label="Legal">
-              {legalLinks.map((link) => (
-                <a key={link.id ?? link.href} href={link.href}>
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-        </Container>
-      </footer>
-    )
-  }
-
   const cta = footCta?.cta
 
   return (
@@ -94,7 +48,7 @@ export function FooterView({
             {footCta?.slogan} <em>{footCta?.sloganEm}</em>
           </p>
           {cta?.label && cta?.href && (
-            <Button href={cta.href} variant="white" size="lg" withArrow magnetic>
+            <Button href={cta.href} variant="white" size="lg" withArrow>
               {cta.label}
             </Button>
           )}

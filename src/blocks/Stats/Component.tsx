@@ -6,6 +6,7 @@ import { Counter } from '@/motion/Counter'
 import { Stagger } from '@/motion/reveal'
 import type { StatsBlock as StatsBlockType } from '@/types/blocks'
 import { BrazilMap } from './BrazilMap'
+import { StatsMapa } from './Mapa'
 
 type StatItem = NonNullable<StatsBlockType['items']>[number]
 
@@ -51,7 +52,9 @@ function StatValue({ item, className }: { item: StatItem; className: string }) {
  *   onde a coluna estreita à esquerda + mapa à direita deixavam metade da
  *   seção vazia. `feature` segue disponível e inalterado para quem já usa.
  */
-export function StatsBlock({ eyebrow, title, items, variant }: StatsBlockType) {
+export function StatsBlock(bloco: StatsBlockType) {
+  const { eyebrow, title, items, variant } = bloco
+  if (variant === 'mapa') return <StatsMapa {...bloco} />
   if (!items || items.length === 0) return null
 
   const header = (eyebrow || title) && (

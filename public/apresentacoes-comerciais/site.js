@@ -29,8 +29,6 @@
     todos('[data-percurso]').forEach((el) => (el.hidden = el.dataset.percurso !== p))
     todos('[data-publico-btn]').forEach((b) => b.setAttribute('aria-current', b.dataset.publicoBtn === p ? 'page' : 'false'))
     todos('[data-pdf]').forEach((a) => { a.href = PDF[p][0]; a.setAttribute('download', PDF[p][1]) })
-    const logo = document.querySelector('.topo-logo')
-    if (logo) logo.setAttribute('href', '/para-' + p)
     S.publico = p
     document.dispatchEvent(new CustomEvent('publico', { detail: p }))
     medir()
@@ -49,25 +47,36 @@
     if (el) { if (mudou || inicial) el.scrollIntoView({ behavior: 'instant' }) } else if (!inicial) scrollTo({ top: 0, behavior: 'instant' })
     quadro()
   }
-  document.addEventListener('click', (e) => {
-    if (e.target.closest('.topo-logo')) {
-      // Voltar ao início sem trocar de público. Instantâneo: com rolagem suave o
-      // layout das cenas ainda mudava no caminho e a página parava fora do topo.
-      e.preventDefault()
-      history.replaceState(null, '', '/para-' + S.publico)
-      scrollTo({ top: 0, behavior: 'instant' })
-      return
-    }
-  })
+
+  // ---------- Menu do site ----------
+  const topo = document.querySelector('.nav')
+  const abre = document.querySelector('.nav-burger')
+  const menu = document.getElementById('menu-mobile')
+  function abrirMenu(aberto) {
+    topo.classList.toggle('is-menu-open', aberto)
+    menu.classList.toggle('is-open', aberto)
+    abre.setAttribute('aria-expanded', String(aberto))
+    abre.setAttribute('aria-label', aberto ? 'Fechar menu' : 'Abrir menu')
+    document.body.style.overflow = aberto ? 'hidden' : ''
+  }
+  abre.addEventListener('click', () => abrirMenu(abre.getAttribute('aria-expanded') !== 'true'))
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') abrirMenu(false) })
+  // Ao voltar pelo navegador a página pode vir da memória com o menu ainda aberto.
+  addEventListener('pageshow', () => abrirMenu(false))
+  const tingir = () => topo.classList.toggle('is-scrolled', scrollY > 24)
+  addEventListener('scroll', tingir, { passive: true })
+  tingir()
+
   addEventListener('hashchange', () => aplicarEndereco(false))
 
   // ---------- Cenas fixadas ----------
   const cenas = todos('.cena').map((sec) => {
-    const c = { sec, fixa: sec.querySelector('.cena-fixa'), n: +sec.dataset.passos, legs: todos('.legendas li', sec), pils: todos('[data-ir]', sec), passo: -9, topo: 0, alt: 0, solta: false }
+    const c = { sec, fixa: sec.querySelector('.cena-fixa'), n: +sec.dataset.passos, legs: todos('.legendas li', sec), passo: -9, topo: 0, alt: 0, solta: false }
     sec.style.setProperty('--passos', c.n)
     const nav = sec.querySelector('.passo-nav')
-    if (nav) { c.conta = document.createElement('span'); c.conta.className = 'passo-conta'; c.conta.setAttribute('aria-live', 'polite'); nav.append(c.conta) }
-    c.pils.forEach((b) => b.addEventListener('click', () => irPara(c, +b.dataset.ir)))
+    if (nav) { c.conta = document.createElement('span'); c.conta.className = 'passo-conta'; c.conta.setAttribute('aria-live', 'polite'); nav.querySelector('[data-avancar]').before(c.conta) }
+    const vo = sec.querySelector('[data-voltar]')
+    if (vo) vo.addEventListener('click', () => irPara(c, Math.max(c.passo - 1, 0)))
     const av = sec.querySelector('[data-avancar]')
     if (av) av.addEventListener('click', () => (c.passo < c.n - 1 ? irPara(c, Math.max(c.passo, -1) + 1) : scrollTo({ top: c.topo + c.alt - 40 })))
     return c
@@ -79,8 +88,9 @@
     const v = Math.max(p, 0)
     c.sec.dataset.passoAtivo = p
     c.legs.forEach((li, i) => li.classList.toggle('ativa', i === v))
-    c.pils.forEach((b, i) => (i === v ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')))
-    if (c.conta && c.pils[v]) c.conta.textContent = `${v + 1} de ${c.n} · ${c.pils[v].textContent}`
+    if (c.conta) c.conta.textContent = `${v + 1} de ${c.n}`
+    const vo = c.sec.querySelector('[data-voltar]')
+    if (vo) vo.disabled = v === 0
     c.sec.dispatchEvent(new CustomEvent('passo', { detail: { passo: p, solta: c.solta } }))
   }
   function avaliarCenas() {
@@ -97,22 +107,12 @@
 
   // ---------- Leitura contínua: a linha passa pelos nós dos cartões ----------
   const trilhas = todos('[data-trilha]').map((sec) => {
-    const t = { sec, corpo: sec.querySelector('.trilha-corpo'), svg: sec.querySelector('.fio'), cartoes: todos('.cartao', sec), conta: sec.querySelector('.conta'), pts: [], L: 0, feito: 0 }
+    const t = { sec, corpo: sec.querySelector('.trilha-corpo'), svg: sec.querySelector('.fio'), cartoes: todos('.cartao', sec), pts: [], L: 0, feito: 0 }
     t.fundo = t.svg.querySelector('.fio-fundo'); t.linha = t.svg.querySelector('.fio-feito'); t.ponta = t.svg.querySelector('.fio-ponta')
-    const lados = { esq: 0, dir: 0, meio: 0 }
-    t.cartoes.forEach((c) => lados[c.dataset.lado]++)
-    const nomes = Object.fromEntries(todos('[data-foco]', sec).map((b) => [b.dataset.foco, b.textContent.trim().toLowerCase()]))
-    function contar(foco) {
-      const total = t.cartoes.length
-      if (foco === 'tudo') t.conta.textContent = `${total} passos: ${lados.esq} do ${nomes.esq}, ${lados.dir} do ${nomes.dir}` + (lados.meio ? ` e ${lados.meio} em comum.` : '.')
-      else t.conta.textContent = `${lados[foco]} de ${total} passos no ${nomes[foco]}` + (lados.meio ? `, mais ${lados.meio} em comum.` : '.')
-    }
     todos('[data-foco]', sec).forEach((b) => b.addEventListener('click', () => {
       sec.dataset.focoAtivo = b.dataset.foco
       todos('[data-foco]', sec).forEach((o) => o.setAttribute('aria-pressed', String(o === b)))
-      contar(b.dataset.foco)
     }))
-    contar('tudo')
     sec.classList.add('com-fio')
     return t
   })
@@ -148,7 +148,7 @@
     }
   }
 
-  // ---------- Frase que acende, progresso, capítulo atual ----------
+  // ---------- Frase que acende, capítulo atual ----------
   const frases = todos('.acende').map((el) => {
     const palavras = el.textContent.trim().split(/\s+/)
     el.setAttribute('aria-label', palavras.join(' '))
@@ -166,7 +166,6 @@
       pals.forEach((s, i) => s.style.setProperty('--o', (0.16 + 0.84 * limita(p * (pals.length + 3) - i)).toFixed(2)))
     }
   }
-  const barra = document.querySelector('.progresso span')
   const atos = todos('[data-ato]')
   let atoAtual = null
   function capitulo() {
@@ -175,7 +174,6 @@
     const id = atual ? atual.id : S.publico
     if (id === atoAtual) return
     atoAtual = id
-    todos('.atos a').forEach((l) => (l.getAttribute('href') === '#' + id ? l.setAttribute('aria-current', 'true') : l.removeAttribute('aria-current')))
     // O endereço acompanha a leitura: recarregar volta ao mesmo público e capítulo.
     if (id && location.hash !== '#' + id) history.replaceState(null, '', '#' + id)
   }
@@ -184,8 +182,6 @@
   let pedido = false
   function quadro() {
     pedido = false
-    const max = document.documentElement.scrollHeight - innerHeight
-    if (barra) barra.style.setProperty('--p', max > 0 ? (scrollY / max).toFixed(4) : 0)
     acender(); avaliarCenas(); avaliarTrilhas(); capitulo()
   }
   const pedir = () => { if (!pedido) { pedido = true; requestAnimationFrame(quadro) } }

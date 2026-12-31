@@ -44,7 +44,6 @@ test.describe('footer (global content/site.ts)', () => {
     await expect(institucional.locator('a[href="/blog"]')).toContainText('Blog')
 
     const solucoes = grid.locator('div', { has: page.getByRole('heading', { name: 'Soluções' }) })
-    await expect(solucoes.locator('a[href="/garante"]')).toContainText('Semog Garante')
     await expect(solucoes.locator('a[href="/administracao-de-condominios"]')).toContainText(
       'Administração de condomínios',
     )

@@ -17,7 +17,6 @@ import { type PropostaInput, type PropostaValues, propostaSchema } from '@/lib/f
 import type { SubmitFormResult } from '@/lib/forms'
 import { registrarLeadGerado } from '@/lib/medicaoLead'
 import { lerOrigemDoNavegador } from '@/lib/origemDoNavegador'
-import type { VarianteTesteFormulario } from '@/lib/testeFormulario'
 
 /**
  * Opções de `tipo`/`cargo`/`cidade` — copiadas de propósito de
@@ -33,6 +32,15 @@ const TIPO_OPTIONS: { label: string; value: PropostaValues['tipo'] }[] = [
   { label: 'Associação', value: 'Associação' },
   { label: 'Incorporadora', value: 'Incorporadora' },
 ]
+
+/** Fase do empreendimento, só na versão para incorporadoras. Segue dentro da `mensagem`. */
+const FASE_OPTIONS = [
+  'Em projeto',
+  'Em lançamento',
+  'Em obras',
+  'Perto da entrega',
+  'Já entregue',
+].map((fase) => ({ label: fase, value: fase }))
 
 const CARGO_OPTIONS: { label: string; value: NonNullable<PropostaValues['cargo']> }[] = [
   { label: 'Síndico(a)', value: 'Síndico(a)' },
@@ -81,7 +89,8 @@ export function PropostaForm({
   withCityField = false,
   cidade,
   campanha,
-  testeFormulario,
+  temaTurnstile = 'dark',
+  tipo,
 }: {
   compact?: boolean
   withCityField?: boolean
@@ -99,18 +108,19 @@ export function PropostaForm({
    */
   cidade?: PropostaValues['cidade']
   /**
-   * Campanha de origem (ex.: a landing de Black Friday). Vai como texto da
+   * Campanha de origem (landing de campanha). Vai como texto da
    * `mensagem`, num hidden da variante compacta, para o lead chegar ao CRM e ao
    * e-mail da equipe já dizendo de que oferta veio — a atribuição por cookie
    * guarda só o primeiro toque, que pode ser outra página.
    */
   campanha?: string
+  /** `light` quando o formulário vive em fundo claro (fecho da home). */
+  temaTurnstile?: 'light' | 'dark'
   /**
-   * Braço do teste A/B das landings de cidade em que este formulário aparece
-   * (ver `PropostaFormAb`). Vai junto com o envio, para `cms.leads.data`, e no
-   * `generate_lead`. Fora do teste fica ausente.
+   * `Incorporadora` na variante compacta troca o formulário pelo da página de
+   * incorporadoras: fala em empreendimento e não pergunta o tipo.
    */
-  testeFormulario?: VarianteTesteFormulario
+  tipo?: PropostaValues['tipo']
 } = {}) {
   const {
     register,
@@ -130,6 +140,7 @@ export function PropostaForm({
       telefone: '',
       mensagem: campanha ? `Campanha: ${campanha}` : '',
       cidade,
+      tipo,
     },
   })
 
@@ -155,6 +166,11 @@ export function PropostaForm({
     if (cidadeDoSlug) setValue('cidade', cidadeDoSlug)
   }, [cidade, setValue])
 
+  // Empresa e fase não têm campo próprio no banco nem no CRM: vão como texto na
+  // `mensagem`, que já chega aos dois e ao e-mail da equipe.
+  const [empresa, setEmpresa] = useState('')
+  const [fase, setFase] = useState('')
+
   const [token, setToken] = useState<string | null>(null)
   const [turnstileKey, setTurnstileKey] = useState(0)
   const [status, setStatus] = useState<Status>('idle')
@@ -173,14 +189,18 @@ export function PropostaForm({
       return
     }
 
+    const mensagem = [
+      values.mensagem,
+      empresa.trim() && `Construtora ou incorporadora: ${empresa.trim()}`,
+      fase && `Fase do empreendimento: ${fase}`,
+    ]
+      .filter(Boolean)
+      .join('\n')
+    const dados = { ...values, mensagem }
+
     let result: SubmitFormResult
     try {
-      result = await submitForm(
-        'proposta',
-        testeFormulario ? { ...values, testeFormulario } : values,
-        token,
-        lerOrigemDoNavegador(),
-      )
+      result = await submitForm('proposta', dados, token, lerOrigemDoNavegador())
     } catch (err) {
       // Mesmo par de `global-error.tsx`: console + Sentry. O `console.error`
       // não é redundante — o Sentry só sai do no-op quando
@@ -198,10 +218,7 @@ export function PropostaForm({
     if (result.ok) {
       // Conversão de lead → GA4 `generate_lead`. Marcar como evento-chave no GA4
       // e importar como conversão no Google Ads (o Consent Mode cuida do gating).
-      registrarLeadGerado(
-        'proposta',
-        testeFormulario ? { teste_formulario: testeFormulario } : undefined,
-      )
+      registrarLeadGerado('proposta')
       setStatus('success')
       setMessage(result.message ?? 'Solicitação recebida!')
       return
@@ -221,6 +238,109 @@ export function PropostaForm({
 
   if (status === 'success') {
     return <PropostaRecebida titulo={message} />
+  }
+
+  if (compact && tipo === 'Incorporadora') {
+    return (
+      <form ref={formRef} onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+        <input type="hidden" {...register('tipo')} />
+        <Field
+          permitirCapturaRd
+          label="Seu nome"
+          required
+          autoComplete="name"
+          placeholder="Como devemos te chamar"
+          error={errors.nome?.message}
+          {...register('nome')}
+        />
+        <Field
+          permitirCapturaRd
+          label="Construtora ou incorporadora"
+          name="empresa"
+          autoComplete="organization"
+          maxLength={120}
+          placeholder="Nome da empresa"
+          value={empresa}
+          onChange={(e) => setEmpresa(e.currentTarget.value)}
+        />
+        <PhoneField
+          permitirCapturaRd
+          control={control}
+          name="telefone"
+          label="WhatsApp"
+          required
+          error={errors.telefone?.message}
+        />
+        <Field
+          permitirCapturaRd
+          label="E-mail"
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="voce@empresa.com.br"
+          error={errors.email?.message}
+          {...register('email')}
+        />
+        <Field
+          permitirCapturaRd
+          label="Nome do empreendimento"
+          placeholder="Se já tiver"
+          error={errors.nomeCondominio?.message}
+          {...register('nomeCondominio')}
+        />
+        <Field
+          permitirCapturaRd
+          as="select"
+          label="Cidade do empreendimento"
+          required
+          placeholder="Selecione"
+          options={CIDADE_OPTIONS}
+          error={errors.cidade && 'Selecione a cidade do empreendimento.'}
+          {...register('cidade')}
+        />
+        <Field
+          permitirCapturaRd
+          as="select"
+          label="Fase do empreendimento"
+          name="fase"
+          placeholder="Selecione"
+          options={FASE_OPTIONS}
+          value={fase}
+          onChange={(e) => setFase(e.currentTarget.value)}
+        />
+        <Field
+          permitirCapturaRd
+          label="Número de unidades"
+          type="number"
+          min={1}
+          step={1}
+          placeholder="Ex.: 120"
+          error={errors.unidades?.message}
+          {...register('unidades')}
+        />
+        <Turnstile
+          key={turnstileKey}
+          onToken={setToken}
+          theme={temaTurnstile}
+          className="min-h-[65px]"
+        />
+        {status === 'error' && message && (
+          <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
+            {message}
+          </p>
+        )}
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitting}
+          withArrow
+          className="w-full justify-center"
+        >
+          {isSubmitting ? 'Enviando…' : 'Falar sobre o empreendimento'}
+        </Button>
+      </form>
+    )
   }
 
   // Variante COMPACTA (hero das landings de cidade): menos atrito = mais
@@ -301,7 +421,12 @@ export function PropostaForm({
           error={errors.email?.message}
           {...register('email')}
         />
-        <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+        <Turnstile
+          key={turnstileKey}
+          onToken={setToken}
+          theme={temaTurnstile}
+          className="min-h-[65px]"
+        />
         {status === 'error' && message && (
           <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">
             {message}
@@ -348,7 +473,7 @@ export function PropostaForm({
             permitirCapturaRd
             as="select"
             label="Seu papel"
-            placeholder="Selecione uma opção (opcional)"
+            placeholder="Opcional"
             options={CARGO_OPTIONS}
             error={errors.cargo?.message}
             {...register('cargo', { setValueAs: (value) => (value === '' ? undefined : value) })}
@@ -358,9 +483,9 @@ export function PropostaForm({
       <Field
         permitirCapturaRd
         label="Nome do condomínio"
-        hint="Opcional — se ainda não tiver um nome definido, pode deixar em branco"
+        hint="Se ainda não tiver nome, deixe em branco."
         autoComplete="off"
-        placeholder="Ex.: Residencial Jardins do Atlântico"
+        placeholder="Opcional"
         error={errors.nomeCondominio?.message}
         {...register('nomeCondominio')}
       />
@@ -417,7 +542,12 @@ export function PropostaForm({
         {...register('mensagem')}
       />
 
-      <Turnstile key={turnstileKey} onToken={setToken} theme="dark" className="min-h-[65px]" />
+      <Turnstile
+        key={turnstileKey}
+        onToken={setToken}
+        theme={temaTurnstile}
+        className="min-h-[65px]"
+      />
 
       {status === 'error' && message && (
         <p role="alert" className="m-0 text-[0.9rem] text-[#F2A6B4]">

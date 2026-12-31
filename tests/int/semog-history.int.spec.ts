@@ -18,7 +18,11 @@ describe('cronologia da expansão da Semog', () => {
     expect(joaoPessoa?.text).not.toContain('Campina Grande')
     expect(belem?.date).toBe('2019')
     expect(campinaGrande?.date).toBe('2025')
-    expect(items.find((item) => item.title === 'Pioneirismo em IA')?.date).toBe('2019')
+    // O chatbot de 2020 não usava IA: o trabalho com IA começou em 2025.
+    const chatbot = items.find((item) => item.text?.includes('chatbot'))
+    expect(chatbot?.date).toBe('2020')
+    expect(`${chatbot?.title} ${chatbot?.text}`).not.toMatch(/\bIA\b|inteligência artificial/i)
+    expect(items.find((item) => item.title.includes('Semog One'))?.date).toBe('2026')
 
     const datedYears = items.filter((item) => !item.now).map((item) => Number(item.date))
     expect(datedYears).toEqual([...datedYears].sort((a, b) => a - b))

@@ -1,6 +1,7 @@
 import { Container } from '@/components/ui/Container'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Section } from '@/components/ui/Section'
+import { Seguir } from '@/components/ui/Seguir'
 import { Reveal, Stagger } from '@/motion/reveal'
 import type { PillarsBlock as PillarsBlockType } from '@/types/blocks'
 
@@ -29,6 +30,7 @@ export function PillarsBlock({
   white,
   compact,
   variant,
+  tom,
   items,
 }: PillarsBlockType) {
   if (!items || items.length === 0) return null
@@ -59,7 +61,11 @@ export function PillarsBlock({
   }
 
   return (
-    <Section light={!!light} white={!!white} className={tightTop === false ? '' : '!pt-0'}>
+    <Section
+      light={!!light}
+      white={!!white}
+      className={tom === 'gelo' ? 'sec-light valores-gelo' : tightTop === false ? '' : '!pt-0'}
+    >
       <Container>
         {header}
         {items.map((item) => (
@@ -75,7 +81,10 @@ export function PillarsBlock({
             ) : (
               <h3>{item.title}</h3>
             )}
-            <p>{item.text}</p>
+            <div>
+              <p>{item.text}</p>
+              {item.link && <Seguir {...item.link} />}
+            </div>
           </Reveal>
         ))}
       </Container>

@@ -19,6 +19,14 @@ const nextConfig: NextConfig = {
         // recusa o caminho e a página inteira quebra em runtime.
         pathname: '/media/experience/**',
       },
+      {
+        // Foto da equipe (página A Semog).
+        pathname: '/media/equipe/**',
+      },
+      {
+        // Fotos das cidades (home e A Semog).
+        pathname: '/media/cidades/**',
+      },
     ],
     remotePatterns: [
       {
@@ -171,8 +179,7 @@ const nextConfig: NextConfig = {
       },
       {
         // Mesma regra (e mesma ressalva de nome semântico) para os vídeos de
-        // fundo dos blocos — hoje só `/media/garante.mp4`, que saiu do bucket
-        // do Supabase pra CDN da Vercel. Para trocar o clipe: renomear o
+        // fundo dos blocos servidos do repositório. Para trocar o clipe: renomear o
         // arquivo e atualizar `LOCAL_BY_FILENAME` em `content/media.ts`.
         source: '/media/:file*.mp4',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
@@ -225,7 +232,11 @@ const nextConfig: NextConfig = {
         destination: '/administracao-de-condominios',
         permanent: true,
       },
-      { source: '/garante.html', destination: '/garante', permanent: true },
+      // Páginas aposentadas em 30/12/2026. A da Black Friday é temporária: o
+      // endereço pode voltar a ser usado na próxima campanha.
+      { source: '/garante', destination: '/solucoes', permanent: true },
+      { source: '/garante.html', destination: '/solucoes', permanent: true },
+      { source: '/black-friday', destination: '/', permanent: false },
       { source: '/incorporadoras.html', destination: '/incorporadoras', permanent: true },
       { source: '/blog.html', destination: '/blog', permanent: true },
       { source: '/contato.html', destination: '/contato', permanent: true },

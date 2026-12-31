@@ -1,296 +1,211 @@
 /**
- * Conteúdo de "Soluções" (slug `solucoes`) — port fiel de
- * `seedSolucoesPage` em `src/seed/pages.ts`, fiel a
- * `_reference/solucoes.html`. Ordem exata do ref: garante+app vêm ANTES de
- * tecnologia+clube.
+ * Conteúdo de "Soluções" (slug `solucoes`). Os serviços vêm primeiro, em lista
+ * curta, e o Semog One é o centro da página: um filme guiado pela rolagem e três
+ * demonstrações de mexer (`src/blocks/Solucoes`).
+ *
+ * O envio por WhatsApp (API oficial da Meta) e a gestão de manutenção são
+ * cobrados à parte; documentos e contratos, não. Por isso o texto
+ * fala em "condomínios com o serviço", nunca em algo incluído para todos.
+ *
+ * O sistema também tem voto secreto, em que só o placar aparece; por isso "quem
+ * votou e como" vem sempre preso à votação aberta.
  */
 import type { PageData } from '@/types/content'
 import { img } from '../media'
 
 export const solucoes: PageData = {
   slug: 'solucoes',
-  // Rótulo administrativo real no Payload (confirmado via GET /api/pages).
   title: 'Soluções',
   meta: {
     title: 'Soluções para Condomínios: gestão completa | Semog',
     description:
-      'Gestão financeira, contábil e de pessoas, suporte jurídico com escritório parceiro, contas 100% digitais e inadimplência zero pelo Semog Garante.',
+      'Finanças, contabilidade, equipe, assembleias e manutenção do condomínio, com o Semog One: votação, ata, assinatura e prestação de contas digitais.',
   },
   layout: [
-    // `.page-hero`, `_reference/solucoes.html:400-409` — mesmo
-    // `residencial.webp` do `.bg` (reaproveitado também na vertical
-    // "Residenciais" logo abaixo, igual ao ref).
     {
-      blockType: 'hero',
-      headline: 'Tudo que um condomínio precisa. E o que nenhum outro oferece.',
-      subhead:
-        'Gestão financeira, contábil e de pessoas, com suporte jurídico por escritório parceiro, prestação de contas 100% digital e garantia de inadimplência zero.',
-      poster: img('residencial.webp'),
-      pageHeroOverlay: true,
-      pageHeroHeadlineMaxWidth: '16ch',
+      blockType: 'solucoesAbertura',
+      headline: ['Soluções para condomínios.', 'O trabalho é nosso.', 'A decisão é sua.'],
+      text: 'Contas, equipe, manutenção e assembleia chegam ao síndico já organizadas, prontas para decidir.',
+      pedidos: [
+        { assunto: 'Boletos do mês', resolvido: 'Emitidos' },
+        { assunto: 'Portão com defeito', resolvido: 'Três cotações prontas' },
+        { assunto: 'Folha da equipe', resolvido: 'Paga' },
+        { assunto: 'Assembleia', resolvido: 'Convocada' },
+        { assunto: 'Conta de energia', resolvido: 'Comprovante anexado' },
+        { assunto: 'Prestação de contas', resolvido: 'Pronta para assinar' },
+      ],
+      ctas: [
+        { label: 'Solicitar proposta', href: '#proposta', variant: 'white' },
+        { label: 'Ver o Semog One', href: '#semog-one', variant: 'glass' },
+      ],
     },
-    // As 3 verticais `#residenciais`/`#comerciais`/`#associacoes`, fiel a
-    // `_reference/solucoes.html:411-484`: residenciais e comerciais em
-    // `.split` alternado (comerciais com `reversed: true`), associações em
-    // `.assoc` full-bleed.
     {
-      blockType: 'solutionSplit',
+      blockType: 'solucoesServicos',
+      title: 'O que sai da sua mesa.',
+      titleAccent: 'sua mesa.',
       items: [
         {
-          variant: 'split',
-          anchor: 'residenciais',
-          kicker: 'Condomínios Residenciais',
-          title: 'O prédio funciona. O morador nem percebe.',
-          text: 'Auxiliamos em toda a operação do condomínio para que síndico e moradores tenham uma única preocupação: viver bem. Financeiro em dia, funcionários cuidados, manutenção prevista e assembleias organizadas.',
-          tags: [
-            { label: 'Gestão financeira' },
-            { label: 'Cobrança e boletos' },
-            { label: 'Folha e RH do condomínio' },
-            { label: 'Assembleias' },
-            { label: 'Manutenção preventiva' },
-            { label: 'Seguros obrigatórios' },
-          ],
-          image: img('residencial.webp'),
-          reversed: false,
+          title: 'Finanças',
+          text: 'Boletos, cobrança, pagamento de fornecedores e previsão orçamentária.',
         },
         {
-          variant: 'split',
-          anchor: 'comerciais',
-          kicker: 'Condomínios Comerciais',
-          title: 'Eficiência que valoriza o metro quadrado.',
-          text: 'Edifícios corporativos e centros empresariais exigem previsibilidade de custos, rateios impecáveis e fornecedores sob controle. A Semog entrega relatórios gerenciais que o conselho entende e aprova.',
-          tags: [
-            { label: 'Rateios e provisões' },
-            { label: 'Gestão de contratos' },
-            { label: 'Relatórios gerenciais' },
-            { label: 'Compliance condominial' },
-            { label: 'Gestão de facilities' },
-            { label: 'Previsão orçamentária' },
-          ],
-          image: img('comercial.webp'),
-          reversed: true,
+          title: 'Contabilidade',
+          text: 'Cada despesa no lugar certo, com o comprovante ao lado.',
         },
         {
-          variant: 'assoc',
-          anchor: 'associacoes',
-          kicker: 'Associações',
-          title: 'Governança para comunidades inteiras.',
-          text: 'Loteamentos, associações de moradores e clubes têm regras próprias, receitas próprias e desafios próprios. Estruturamos estatutos, contribuições e conselhos que funcionam.',
-          image: img('associacoes.webp'),
-          ctaLabel: 'Solicitar proposta',
-          ctaHref: '/proposta',
+          title: 'Equipe',
+          text: 'Folha de pagamento e departamento pessoal dos funcionários do condomínio.',
+        },
+        {
+          title: 'Assembleias',
+          text: 'Convocação, votação e ata, presencial ou virtual.',
+        },
+        {
+          title: 'Manutenção',
+          text: 'Preventivas em dia e cotações comparadas para o síndico escolher.',
+        },
+        {
+          title: 'Jurídico',
+          text: 'Apoio de escritório parceiro quando o assunto pede advogado.',
         },
       ],
     },
-    // `.benefits.sec-light.white` > `.bento`, fiel a
-    // `_reference/solucoes.html:487-520`: 5 células na ordem exata do ref.
     {
-      blockType: 'benefits',
-      variant: 'bento',
-      eyebrow: 'Por que Semog',
-      title: 'O que muda quando a Semog assume.',
-      titleAccent: 'Semog assume.',
-      items: [
+      blockType: 'solucoesFilme',
+      title: 'Veja o Semog One trabalhar.',
+      titleAccent: 'Semog One trabalhar.',
+      text: 'É o sistema que a nossa equipe criou para ir além do Superlógica. Só a Semog tem, e ele já vem com a administração. Acompanhe uma assembleia do começo ao fim.',
+      passos: [
         {
-          value: '24h',
-          title: 'Resposta em um dia útil',
-          description: 'Demandas de síndicos e condôminos com prazo de resposta definido e cumprido.',
+          title: 'A convocação sai pronta.',
+          text: 'Data, local e pauta entram uma vez só. O documento é montado e assinado ali mesmo.',
         },
         {
-          title: 'Acesso direto aos sócios',
-          description:
-            'Nenhuma administradora do porte da Semog oferece isso. Aqui, é regra da casa.',
+          title: 'Ela chega a cada unidade.',
+          text: 'Por e-mail e, nos condomínios com o serviço, também pelo WhatsApp.',
         },
         {
-          value: '35',
-          title: 'Anos de mercado',
-          description: 'Solidez comprovada desde 1991.',
+          title: 'Para votar, basta o link.',
+          text: 'A pessoa confirma um código no e-mail e já está dentro. Não baixa aplicativo nem cria conta.',
         },
         {
-          title: 'Equipes locais',
-          description: 'Presença física em quatro cidades.',
-          image: img('blog-lazer.webp'),
+          title: 'Todo mundo acompanha.',
+          text: 'Na votação aberta, o mesmo link mostra quem votou, como votou e o resultado se formando.',
         },
         {
-          value: '100%',
-          title: 'Digital de verdade',
-          description: 'Do boleto à assembleia, tudo online.',
+          title: 'O resultado vira ata.',
+          text: 'O placar entra travado no documento. Ninguém digita de novo, ninguém erra a conta.',
+        },
+        {
+          title: 'E a ata termina assinada.',
+          text: 'Presidente e secretário assinam no portal da Semog, sem imprimir nada.',
         },
       ],
-    },
-    // `#prestacao`, `_reference/solucoes.html:522-555`.
-    {
-      blockType: 'prestacao',
-      anchor: 'prestacao',
-      title: 'A prestação de contas que nenhuma outra administradora tem.',
-      text: 'Desenvolvida pela Semog, ela transforma o balancete em algo que qualquer condômino entende e confia.',
-      image: img('prestacao-contas.webp'),
-      list: [
+      oficinas: [
         {
-          title: 'Todos os documentos',
-          text: 'Notas, comprovantes e extratos anexados a cada lançamento.',
+          demo: 'previsao',
+          title: 'A previsão chega pronta para apresentar.',
+          text: 'A IA analisa o ano do condomínio, o síndico simula com o valor de cada unidade na hora, e o sistema monta a apresentação da assembleia.',
+          dica: 'Toque em cada etapa e simule.',
         },
         {
-          title: 'Gráficos claros',
-          text: 'Receita, despesa e evolução do fundo de reserva em visual simples.',
+          demo: 'contas',
+          anchor: 'prestacao',
+          title: 'Uma prestação que ajuda a decidir.',
+          text: 'Leituras e resumos mostram ao síndico o que merece atenção. Cada prestação passa por auditoria, guarda as versões e leva o parecer assinado.',
+          dica: 'Veja por dentro.',
+          link: { label: 'Conheça a prestação de contas', href: '/prestacao-de-contas-condominio' },
         },
         {
-          title: 'Assinatura digital',
-          text: 'Aprovação do síndico e do conselho, com data registrada.',
-        },
-        {
-          title: 'Sempre disponível',
-          text: 'O condômino consulta quando quiser, sem pedir a ninguém.',
+          demo: 'recados',
+          title: 'O condomínio cabe na conversa.',
+          text: 'Boleto, convocação, ata e pedido de assinatura chegam pelo WhatsApp, pela API oficial da Meta. É um serviço contratado à parte.',
+          dica: 'Escolha uma mensagem.',
         },
       ],
-    },
-    // Captação no meio da leitura: a página tem 15 telas no celular e os três
-    // CTAs existentes levavam todos pra outra página. Aqui, logo depois da
-    // prestação de contas — o argumento racional mais forte da página —, com
-    // ~45% da rolagem, que é onde ainda há gente lendo.
-    {
-      blockType: 'propostaBand',
-      background: 'gradiente',
-      eyebrow: 'Proposta',
-      title: 'Faz sentido para o seu condomínio?',
-      text: 'Diga onde fica e como é o condomínio. Um consultor da unidade mais próxima responde em até 24 horas úteis.',
-      highlight: {
-        value: '24h',
-        label: 'é o prazo da resposta, em dias úteis.',
-      },
-      proofs: [
-        { label: 'Prestação de contas digital, com documento anexado em cada lançamento.' },
-        { label: 'Proposta sem compromisso — e sem letra miúda.' },
-        { label: 'Número nenhum antes de olhar sua convenção e seu orçamento.' },
-      ],
-      whatsapp: {
-        label: 'Prefere conversar agora? Falar no WhatsApp',
-        href: 'https://wa.me/551130034506',
+      note: 'Demonstrações ilustrativas, com dados fictícios.',
+      novidades: {
+        title: 'E tem mais chegando em 2027.',
+        items: [
+          {
+            cena: 'contratos',
+            title: 'Gestão de documentos e contratos',
+            text: 'Cada contrato vai mostrar o índice de reajuste, a data de renovação e se ela é automática. Os documentos do condomínio ficam no mesmo lugar, sem custo à parte.',
+          },
+          {
+            cena: 'manutencao',
+            title: 'Gestão de manutenção',
+            text: 'As manutenções obrigatórias vão formar um plano, com o calendário à vista. Cada serviço guarda fotos, nota fiscal e contrato, aparece detalhado na prestação do mês e entra na apresentação da assembleia anual (AGO), com tudo o que foi feito no ano. Será contratada à parte.',
+          },
+        ],
+        note: 'Telas ilustrativas, com dados fictícios. Lançamento previsto para 2027.',
       },
     },
-    // `#garante`, `_reference/solucoes.html:557-616` — banda com vídeo,
-    // mesmo padrão `.g-band-home` da home, ANTES do App.
-    {
-      blockType: 'garante',
-      eyebrow: 'Semog Garante',
-      title: 'Inadimplência zero.',
-      text: 'O único produto do mercado que garante 100% da arrecadação do condomínio, todos os meses. Uma parceria Semog + G5 Partners.',
-      video: img('garante.mp4'),
-      poster: img('garante.webp'),
-      features: [
-        {
-          title: 'O condomínio recebe tudo',
-          description: 'Todo mês, 100% da arrecadação prevista entra no caixa, com ou sem atrasos.',
-        },
-        {
-          title: 'A cobrança vira problema nosso',
-          description:
-            'A Semog e a G5 Partners assumem a negociação com condôminos em atraso, com respeito e dentro da lei.',
-        },
-        {
-          title: 'O orçamento vira certeza',
-          description:
-            'Sem buracos no fluxo de caixa: obras, manutenção e melhorias saem do papel no prazo.',
-        },
-        {
-          title: 'O síndico dorme tranquilo',
-          description:
-            'Sem constrangimento com vizinhos e sem assembleia tensa por causa de devedores.',
-        },
-      ],
-      cta: { label: 'Solicitar proposta', href: '/proposta' },
-      priceChip: { value: '1%', label: 'da arrecadação. Sem taxa de adesão, sem letra miúda.' },
-      note: '1% da arrecadação. Sem taxa de adesão, sem letra miúda.',
-    },
-    // `#aplicativo`, `_reference/solucoes.html:618-642` — `.app-media` com
-    // `app-phone.webp`.
     {
       blockType: 'appShowcase',
       anchor: 'aplicativo',
-      eyebrow: 'Aplicativo',
-      title: 'Um aplicativo que o morador usa de verdade.',
-      text: 'Nada de portal que ninguém acessa. O app da Semog concentra o dia a dia do condomínio em uma interface simples, no bolso de cada morador.',
-      image: img('app-phone.webp'),
+      title: 'E o morador resolve pelo app.',
+      titleAccent: 'pelo app.',
+      text: 'Boleto, reserva, assembleia, encomenda e portaria no celular, sem ligar para a administradora.',
       features: [
-        { title: 'Boletos e segunda via', description: 'Histórico completo e pagamento na hora.' },
-        { title: 'Reservas', description: 'Salão de festas, churrasqueira e quadra.' },
-        { title: 'Assembleias e votações', description: 'Participação e voto de onde estiver.' },
-        { title: 'Avisos', description: 'Comunicados da administração em tempo real.' },
-        { title: 'Ocorrências', description: 'Registro e acompanhamento transparente.' },
-        { title: 'Documentos', description: 'Convenção, atas e regulamentos sempre à mão.' },
+        {
+          tela: 'inicio',
+          title: 'Boleto do mês',
+          description: 'A taxa aparece na primeira tela, com pagamento e 2ª via.',
+        },
+        {
+          tela: 'encomenda',
+          title: 'Encomendas',
+          description: 'Aviso de chegada e código para retirar na portaria.',
+        },
+        {
+          tela: 'gestao',
+          title: 'Gestão do síndico',
+          description: 'Reservas, acessos, avisos e portaria no mesmo lugar.',
+        },
+        {
+          tela: 'perfil',
+          title: 'Acesso seguro',
+          description: 'Rosto, celular, CPF e e-mail validados pelo próprio aplicativo.',
+        },
       ],
-    },
-    // `#tecnologia`, `_reference/solucoes.html:645-691`.
-    {
-      blockType: 'tecnologiaRoadmap',
-      anchor: 'tecnologia',
-      title: 'Software de dono, não de prateleira.',
-      text: 'A Semog tem equipe de desenvolvimento própria desde a década passada — em 2019, criamos o primeiro chatbot do setor. Hoje, toda a operação roda no Semog One, a plataforma que construímos sobre o nosso ERP.',
-      intro: {
-        image: img('semog-one.webp'),
-        badge: 'Plataforma própria',
-        name: 'Semog One',
-        description:
-          'A plataforma que criamos para potencializar o nosso ERP: reúne a operação numa só tela — financeiro, cobrança, assembleias, documentos e atendimento — com dashboards e indicadores em tempo real, evoluindo toda semana.',
-        tags: [
-          { label: 'Financeiro e cobrança' },
-          { label: 'Prestação de contas digital' },
-          { label: 'Assembleias' },
-          { label: 'Atendimento com IA' },
-          { label: 'Integração com o app' },
-        ],
+      rating: { score: '4,8', label: '1.133 avaliações na App Store e no Google Play' },
+      stores: {
+        appStore: 'https://apps.apple.com/br/app/semog-condom%C3%ADnios/id6504202916',
+        playStore: 'https://play.google.com/store/apps/details?id=br.com.semog',
       },
-      roadmapLabel: 'Roadmap 2026',
-      steps: [
-        {
-          title: 'Nova prestação de contas digital',
-          text: 'Entregue em junho/2026: balancete 100% digital, com documentos anexados, gráficos claros e assinatura digital.',
-          status: 'No ar',
-          live: true,
-        },
-        {
-          title: 'Chatbot de atendimento',
-          text: 'Pioneiro no setor desde 2019, em evolução contínua.',
-          status: 'No ar',
-          live: true,
-        },
-        {
-          title: 'Gestão de Manutenções',
-          text: 'Preventivas programadas, chamados e histórico por equipamento.',
-          status: 'Em desenvolvimento',
-        },
-        {
-          title: 'Gestão de Contratos',
-          text: 'Fornecedores, vigências e reajustes monitorados automaticamente.',
-          status: 'Previsto para 2026',
-        },
-      ],
     },
-    // `#beneficios` (Clube de benefícios), `_reference/solucoes.html:693-724`.
     {
-      blockType: 'clubeBeneficios',
-      anchor: 'beneficios',
-      title: 'Ser Semog também vale fora do boleto.',
-      text: 'Condomínios e moradores Semog têm acesso a um clube de vantagens negociado pela nossa escala de 650 condomínios.',
+      blockType: 'solucoesPublicos',
+      convite: { label: 'Ver a apresentação para condomínios', href: '/para-condominios' },
+      title: 'Cada condomínio tem o seu jeito.',
+      titleAccent: 'o seu jeito.',
+      image: img('recife-boa-viagem-hora-azul.webp'),
       items: [
         {
-          title: 'Internet mais barata',
-          text: 'Planos coletivos negociados com provedores parceiros para o condomínio inteiro.',
+          anchor: 'residenciais',
+          title: 'Residenciais',
+          text: 'Para o prédio funcionar sem o morador precisar pensar nele.',
+          lista: ['Boletos e cobrança', 'Equipe e folha', 'Manutenção preventiva', 'Assembleias'],
         },
         {
-          title: 'Desconto com fornecedores',
-          text: 'Rede homologada de manutenção, limpeza, jardinagem e segurança com preço de escala.',
+          anchor: 'comerciais',
+          title: 'Comerciais',
+          text: 'Para empresas que precisam prever custos e controlar contratos.',
+          lista: [
+            'Rateios e provisões',
+            'Gestão de contratos',
+            'Relatórios gerenciais',
+            'Previsão orçamentária',
+          ],
         },
         {
-          title: 'Seguros em condições especiais',
-          text: 'Seguro obrigatório e coberturas adicionais com corretoras parceiras.',
-        },
-        {
-          title: 'Vantagens para moradores',
-          text: 'Convênios com farmácias, academias e serviços locais em cada cidade Semog.',
+          anchor: 'associacoes',
+          title: 'Associações',
+          text: 'Para loteamentos e associações de moradores, com regras e receitas próprias.',
+          lista: ['Contribuições', 'Estatuto e conselho', 'Prestação de contas', 'Assembleias'],
         },
       ],
-      note: 'O catálogo completo de parceiros é atualizado mensalmente e divulgado no aplicativo Semog.',
     },
     {
       blockType: 'faq',
@@ -299,36 +214,44 @@ export const solucoes: PageData = {
         {
           question: 'Em que a Semog assessora o condomínio?',
           answer:
-            'Atendemos condomínios residenciais, condomínios comerciais e associações de moradores ou loteamentos. Auxiliamos na gestão financeira, na contabilidade, no departamento pessoal, nas assembleias, na manutenção e nos seguros — a administração do condomínio cabe ao síndico, que decide e responde por ele; a Semog assessora e executa com método.',
+            'Auxiliamos na gestão financeira, na contabilidade, no departamento pessoal, nas assembleias e na manutenção de condomínios residenciais, comerciais e associações. A administração cabe ao síndico, que decide e responde pelo condomínio; a Semog assessora e executa.',
         },
         {
-          question: 'Como funciona o Semog Garante?',
+          question: 'O que é o Semog One?',
           answer:
-            'Em parceria com a G5 Partners, garantimos 100% da arrecadação prevista do condomínio, todos os meses, mesmo com condôminos em atraso. A cobrança fica por nossa conta e o custo é de 1% da arrecadação.',
+            'É o sistema criado pela equipe própria de desenvolvimento da Semog, lançado em 2026. Ele trabalha junto com o Superlógica e cuida do que faltava nele: votação por link que vira ata, assinatura no portal, previsão orçamentária com análise por IA e prestação de contas com auditoria. Não é vendido à parte: vem com a administração.',
+        },
+        {
+          question: 'Precisa baixar aplicativo para votar na assembleia?',
+          answer:
+            'Não. Cada unidade recebe um link, confirma um código enviado por e-mail e vota ali mesmo, sem criar conta. Na votação aberta, o link também mostra quem votou e como. Quando a votação é secreta, aparece só o resultado.',
         },
         {
           question: 'Como funciona a prestação de contas digital?',
           answer:
-            'É 100% digital: cada lançamento traz documentos e comprovantes anexados, os números viram gráficos fáceis de ler e a aprovação acontece com assinatura digital. Qualquer condômino consulta a qualquer hora.',
+            'Cada lançamento traz o documento anexado, e resumos mostram ao síndico o que merece atenção. A prestação passa por auditoria antes de ser publicada, guarda o histórico de versões e leva o parecer assinado.',
         },
         {
           question: 'Em quais cidades a Semog atua?',
           answer:
-            'Unidades em Recife (PE), João Pessoa (PB), Campina Grande (PB) e Belém (PA), com equipe local em cada cidade.',
+            'Temos Unidades em Recife (PE), João Pessoa (PB), Campina Grande (PB) e Belém (PA), com equipe local em cada cidade.',
         },
         {
           question: 'Como migrar meu condomínio para a Semog?',
           answer:
-            'Nossa equipe conduz a transição de ponta a ponta: auditoria de documentos, comunicação aos condôminos e migração dos dados, sem interromper a operação do condomínio.',
+            'Nossa equipe conduz a transição: conferência dos documentos, comunicação aos condôminos e migração dos dados, sem interromper a operação do condomínio.',
         },
       ],
     },
     {
-      blockType: 'ctaBand',
-      variant: 'centered',
-      title: 'Pronto para uma gestão sem surpresas?',
-      text: 'Conte como é o seu condomínio e receba uma proposta em até 24 horas úteis.',
-      cta: { label: 'Solicitar proposta', href: '/proposta' },
+      blockType: 'propostaBand',
+      variant: 'final',
+      creditos: [],
+      title: 'Conte o que o seu condomínio precisa.',
+      titleAccent: 'condomínio precisa.',
+      text: 'A Unidade mais próxima responde em até 24 horas úteis.',
+      whatsapp: { label: 'Falar no WhatsApp', href: 'https://wa.me/551130034506' },
+      phone: { label: '(81) 3316-0265', href: 'tel:+558133160265' },
     },
   ],
 }

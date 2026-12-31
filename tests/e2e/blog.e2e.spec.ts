@@ -45,7 +45,7 @@ test.describe('Blog (MDX, sem Payload)', () => {
   // sem exercitar nada.
   test('o destaque não se repete na grade', async ({ page }) => {
     await page.goto('http://localhost:3000/blog')
-    const destaque = await page.locator('.featured a[href^="/blog/"]').first().getAttribute('href')
+    const destaque = await page.locator('a.featured').getAttribute('href')
     expect(destaque).toBeTruthy()
     await expect(page.locator(`.posts a[href="${destaque}"]`)).toHaveCount(0)
   })

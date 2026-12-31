@@ -6,11 +6,11 @@ const ESPERADAS = [
   'semog',
   'solucoes',
   'administracao-de-condominios',
-  'garante',
   'incorporadoras',
   'blog',
   'contato',
   'proposta',
+  'eventos',
   'privacidade',
   'termos',
 ]
@@ -27,10 +27,13 @@ describe('content/pages', () => {
     }
   })
 
-  it('a home começa com um hero e tem a faixa de prova', () => {
-    const home = pages.home
-    expect(home.layout[0].blockType).toBe('hero')
-    const hero = home.layout[0] as { proofItems?: unknown[] }
-    expect(hero.proofItems?.length).toBeGreaterThan(0)
+  it('a home começa com um hero e leva ao formulário', () => {
+    const tipos = pages.home.layout.map((b) => b.blockType)
+    expect(tipos[0]).toBe('hero')
+    expect(tipos).toContain('propostaBand')
+  })
+
+  it('nenhuma página cita produto aposentado', () => {
+    expect(JSON.stringify(pages)).not.toMatch(/Semog Garante|"\/garante|"\/black-friday/)
   })
 })

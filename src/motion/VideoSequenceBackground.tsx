@@ -27,7 +27,7 @@ type Props = {
  * `.src` num `<video>` (o desenho anterior) descarta o buffer decodificado
  * do elemento, e o pipeline de mídia do Chromium reemite as range requests
  * do clipe inteiro ignorando o `Cache-Control` da resposta anterior — o
- * resultado era ~7,9 MB baixados em 35s de desktop (os 4 clipes, ~2,9 MB,
+ * resultado era ~7,9 MB baixados em 35s de desktop (os 4 clipes de então, ~2,9 MB,
  * sendo rebaixados a cada volta do ciclo) mesmo com cache HTTP imutável em
  * `/hero/:file*.mp4` (`next.config.ts`). Aqui cada elemento recebe `src`
  * exatamente uma vez (guarda `loaded`) — nas voltas seguintes do ciclo o

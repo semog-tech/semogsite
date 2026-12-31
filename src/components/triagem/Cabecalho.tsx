@@ -14,12 +14,12 @@ type Props = {
   /** Sem `voltar`, a tela não tem para onde voltar e o botão não aparece. */
   voltar?: Voltar
   aoFechar: () => void
-  /** O que mais fica na faixa navy, abaixo do título (o indicador de etapa da 2ª via). */
+  /** O que mais fica no topo, abaixo do título (o indicador de etapa da 2ª via). */
   children?: ReactNode
 }
 
 /**
- * Faixa navy do topo do painel: alça (só na folha do celular), Voltar (quando
+ * Topo do painel: alça (só na folha do celular), Voltar (quando
  * há), título, Fechar e o que vier em `children`.
  */
 export function Cabecalho({ texto, titulo, voltar, aoFechar, children }: Props) {

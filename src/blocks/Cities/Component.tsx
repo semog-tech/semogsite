@@ -1,4 +1,5 @@
 import { Container } from '@/components/ui/Container'
+import { Destaque } from '@/components/ui/Destaque'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Section } from '@/components/ui/Section'
 import { Reveal } from '@/motion/reveal'
@@ -13,7 +14,7 @@ import { CitiesAccordion, type CityPanelData } from './CitiesAccordion'
  * (mobile), como o script inline do ref. O container `.cities-acc` em si é
  * revelado via `Reveal` (`data-reveal` no ref), não item a item.
  */
-export function CitiesBlock({ eyebrow, title, items }: CitiesBlockType) {
+export function CitiesBlock({ eyebrow, title, titleAccent, items }: CitiesBlockType) {
   if (!items || items.length === 0) return null
 
   const panels: CityPanelData[] = items
@@ -30,12 +31,16 @@ export function CitiesBlock({ eyebrow, title, items }: CitiesBlockType) {
   if (panels.length === 0) return null
 
   return (
-    <Section light>
+    <Section light className={titleAccent ? 'cidades-dia' : undefined}>
       <Container>
         {(eyebrow || title) && (
           <div className="mb-[clamp(2.5rem,6vw,4.5rem)] max-w-2xl">
             {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-            {title && <h2 className="text-h2">{title}</h2>}
+            {title && (
+              <h2 className="text-h2">
+                <Destaque texto={title} trecho={titleAccent} variant="brand" />
+              </h2>
+            )}
           </div>
         )}
         <Reveal className="cities-acc">

@@ -91,7 +91,9 @@ export interface StatsBlock {
   eyebrow?: string | null
   title?: string | null
   /** `grid` = grade de mini-stats. `feature` = ledger editorial (número + rótulo + `detail`). `band` = faixa horizontal de 5 colunas (usada na home). Vazio = 'grid'. */
-  variant?: ('grid' | 'feature' | 'band') | null
+  variant?: ('grid' | 'feature' | 'band' | 'mapa') | null
+  /** Fim de `title` em degradê. Só com `variant: 'mapa'`. */
+  titleAccent?: string | null
   items?:
     | {
         value: number
@@ -108,17 +110,6 @@ export interface StatsBlock {
 // ---------------------------------------------------------------------------
 // ValuesMarquee
 // ---------------------------------------------------------------------------
-
-export interface ValuesMarqueeBlock {
-  blockType: 'valuesMarquee'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('values' | 'ticker') | null
-  /** Valores exibidos na faixa (ex.: TRANSPARÊNCIA, RETIDÃO, DINÂMICA). */
-  items: string[]
-  /** Divisor entre os valores. Default "/". */
-  separator?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // WordsSection
@@ -157,8 +148,12 @@ export interface PillarsBlock {
     glyph?: string | null
     title: string
     text: string
+    /** Só no desenho em linhas. */
+    link?: { label: string; href: string }
     id?: string | null
   }[]
+  /** `gelo`: fundo azul gelo com as palavras gigantes. */
+  tom?: 'gelo' | null
 }
 
 // ---------------------------------------------------------------------------
@@ -171,12 +166,20 @@ export interface TimelineBlock {
   blockName?: string | null
   eyebrow?: string | null
   title?: string | null
+  /** Fim de `title` em degradê. Só com `variant: 'palco'`. */
+  titleAccent?: string | null
+  /** `palco`: um marco por vez em tela cheia, com o ano girando (`Historia`). */
+  variant?: 'palco' | null
   text?: string | null
   items: {
     date: string
     title: string
     text: string
     image?: (number | null) | Media
+    /** `object-position` da foto no palco. */
+    foco?: string | null
+    /** Ilustração animada no lugar da foto. */
+    cena?: 'chat' | 'contas' | 'one' | null
     /** Marca o cartão atual (glow). */
     now?: boolean | null
     id?: string | null
@@ -187,161 +190,17 @@ export interface TimelineBlock {
 // SolucoesBento
 // ---------------------------------------------------------------------------
 
-export interface SolucoesBentoBlock {
-  blockType: 'solucoesBento'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  cards: {
-    image: number | Media
-    tag?: string | null
-    title: string
-    text: string
-    href?: string | null
-    /** Ocupa o card alto (coluna larga) do bento. */
-    tall?: boolean | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // SolutionSplit
 // ---------------------------------------------------------------------------
-
-export interface SolutionSplitBlock {
-  blockType: 'solutionSplit'
-  id?: string | number | null
-  blockName?: string | null
-  items: {
-    variant?: ('split' | 'assoc') | null
-    kicker?: string | null
-    title: string
-    text?: string | null
-    /** Pills de serviços incluídos — só na variante split. */
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-    image: number | Media
-    /** Inverte o lado: imagem à esquerda, texto à direita. Só na variante split. */
-    reversed?: boolean | null
-    /** Link-arrow — só na variante full-bleed. */
-    ctaLabel?: string | null
-    ctaHref?: string | null
-    /**
-     * Âncora da seção deste item (ex.: `residenciais` para
-     * `/solucoes#residenciais`). Fica no item, não no bloco, porque cada item
-     * vira uma `<section>` própria e os links da home apontam pra uma delas.
-     */
-    anchor?: string | null
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // ProdutosGrid
 // ---------------------------------------------------------------------------
 
-export interface ProdutosGridBlock {
-  blockType: 'produtosGrid'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  cards: {
-    image: number | Media
-    theme: 'on-white' | 'on-navy' | 'on-deep'
-    tag?: string | null
-    title: string
-    text: string
-    href?: string | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // FeatureGrid
 // ---------------------------------------------------------------------------
-
-export interface FeatureGridBlock {
-  blockType: 'featureGrid'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('dark' | 'light' | 'rows') | null
-  /** Só com `variant:"dark"`. Envolve o grid em `Section light`. */
-  light?: boolean | null
-  /** Só com `light` ativo — troca `.sec-light` por `.sec-light white`. */
-  white?: boolean | null
-  /** `2` reproduz `.why-grid` (2 colunas); `3` é o grid genérico padrão. */
-  columns?: ('2' | '3') | null
-  /** Só com `variant:"dark"`. Troca a entrada por card por entrada em grupo. */
-  stagger?: boolean | null
-  eyebrow?: string | null
-  title?: string | null
-  /** Trecho final de `title` a destacar em gradiente. */
-  titleAccent?: string | null
-  /** Só com `variant:"rows"`. Parágrafo de apresentação abaixo do `title`. */
-  intro?: string | null
-  /** Só com `variant:"rows"`. Link ao fim da lista (`.svc-more`). */
-  moreLink?: {
-    label?: string | null
-    href?: string | null
-  }
-  features?:
-    | {
-        /** Glifo/emoji livre — só é renderizado no variant escuro, e só quando `iconSvg` não está preenchido. */
-        icon?: string | null
-        /** Markup interno do ícone (paths/circles/rects, sem a tag `<svg>` em volta). Tem prioridade sobre `icon`. */
-        iconSvg?: string | null
-        title: string
-        /** Não usado no `variant:"rows"`. */
-        description?: string | null
-        /** Só com `variant:"rows"`. Selo inline ao lado do título da linha. */
-        badge?: string | null
-        id?: string | null
-      }[]
-    | null
-}
-
-// ---------------------------------------------------------------------------
-// Garante
-// ---------------------------------------------------------------------------
-
-export interface GaranteBlock {
-  blockType: 'garante'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  video?: (number | null) | Media
-  poster?: (number | null) | Media
-  features?:
-    | {
-        title: string
-        description: string
-        id?: string | null
-      }[]
-    | null
-  cta?: {
-    label?: string | null
-    href?: string | null
-  }
-  /** Chip de vidro "1%" da banda com vídeo. */
-  priceChip?: {
-    value?: string | null
-    label?: string | null
-  }
-  note?: string | null
-  /** Só sem `video`/`poster`. Porcentagem tipográfica gigante da variante split. */
-  pct?: {
-    value?: string | null
-    label?: string | null
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Cities
@@ -349,6 +208,8 @@ export interface GaranteBlock {
 
 export interface CitiesBlock {
   blockType: 'cities'
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -370,97 +231,17 @@ export interface CitiesBlock {
 // HumanQuote
 // ---------------------------------------------------------------------------
 
-export interface HumanQuoteBlock {
-  blockType: 'humanQuote'
-  id?: string | number | null
-  blockName?: string | null
-  quote: string
-  author?: string | null
-  image: number | Media
-  caption?: string | null
-}
-
 // ---------------------------------------------------------------------------
 // Prestacao
 // ---------------------------------------------------------------------------
-
-export interface PrestacaoBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'prestacao'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  image: number | Media
-  list: {
-    icon?: string | null
-    title: string
-    text: string
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // TecnologiaRoadmap
 // ---------------------------------------------------------------------------
 
-export interface TecnologiaRoadmapBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'tecnologiaRoadmap'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  intro: {
-    /** Ex.: dashboard do Semog One. */
-    image?: (number | null) | Media
-    /** Selo acima do nome (ex.: "Plataforma própria"). */
-    badge?: string | null
-    name: string
-    description: string
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-  }
-  roadmapLabel?: string | null
-  steps: {
-    title: string
-    text: string
-    status: string
-    /** Destaca o status como "no ar" (`.status.live`). */
-    live?: boolean | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // ClubeBeneficios
 // ---------------------------------------------------------------------------
-
-export interface ClubeBeneficiosBlock {
-  /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
-  anchor?: string | null
-  blockType: 'clubeBeneficios'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  items: {
-    icon?: string | null
-    title: string
-    text: string
-    id?: string | null
-  }[]
-  note?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // Socios
@@ -480,27 +261,13 @@ export interface SociosBlock {
   }[]
   image: number | Media
   caption?: string | null
+  /** `aberta`: a foto ocupa a largura da tela e se dissolve no fundo azul. */
+  tom?: 'aberta' | null
 }
 
 // ---------------------------------------------------------------------------
 // Registros
 // ---------------------------------------------------------------------------
-
-export interface RegistrosBlock {
-  blockType: 'registros'
-  id?: string | number | null
-  blockName?: string | null
-  title?: string | null
-  light?: boolean | null
-  /** Só com `light` ativo — troca `.sec-light` por `.sec-light white`. */
-  white?: boolean | null
-  items?:
-    | {
-        label: string
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // AppShowcase
@@ -510,6 +277,8 @@ export interface AppShowcaseBlock {
   /** Âncora da seção (ex.: `prestacao` para `/solucoes#prestacao`). */
   anchor?: string | null
   blockType: 'appShowcase'
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -535,6 +304,8 @@ export interface AppShowcaseBlock {
     | {
         title: string
         description: string
+        /** Tela do app que este item abre no celular (`AppShowcase/Telas.tsx`). */
+        tela?: 'inicio' | 'encomenda' | 'gestao' | 'perfil'
         id?: string | null
       }[]
     | null
@@ -547,36 +318,6 @@ export interface AppShowcaseBlock {
 // ---------------------------------------------------------------------------
 // Testimonials
 // ---------------------------------------------------------------------------
-
-export interface TestimonialsBlock {
-  blockType: 'testimonials'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title?: string | null
-  items?:
-    | {
-        quote: string
-        author: string
-        role?: string | null
-        /** Condomínio ou empresa */
-        org?: string | null
-        city?: string | null
-        /** Estrelas. Vazio = sem estrelas. */
-        rating?: number | null
-        photo?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-  /** Faixa de nomes/logos abaixo dos depoimentos. Sem imagem, renderiza o nome em texto. */
-  logos?:
-    | {
-        name: string
-        logo?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // Faq
@@ -606,58 +347,9 @@ export interface FaqBlock {
 // CTABand
 // ---------------------------------------------------------------------------
 
-export interface CTABandBlock {
-  blockType: 'ctaBand'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('band' | 'centered') | null
-  title: string
-  /** Trecho final de `title` a destacar em gradiente. Só no variant `centered`. */
-  titleAccent?: string | null
-  text?: string | null
-  cta: {
-    label: string
-    href: string
-  }
-  /** Segundo caminho, ao lado do CTA principal (ex.: WhatsApp). Só tem efeito na variante `centered`. */
-  secondaryCta?: {
-    label?: string | null
-    href?: string | null
-  }
-  /** Só no variant `centered`. Default `white`. */
-  buttonVariant?: ('white' | 'primary') | null
-  /** Só no variant `centered`. `max-width` do `.final-cta h2`. */
-  headingMaxWidth?: string | null
-  /** Só no variant `centered`. `font-size` do `.final-cta h2`. Vazio = tamanho padrão de `h2`. */
-  headingFontSize?: string | null
-}
-
 // ---------------------------------------------------------------------------
 // CustoChecklist
 // ---------------------------------------------------------------------------
-
-export interface CustoChecklistBlock {
-  blockType: 'custoChecklist'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  /** Trecho final de `title` a destacar em gradiente `.gx`. */
-  titleAccent?: string | null
-  paragraphs: {
-    text: string
-    id?: string | null
-  }[]
-  cta: {
-    label: string
-    href: string
-  }
-  /** Rótulo acima da lista (`.cost-card .top`). */
-  checklistLabel: string
-  checklist: {
-    text: string
-    id?: string | null
-  }[]
-}
 
 // ---------------------------------------------------------------------------
 // RichText
@@ -729,52 +421,9 @@ export interface BlogFeaturedBlock {
 // Showcase
 // ---------------------------------------------------------------------------
 
-export interface ShowcaseBlock {
-  blockType: 'showcase'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  features?:
-    | {
-        title: string
-        description: string
-        id?: string | null
-      }[]
-    | null
-  cta?: {
-    label?: string | null
-    href?: string | null
-  }
-  mediaSide?: ('left' | 'right') | null
-}
-
 // ---------------------------------------------------------------------------
 // Benefits
 // ---------------------------------------------------------------------------
-
-export interface BenefitsBlock {
-  blockType: 'benefits'
-  id?: string | number | null
-  blockName?: string | null
-  variant?: ('grid' | 'bento') | null
-  eyebrow?: string | null
-  title?: string | null
-  /** Trecho final de `title` a destacar em gradiente. Só no variant bento. */
-  titleAccent?: string | null
-  items?:
-    | {
-        title: string
-        description: string
-        /** Número gigante da célula (.num). Só no variant bento. */
-        value?: string | null
-        /** Foto de fundo da célula (c4). Só no variant bento. */
-        image?: (number | null) | Media
-        id?: string | null
-      }[]
-    | null
-}
 
 // ---------------------------------------------------------------------------
 // ContactInfo
@@ -810,6 +459,10 @@ export interface ContactInfoBlock {
       }[]
     | null
   whatsapp?: string | null
+  /** Só na variante `units`. Horário comum a todas, uma vez só. */
+  text?: string | null
+  /** Só na variante `units`. Autores dos vídeos; vazio mostra só o aviso de imagem ilustrativa. */
+  creditos?: { texto: string; href: string }[]
 }
 
 // ---------------------------------------------------------------------------
@@ -820,10 +473,30 @@ export interface FormEmbedBlock {
   blockType: 'formEmbed'
   id?: string | number | null
   blockName?: string | null
-  formType: 'contato' | 'proposta'
-  eyebrow?: string | null
+  formType: 'contato'
   title?: string | null
+  titleAccent?: string | null
   text?: string | null
+}
+
+// ---------------------------------------------------------------------------
+// PropostaAbertura
+// ---------------------------------------------------------------------------
+
+export interface PropostaAberturaBlock {
+  blockType: 'propostaAbertura'
+  id?: string | number | null
+  blockName?: string | null
+  imagem: Media
+  title: string
+  titleAccent: string
+  text: string
+  whatsapp: { label: string; href: string }
+  phone: { label: string; href: string }
+  formTitle: string
+  formText: string
+  passosTitle: string
+  passosAccent: string
 }
 
 // ---------------------------------------------------------------------------
@@ -833,10 +506,13 @@ export interface FormEmbedBlock {
 /**
  * Faixa full-bleed de captação (argumento à esquerda, formulário em card de
  * vidro à direita) — a composição das landings de cidade trazida pra home.
- * Diferente de `formEmbed`, que é o card centralizado da `/proposta`.
  */
 export interface PropostaBandBlock {
   blockType: 'propostaBand'
+  /** Só na variante `final`: já marca o tipo no formulário. */
+  tipo?: 'Incorporadora'
+  /** Só na variante `final`: o que ter em mãos para a primeira conversa. */
+  levar?: { title: string; items: string[] }
   id?: string | number | null
   blockName?: string | null
   eyebrow?: string | null
@@ -871,60 +547,17 @@ export interface PropostaBandBlock {
   /** `gradiente` usa a textura de banda do site; `foto` usa `image` com overlay. */
   background?: ('gradiente' | 'foto') | null
   image?: (number | null) | Media
-}
-
-// ---------------------------------------------------------------------------
-// PriceMoment
-// ---------------------------------------------------------------------------
-
-export interface PriceMomentBlock {
-  blockType: 'priceMoment'
-  id?: string | number | null
-  blockName?: string | null
-  /** Número gigante em gradiente (`.huge`), ex.: "1%". */
-  value: string
-  sub?: string | null
-  fine?: string | null
+  /** Fim de `title` em degradê. Só com `variant: 'final'`. */
+  titleAccent?: string | null
+  /** Autores das fotos da página, em letra pequena sob o painel. Só no `final`. */
+  creditos?: { texto: string; href: string }[] | null
+  /** `final`: desfecho da página, num painel único e sem `highlight`/`proofs`/foto. Usado pela home. */
+  variant?: 'final' | null
 }
 
 // ---------------------------------------------------------------------------
 // Compare
 // ---------------------------------------------------------------------------
-
-export interface CompareBlock {
-  blockType: 'compare'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  before: {
-    tag: string
-    items: {
-      text: string
-      id?: string | null
-    }[]
-  }
-  after: {
-    tag: string
-    items: {
-      text: string
-      id?: string | null
-    }[]
-  }
-}
-
-// ---------------------------------------------------------------------------
-// PartnerSplit
-// ---------------------------------------------------------------------------
-
-export interface PartnerSplitBlock {
-  blockType: 'partnerSplit'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  text: string
-  /** Trecho de `text` a destacar em `<strong>` navy-500, ex.: "G5 Partners". */
-  highlight?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // DevQuote
@@ -943,45 +576,9 @@ export interface DevQuoteBlock {
 // ProcessoTimeline
 // ---------------------------------------------------------------------------
 
-export interface ProcessoTimelineBlock {
-  blockType: 'processoTimeline'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  items: {
-    /** Markup interno do ícone do dot (paths/circles/rects, sem a tag `<svg>` em volta), viewBox 24x24. */
-    iconSvg: string
-    title: string
-    text: string
-    tags?:
-      | {
-          label: string
-          id?: string | null
-        }[]
-      | null
-    id?: string | null
-  }[]
-}
-
 // ---------------------------------------------------------------------------
 // Bairros
 // ---------------------------------------------------------------------------
-
-export interface BairrosBlock {
-  blockType: 'bairros'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  items?:
-    | {
-        label: string
-        id?: string | null
-      }[]
-    | null
-  /** Nota de apoio abaixo dos pills. */
-  note?: string | null
-}
 
 // ---------------------------------------------------------------------------
 // QuickLinks
@@ -998,7 +595,7 @@ export interface QuickLinksBlock {
         icon: 'whatsapp' | 'email' | 'document'
         title: string
         description: string
-        /** Linha em destaque no fim do card (`.quick-card .val`). */
+        /** Linha em destaque do cartão. */
         value: string
         href: string
         /** Abre em nova aba (`target="_blank" rel="noopener"`). */
@@ -1023,45 +620,14 @@ export interface SelfServeBlock {
   items?:
     | {
         title: string
+        /** Por onde resolve: "Pelo WhatsApp", "Na área do cliente". */
         description: string
-        href: string
+        /** Destino, ou `mensagem` para abrir o WhatsApp com o pedido escrito (sem números). */
+        href?: string
+        mensagem?: string
         id?: string | null
       }[]
     | null
-  /** Nota de apoio abaixo da grade (`.ss-note`). */
-  note?: string | null
-}
-
-// ---------------------------------------------------------------------------
-// TrustPanel
-// ---------------------------------------------------------------------------
-
-export interface TrustPanelBlock {
-  blockType: 'trustPanel'
-  id?: string | number | null
-  blockName?: string | null
-  /** Fundo do cartão de estatísticas (`.hero-card`), escurecido por um overlay. */
-  photo?: (number | null) | Media
-  /** Os 4 números do `.trust-stats`. Fixos, sem animação de contador. */
-  stats?:
-    | {
-        value: string
-        label: string
-        id?: string | null
-      }[]
-    | null
-  /** Citação sobre o Semog Garante (`.trust-quote`). */
-  quote: string
-  /** Trecho final de `quote` a destacar (`.trust-quote em`, cor sólida, sem itálico). */
-  quoteAccent?: string | null
-  quoteText: string
-  whatsappTitle: string
-  /** Texto antes do número, ex.: "Chame no WhatsApp:" */
-  whatsappText?: string | null
-  /** Dígitos puros, usado no link `https://wa.me/<whatsapp>`. */
-  whatsapp: string
-  /** Telefone formatado, ex.: "(81) 9 9999-9999". */
-  whatsappDisplay: string
 }
 
 // ---------------------------------------------------------------------------
@@ -1108,53 +674,268 @@ export interface ReconhecimentoBlock {
     label: string
     href: string
   } | null
+  /** Foto real do reconhecimento. Com ela, a faixa vira seção: `position` grande, texto e foto. */
+  image?: (string | null) | Media
+  /** Cor da seção seguinte: a borda de baixo se dissolve nela em janelas. Só com `image`. */
+  passagem?: string | null
+  /** Posição em destaque, ex.: "5º". Só aparece com `image`. */
+  position?: string | null
 }
 
 // ---------------------------------------------------------------------------
-// Union — todos os 42 blocos (mesma ordem do `layout` de `Page` em payload-types.ts)
+// SemogOne
+// ---------------------------------------------------------------------------
+
+export interface SemogOneBlock {
+  blockType: 'semogOne'
+  id?: string | number | null
+  blockName?: string | null
+  title: string
+  /** Fim de `title` em degradê. */
+  titleAccent?: string | null
+  text: string
+  /** Cada cartão aponta para um desenho de tela do próprio componente. */
+  cards: {
+    tela: 'ata' | 'assinatura' | 'whatsapp' | 'despesa' | 'previsao'
+    title: string
+    text: string
+    link?: { label: string; href: string }
+  }[]
+  /** Aviso de que os desenhos usam dados fictícios. */
+  note: string
+  cta: { label: string; href: string }
+}
+
+// ---------------------------------------------------------------------------
+// Soluções
+// ---------------------------------------------------------------------------
+
+interface BlocoBase {
+  id?: string | number | null
+  blockName?: string | null
+}
+
+// ---------------------------------------------------------------------------
+// Páginas de serviço: administração, prestação de contas e software de gestão
+// ---------------------------------------------------------------------------
+
+/** Em todos, `titleAccent` é o fim exato de `title`, em degradê. */
+export interface ServicoAberturaBlock extends BlocoBase {
+  blockType: 'servicoAbertura'
+  title: string
+  titleAccent: string
+  text: string
+  image?: Media
+  /** No lugar da foto: o mês em lista, com a nota de cada despesa. Dados fictícios. */
+  despesas?: {
+    title: string
+    items: { nome: string; valor: string; documento: string; fornecedor: string }[]
+    note: string
+  }
+  ctas: { label: string; href: string; variant: 'white' | 'glass' }[]
+}
+
+export interface ServicoMesBlock extends BlocoBase {
+  blockType: 'servicoMes'
+  title: string
+  titleAccent: string
+  /** `dias` acendem no calendário quando o passo chega. */
+  items: { title: string; text: string; quem: 'semog' | 'sindico'; dias: number[] }[]
+  note: string
+}
+
+export interface ServicoMosaicoBlock extends BlocoBase {
+  blockType: 'servicoMosaico'
+  title: string
+  titleAccent: string
+  items: { title: string; text: string; link?: { label: string; href: string } }[]
+}
+
+export interface ServicoPrecoBlock extends BlocoBase {
+  blockType: 'servicoPreco'
+  title: string
+  titleAccent: string
+  text: string
+  cta: { label: string; href: string }
+  listTitle: string
+  items: string[]
+}
+
+export interface ServicoComparadorBlock extends BlocoBase {
+  blockType: 'servicoComparador'
+  title: string
+  titleAccent: string
+  antes: string
+  depois: string
+  note: string
+}
+
+export interface ServicoPassosBlock extends BlocoBase {
+  blockType: 'servicoPassos'
+  title: string
+  titleAccent: string
+  items: { title: string; text: string }[]
+}
+
+/** Página `/eventos` inteira. `titleAccent` é o fim exato de `title`. */
+export interface EventosBlock extends BlocoBase {
+  blockType: 'eventos'
+  title: string
+  titleAccent: string
+  text: string
+  video: { arquivo: Media; poster: Media; legenda: string; inicio?: number }
+  paineis: {
+    onde: string
+    title: string
+    text: string
+    tom: 'foto' | 'gelo'
+    image?: Media
+    edicoes?: { ano: string; text: string }[]
+    cta?: { label: string; href: string }
+  }[]
+  proximo: {
+    title: string
+    titleAccent: string
+    text: string
+    cta: { label: string; href: string }
+    /** Aviso sobre as imagens da página. */
+    nota: string
+  }
+}
+
+export interface ServicoRiscadoBlock extends BlocoBase {
+  blockType: 'servicoRiscado'
+  title: string
+  items: string[]
+  end: string
+  endAccent: string
+  text: string
+}
+
+export interface SolucoesAberturaBlock extends BlocoBase {
+  blockType: 'solucoesAbertura'
+  /** Uma linha do título por item. */
+  headline: string[]
+  text: string
+  pedidos: { assunto: string; resolvido: string }[]
+  ctas: { label: string; href: string; variant: 'white' | 'glass' }[]
+}
+
+export interface SolucoesServicosBlock extends BlocoBase {
+  blockType: 'solucoesServicos'
+  title: string
+  titleAccent?: string | null
+  items: { title: string; text: string }[]
+}
+
+export interface SolucoesFilmeBlock extends BlocoBase {
+  blockType: 'solucoesFilme'
+  title: string
+  titleAccent?: string | null
+  text: string
+  /** Seis passos, na ordem das cenas de `Solucoes/Filme.tsx`. */
+  passos: { title: string; text: string }[]
+  oficinas: {
+    demo: 'previsao' | 'contas' | 'recados'
+    title: string
+    text: string
+    /** Convite para mexer na demonstração. */
+    dica?: string
+    anchor?: string
+    link?: { label: string; href: string }
+  }[]
+  /** Aviso de que as demonstrações usam dados fictícios. */
+  note: string
+  /** O que ainda vai ser lançado, sempre com o ano no título. */
+  novidades?: {
+    title: string
+    items: { cena: 'contratos' | 'manutencao'; title: string; text: string }[]
+    /** Diz que é ilustração e que ainda não foi lançado. */
+    note: string
+  }
+}
+
+export interface SolucoesPublicosBlock extends BlocoBase {
+  blockType: 'solucoesPublicos'
+  title: string
+  titleAccent?: string | null
+  image: number | Media
+  items: { anchor: string; title: string; text: string; lista: string[] }[]
+  /** Apresentação completa, fora do shell do site. */
+  convite?: { label: string; href: string }
+}
+
+export interface ObraEtapasBlock extends BlocoBase {
+  blockType: 'obraEtapas'
+  title: string
+  titleAccent?: string | null
+  /** Cinco etapas, na ordem dos documentos de `Obra/Folhas`. `icone`: `d` dos traços, 24x24. */
+  items: { icone: string[]; title: string; text: string; tags: string[] }[]
+  note: string
+}
+
+export interface ObraGanhosBlock extends BlocoBase {
+  blockType: 'obraGanhos'
+  title: string
+  titleAccent?: string | null
+  image: number | Media
+  principal: { title: string; text: string }
+  items: { title: string; text: string }[]
+  cidades: { title: string; text: string; fotos: { nome: string; image: number | Media }[] }
+}
+
+export interface ObraPapeisBlock extends BlocoBase {
+  blockType: 'obraPapeis'
+  title: string
+  titleAccent?: string | null
+  text: string
+  /** O que cada lado cuida, em poucas palavras, sob o nome da coluna. */
+  lados: { construtora: string; semog: string }
+  fases: { nome: string; nota?: string; construtora: string[]; semog: string[] }[]
+  note: string
+  convite: { label: string; href: string }
+}
+
+// ---------------------------------------------------------------------------
+// Union — todos os blocos (mesma ordem do `layout` de `Page` em payload-types.ts)
 // ---------------------------------------------------------------------------
 
 export type Block =
   | HeroBlock
   | StatsBlock
-  | ValuesMarqueeBlock
   | WordsSectionBlock
   | PillarsBlock
   | TimelineBlock
-  | SolucoesBentoBlock
-  | SolutionSplitBlock
-  | ProdutosGridBlock
-  | FeatureGridBlock
-  | GaranteBlock
   | CitiesBlock
-  | HumanQuoteBlock
-  | PrestacaoBlock
-  | TecnologiaRoadmapBlock
-  | ClubeBeneficiosBlock
   | SociosBlock
-  | RegistrosBlock
   | AppShowcaseBlock
-  | TestimonialsBlock
   | FaqBlock
-  | CTABandBlock
-  | CustoChecklistBlock
   | RichTextBlock
   | BlogListBlock
   | BlogFeaturedBlock
-  | ShowcaseBlock
-  | BenefitsBlock
   | ContactInfoBlock
   | FormEmbedBlock
+  | PropostaAberturaBlock
   | PropostaBandBlock
-  | PriceMomentBlock
-  | CompareBlock
-  | PartnerSplitBlock
   | DevQuoteBlock
-  | ProcessoTimelineBlock
-  | BairrosBlock
   | QuickLinksBlock
   | SelfServeBlock
-  | TrustPanelBlock
   | LegalHeroBlock
   | ReconhecimentoBlock
+  | SemogOneBlock
+  | SolucoesAberturaBlock
+  | SolucoesServicosBlock
+  | SolucoesFilmeBlock
+  | SolucoesPublicosBlock
+  | EventosBlock
+  | ServicoAberturaBlock
+  | ServicoMesBlock
+  | ServicoMosaicoBlock
+  | ServicoPrecoBlock
+  | ServicoComparadorBlock
+  | ServicoPassosBlock
+  | ServicoRiscadoBlock
+  | ObraEtapasBlock
+  | ObraPapeisBlock
+  | ObraGanhosBlock
   | CookiePreferencesBlock

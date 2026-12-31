@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 
 /**
- * Extrai o primeiro frame de `public/hero/recife.mp4` para servir de `poster`
+ * Extrai o primeiro frame de `public/hero/home-recife.mp4` para servir de `poster`
  * do hero — sem ele, a seção abre preta até o vídeo decodificar. Usa o
  * Chromium do Playwright (já é dependência do projeto, via `@playwright/test`
  * — o pacote `playwright` solto não está instalado aqui) em vez de ffmpeg,
@@ -13,8 +13,8 @@ import sharp from 'sharp'
  *
  * Rodar de novo só quando o primeiro clipe da sequência mudar.
  */
-const SRC = 'public/hero/recife.mp4'
-const OUT = 'public/hero/poster.webp'
+const SRC = 'public/hero/home-recife.mp4'
+const OUT = 'public/hero/home-poster.webp'
 
 const tmp = mkdtempSync(join(tmpdir(), 'poster-'))
 const browser = await chromium.launch()

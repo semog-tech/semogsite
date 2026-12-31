@@ -51,9 +51,10 @@ describe('sitemap.xml', () => {
     expect(entries.map((e) => e.url)).not.toContain(absoluteUrl('experience'))
   })
 
-  it('inclui a landing da Black Friday', async () => {
-    const entries = await sitemap()
-    expect(entries.map((e) => e.url)).toContain(absoluteUrl('black-friday'))
+  it('não lista as páginas aposentadas', async () => {
+    const urls = (await sitemap()).map((e) => e.url)
+    expect(urls).not.toContain(absoluteUrl('black-friday'))
+    expect(urls).not.toContain(absoluteUrl('garante'))
   })
 
   it('nunca lista as URLs legadas /locais/ (elas só redirecionam)', async () => {

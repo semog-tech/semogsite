@@ -1,12 +1,14 @@
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
+import { Destaque } from '@/components/ui/Destaque'
 import { Eyebrow } from '@/components/ui/Eyebrow'
 import { Section } from '@/components/ui/Section'
 import { StoreBadges } from '@/components/ui/StoreBadges'
 import { Reveal, Stagger } from '@/motion/reveal'
 import type { AppShowcaseBlock as AppShowcaseBlockType } from '@/types/blocks'
 import type { Media } from '@/types/media'
+import { AppTelas } from './Telas'
 
 /**
  * Seção do aplicativo, fiel a `.app-band`/`.app-grid`/`.app-media`/
@@ -31,6 +33,8 @@ import type { Media } from '@/types/media'
  *   border-line shadow-card`, uma única imagem) — é o que `/solucoes`
  *   usa hoje. Só quando as duas imagens existem é que a mídia vira
  *   `.app-screens` (duas telas sobrepostas, ver `theme.css`).
+ * - `tela` nas features liga o celular redesenhado (`Telas.tsx`), em que cada
+ *   item da lista abre uma tela; aí `image`/`imageSecondary` não são usados.
  * - `rating`/`stores` são blocos totalmente opcionais entre a grade de
  *   features e o CTA; sem eles, nada é renderizado (nem os wrappers
  *   `.app-rating`/`.store-badges`), preservando o layout de `/solucoes`.
@@ -38,6 +42,7 @@ import type { Media } from '@/types/media'
 export function AppShowcaseBlock({
   eyebrow,
   title,
+  titleAccent,
   text,
   image,
   imageSecondary,
@@ -52,11 +57,61 @@ export function AppShowcaseBlock({
   const secondary =
     imageSecondary && typeof imageSecondary === 'object' ? (imageSecondary as Media) : undefined
 
+  const topo = (
+    <>
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      <Reveal as="h2" delay={0.1} className="text-h2">
+        <Destaque texto={title} trecho={titleAccent} variant={theme === 'deep' ? 'ice' : 'brand'} />
+      </Reveal>
+      {text && (
+        <Reveal as="p" delay={0.16} className="mt-4 max-w-[52ch] text-fg-2">
+          {text}
+        </Reveal>
+      )}
+    </>
+  )
+  const fim = (
+    <>
+      {rating?.score && (
+        <div className="app-rating liquid-glass">
+          <span className="app-rating-n">{rating.score}</span>
+          <span className="app-rating-meta">
+            <span className="app-rating-stars" aria-hidden="true">
+              ★★★★★
+            </span>
+            {rating.label && <span>{rating.label}</span>}
+          </span>
+        </div>
+      )}
+      <StoreBadges appStore={stores?.appStore} playStore={stores?.playStore} />
+
+      {cta?.label && cta?.href && (
+        <Button href={cta.href} variant="primary" size="lg" withArrow className="mt-[2rem]">
+          {cta.label}
+        </Button>
+      )}
+    </>
+  )
+
+  if (features?.some((f) => f.tela)) {
+    return (
+      <Section
+        id={anchor ?? undefined}
+        light={theme !== 'deep'}
+        className={theme === 'deep' ? 'bg-navy-950' : titleAccent ? 'app-dia' : undefined}
+      >
+        <Container>
+          <AppTelas features={features} topo={topo} fim={fim} />
+        </Container>
+      </Section>
+    )
+  }
+
   return (
     <Section
       id={anchor ?? undefined}
       light={theme !== 'deep'}
-      className={theme === 'deep' ? 'bg-navy-950' : undefined}
+      className={theme === 'deep' ? 'bg-navy-950' : titleAccent ? 'app-dia' : undefined}
     >
       <Container
         className={
@@ -85,15 +140,7 @@ export function AppShowcaseBlock({
           ))}
 
         <div>
-          {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <Reveal as="h2" delay={0.1} className="text-h2">
-            {title}
-          </Reveal>
-          {text && (
-            <Reveal as="p" delay={0.16} className="mt-4 max-w-[52ch] text-fg-2">
-              {text}
-            </Reveal>
-          )}
+          {topo}
 
           {features && features.length > 0 && (
             <Stagger className="mt-[1.8rem] grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
@@ -106,24 +153,7 @@ export function AppShowcaseBlock({
             </Stagger>
           )}
 
-          {rating?.score && (
-            <div className="app-rating liquid-glass">
-              <span className="app-rating-n">{rating.score}</span>
-              <span className="app-rating-meta">
-                <span className="app-rating-stars" aria-hidden="true">
-                  ★★★★★
-                </span>
-                {rating.label && <span>{rating.label}</span>}
-              </span>
-            </div>
-          )}
-          <StoreBadges appStore={stores?.appStore} playStore={stores?.playStore} />
-
-          {cta?.label && cta?.href && (
-            <Button href={cta.href} variant="primary" size="lg" withArrow className="mt-[2rem]">
-              {cta.label}
-            </Button>
-          )}
+          {fim}
         </div>
       </Container>
     </Section>
