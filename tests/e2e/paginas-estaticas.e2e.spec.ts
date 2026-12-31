@@ -20,9 +20,9 @@ test.describe('páginas servidas do conteúdo estático', () => {
     })
   }
 
-  test('home mantém a faixa de prova e a seção do app', async ({ page }) => {
+  test('home mantém o Semog One e a seção do app', async ({ page }) => {
     await page.goto('http://localhost:3000/')
-    await expect(page.locator('.hero-proof')).toBeVisible()
+    await expect(page.locator('#semog-one')).toBeVisible()
     await expect(page.locator('.app-rating')).toBeVisible()
   })
 
