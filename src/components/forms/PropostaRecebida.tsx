@@ -1,18 +1,7 @@
 import type { ReactNode } from 'react'
 
-/**
- * Confirmação dos formulários de proposta do card navy (`PropostaForm` e
- * `PropostaCurtaForm`): o mesmo aviso nos dois braços do teste A/B, para a
- * diferença medida ser só a do formulário. `semEmail` é o curto, que não pede
- * e-mail: prometer contato "pelo e-mail informado" ali seria falso.
- */
-export function PropostaRecebida({
-  titulo,
-  semEmail = false,
-}: {
-  titulo: ReactNode
-  semEmail?: boolean
-}) {
+/** Confirmação do formulário de proposta (`PropostaForm`). */
+export function PropostaRecebida({ titulo }: { titulo: ReactNode }) {
   return (
     <div role="status" className="py-[1.5rem] text-center">
       <div
@@ -31,8 +20,8 @@ export function PropostaRecebida({
       </div>
       <h3 className="text-h3">{titulo}</h3>
       <p className="mx-auto m-0 max-w-[40ch] text-fg-2">
-        Um consultor da Semog entra em contato pelo{' '}
-        {semEmail ? 'WhatsApp informado' : 'WhatsApp ou e-mail informado'} em até 24 horas úteis.
+        Um consultor da Semog entra em contato pelo WhatsApp ou e-mail informado em até 24 horas
+        úteis.
       </p>
     </div>
   )

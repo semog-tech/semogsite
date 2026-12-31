@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { limparAfterCrm, rodarAfterCrm } from './helpers/afterCrm'
 import { respostaComLotacao } from './helpers/lotacaoExperience'
 
-/** A variante b preserva os dados no CMS e no e-mail, sem envio RD no servidor. */
+/** A proposta das landings de cidade chega ao CMS e ao comercial da praça, sem envio RD no servidor. */
 
 const queryMock = vi.fn()
 const sendMailMock = vi.fn()
@@ -31,16 +31,16 @@ vi.mock('next/headers', () => ({
 }))
 
 const actions = await import('@/app/(frontend)/_actions/submit-form')
-const { propostaRapidaSchema, propostaSchema } = await import('@/lib/form-schemas')
 const { CITY_LANDINGS } = await import('@/data/cityLandings')
 
-/** O que o `PropostaCurtaForm` manda numa landing de Recife. */
-const envioB = {
+/** O que o `PropostaForm` compacto manda numa landing de Recife. */
+const envio = {
+  tipo: 'Condomínio residencial',
   nome: 'Maria Souza',
+  email: 'maria@exemplo.com.br',
   telefone: '+5581999501388',
   nomeCondominio: '',
   cidade: 'Recife e região',
-  testeFormulario: 'b',
 }
 
 let ipSeq = 0
@@ -71,40 +71,16 @@ afterEach(() => {
   vi.unstubAllEnvs()
 })
 
-describe('schemas aceitam a variante do teste e só ela', () => {
-  it('a e b passam; outro valor é recusado; ausente continua valendo (triagem, outras páginas)', () => {
-    expect(propostaRapidaSchema.safeParse(envioB).success).toBe(true)
-    expect(propostaRapidaSchema.safeParse({ ...envioB, testeFormulario: 'c' }).success).toBe(false)
-    const { testeFormulario: _, ...semTeste } = envioB
-    expect(propostaRapidaSchema.safeParse(semTeste).success).toBe(true)
-
-    const completa = {
-      tipo: 'Condomínio residencial',
-      nome: 'Maria Souza',
-      email: 'maria@exemplo.com.br',
-      telefone: '+5581999501388',
-      cidade: 'Recife e região',
-    }
-    const r = propostaSchema.safeParse({ ...completa, testeFormulario: 'a' })
-    expect(r.success && r.data.testeFormulario).toBe('a')
-    expect(propostaSchema.safeParse({ ...completa, testeFormulario: 'x' }).success).toBe(false)
-  })
-})
-
-describe('envio do braço b', () => {
-  it('grava a variante na linha do lead, como proposta', async () => {
-    const result = await actions.submitPropostaRapida(envioB, 'token')
+describe('proposta das landings de cidade', () => {
+  it('aba aberta antes do fim do teste A/B ainda envia: o campo extra é descartado', async () => {
+    const result = await actions.submitForm('proposta', { ...envio, testeFormulario: 'a' }, 'token')
     await rodarAfterCrm()
 
     expect(result.ok).toBe(true)
     const [, params] = insert()
     expect(params[0]).toBe('proposta')
-    expect(params[1]).toMatchObject({
-      nome: 'Maria Souza',
-      telefone: '+5581999501388',
-      cidade: 'Recife e região',
-      testeFormulario: 'b',
-    })
+    expect(params[1]).toMatchObject({ email: 'maria@exemplo.com.br' })
+    expect(params[1]).not.toHaveProperty('testeFormulario')
   })
 
   /**
@@ -127,63 +103,41 @@ describe('envio do braço b', () => {
     landing,
   }) => {
     const cidade = CITY_LANDINGS[landing].cidadeNoFormulario
-    await actions.submitPropostaRapida({ ...envioB, cidade }, 'token')
+    await actions.submitForm('proposta', { ...envio, cidade }, 'token')
     await rodarAfterCrm()
     const [, params] = insert()
     expect(params[1]).toMatchObject({
       nome: 'Maria Souza',
       telefone: '+5581999501388',
       cidade,
-      testeFormulario: 'b',
     })
     expect(pushLeadMock).not.toHaveBeenCalled()
   })
 
-  it.each(PRACAS)('$landing: o e-mail vai a $para com nome, WhatsApp, cidade e a variante', async ({
+  it.each(PRACAS)('$landing: o e-mail vai a $para com nome, WhatsApp e cidade', async ({
     landing,
     para,
   }) => {
     const cidade = CITY_LANDINGS[landing].cidadeNoFormulario
-    await actions.submitPropostaRapida({ ...envioB, cidade }, 'token')
+    await actions.submitForm('proposta', { ...envio, cidade }, 'token')
     await rodarAfterCrm()
 
-    expect(sendMailMock).toHaveBeenCalledTimes(1)
+    // Notificação interna e, porque há e-mail, a confirmação a quem pediu.
+    expect(sendMailMock).toHaveBeenCalledTimes(2)
+    expect(sendMailMock.mock.calls[1][0].to).toContain('maria@exemplo.com.br')
     const [mail] = sendMailMock.mock.calls[0] as [{ to: string[]; react: React.ReactElement }]
     expect(mail.to).toEqual(para)
     const texto = await render(mail.react, { plainText: true })
     expect(texto).toContain('Maria Souza')
     expect(texto).toContain('+5581999501388')
     expect(texto).toContain(cidade)
-    expect(texto).toContain('Teste A/B do formulário (variante)')
   })
 
-  it('Turnstile recusado não grava nada (as proteções valem para o b)', async () => {
+  it('Turnstile recusado não grava nada', async () => {
     verifyTurnstileMock.mockResolvedValue(false)
-    const result = await actions.submitPropostaRapida(envioB, 'token')
+    const result = await actions.submitForm('proposta', envio, 'token')
 
     expect(result.ok).toBe(false)
     expect(queryMock.mock.calls.some(([sql]) => /insert into cms\.leads/i.test(sql))).toBe(false)
-  })
-})
-
-describe('envio do braço a', () => {
-  it('grava testeFormulario a na linha do lead', async () => {
-    const result = await actions.submitForm(
-      'proposta',
-      {
-        tipo: 'Condomínio residencial',
-        nome: 'Maria Souza',
-        email: 'maria@exemplo.com.br',
-        telefone: '+5581999501388',
-        cidade: 'Recife e região',
-        testeFormulario: 'a',
-      },
-      'token',
-    )
-    await rodarAfterCrm()
-
-    expect(result.ok).toBe(true)
-    const [, params] = insert()
-    expect(params[1]).toMatchObject({ testeFormulario: 'a', email: 'maria@exemplo.com.br' })
   })
 })

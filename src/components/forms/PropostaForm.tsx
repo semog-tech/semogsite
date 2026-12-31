@@ -17,7 +17,6 @@ import { type PropostaInput, type PropostaValues, propostaSchema } from '@/lib/f
 import type { SubmitFormResult } from '@/lib/forms'
 import { registrarLeadGerado } from '@/lib/medicaoLead'
 import { lerOrigemDoNavegador } from '@/lib/origemDoNavegador'
-import type { VarianteTesteFormulario } from '@/lib/testeFormulario'
 
 /**
  * Opções de `tipo`/`cargo`/`cidade` — copiadas de propósito de
@@ -90,7 +89,6 @@ export function PropostaForm({
   withCityField = false,
   cidade,
   campanha,
-  testeFormulario,
   temaTurnstile = 'dark',
   tipo,
 }: {
@@ -116,12 +114,6 @@ export function PropostaForm({
    * guarda só o primeiro toque, que pode ser outra página.
    */
   campanha?: string
-  /**
-   * Braço do teste A/B das landings de cidade em que este formulário aparece
-   * (ver `PropostaFormAb`). Vai junto com o envio, para `cms.leads.data`, e no
-   * `generate_lead`. Fora do teste fica ausente.
-   */
-  testeFormulario?: VarianteTesteFormulario
   /** `light` quando o formulário vive em fundo claro (fecho da home). */
   temaTurnstile?: 'light' | 'dark'
   /**
@@ -208,12 +200,7 @@ export function PropostaForm({
 
     let result: SubmitFormResult
     try {
-      result = await submitForm(
-        'proposta',
-        testeFormulario ? { ...dados, testeFormulario } : dados,
-        token,
-        lerOrigemDoNavegador(),
-      )
+      result = await submitForm('proposta', dados, token, lerOrigemDoNavegador())
     } catch (err) {
       // Mesmo par de `global-error.tsx`: console + Sentry. O `console.error`
       // não é redundante — o Sentry só sai do no-op quando
@@ -231,10 +218,7 @@ export function PropostaForm({
     if (result.ok) {
       // Conversão de lead → GA4 `generate_lead`. Marcar como evento-chave no GA4
       // e importar como conversão no Google Ads (o Consent Mode cuida do gating).
-      registrarLeadGerado(
-        'proposta',
-        testeFormulario ? { teste_formulario: testeFormulario } : undefined,
-      )
+      registrarLeadGerado('proposta')
       setStatus('success')
       setMessage(result.message ?? 'Solicitação recebida!')
       return

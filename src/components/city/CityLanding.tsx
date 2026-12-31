@@ -5,7 +5,7 @@ import { FaqBlock } from '@/blocks/Faq/Component'
 import { ReconhecimentoBlock } from '@/blocks/Reconhecimento/Component'
 import { SemogOneBlock } from '@/blocks/SemogOne/Component'
 import { SolucoesServicosBlock } from '@/blocks/Solucoes/Servicos'
-import { PropostaFormAb } from '@/components/forms/PropostaFormAb'
+import { PropostaForm } from '@/components/forms/PropostaForm'
 import { ImageMedia } from '@/components/Media/ImageMedia'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
@@ -13,7 +13,6 @@ import { Creditos } from '@/components/ui/Creditos'
 import { Destaque } from '@/components/ui/Destaque'
 import type { CityLandingData } from '@/data/cityLandings'
 import { TROCA } from '@/data/troca'
-import { scriptTesteFormulario } from '@/lib/testeFormulario'
 import { AoVer } from '@/motion/AoVer'
 import { Words } from '@/motion/Words'
 import type { Block } from '@/types/blocks'
@@ -22,8 +21,8 @@ import type { Block } from '@/types/blocks'
  * Landing de unidade. O que muda por cidade vem de `@/data/cityLandings`; os
  * serviços, o Semog One e o ranking vêm do conteúdo das páginas que já os
  * contam, para o texto existir num lugar só. O título repete o termo de busca
- * (Google Ads e SEO) e o formulário do topo está em teste A/B: ver
- * `docs/teste-ab-formulario.md` antes de mexer nele.
+ * (Google Ads e SEO). O formulário do topo é o completo: venceu o curto no teste
+ * A/B encerrado em 31/12/2026 (9 pessoas contra 4, amostra pequena).
  */
 function bloco<T extends Block['blockType']>(blocos: Block[], tipo: T) {
   return blocos.find((b): b is Extract<Block, { blockType: T }> => b.blockType === tipo)
@@ -69,13 +68,7 @@ export function CityLanding({ data }: { data: CityLandingData }) {
           <div id="proposta" className="cid-form sec-light">
             <h2>Receba uma proposta.</h2>
             <p>A unidade de {city} responde em até 24h úteis.</p>
-            {/* O script decide a variante e a marca no <html> antes de o navegador
-                pintar os formulários logo abaixo: nenhum troca depois de visível. */}
-            <script
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: script nosso, montado de constantes em `@/lib/testeFormulario`, sem input de usuário
-              dangerouslySetInnerHTML={{ __html: scriptTesteFormulario() }}
-            />
-            <PropostaFormAb cidade={data.cidadeNoFormulario} />
+            <PropostaForm compact cidade={data.cidadeNoFormulario} temaTurnstile="light" />
           </div>
         </Container>
       </section>
