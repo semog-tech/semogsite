@@ -210,17 +210,12 @@ describe('mensagemWhatsApp', () => {
   })
 
   it('cai na mensagem genérica fora das landings, sem citar cidade errada', () => {
-    const msg = mensagemWhatsApp('/garante')
+    const msg = mensagemWhatsApp('/solucoes')
     expect(msg).toContain('do meu condomínio.')
     expect(msg).not.toMatch(/Recife|João Pessoa|Belém|Campina/)
   })
 
   it('tolera barra no fim (o pathname pode vir normalizado ou não)', () => {
     expect(mensagemWhatsApp('/administradora-de-condominios-recife/')).toContain('em Recife.')
-  })
-
-  it('na landing de Black Friday, a mensagem já diz que a pessoa quer uma das vagas', () => {
-    expect(mensagemWhatsApp('/black-friday')).toContain('Black Friday')
-    expect(mensagemWhatsApp('/black-friday/')).toContain('10 vagas')
   })
 })

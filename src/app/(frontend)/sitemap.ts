@@ -1,7 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { pages } from '@/../content/pages'
 import { CITY_LANDINGS } from '@/data/cityLandings'
-import { BLACK_FRIDAY_SLUG } from '@/lib/blackFriday'
 import { getAllPosts } from '@/lib/blog'
 import { absoluteUrl } from '@/lib/seo'
 
@@ -9,7 +8,7 @@ export const revalidate = 3600
 
 /**
  * `/sitemap.xml` — páginas estáticas (`content/pages`) + landings de cidade
- * (`src/data/cityLandings.ts`) + a landing da Black Friday + posts
+ * (`src/data/cityLandings.ts`) + apresentações + posts
  * (`content/blog/*.mdx`, via `src/lib/blog.ts`). `lastModified` das páginas
  * usa a data do build (não há `updatedAt` no modelo estático); os posts usam a
  * própria `date` do frontmatter.
@@ -46,29 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(post.date),
   }))
 
-  /**
-   * Landing da Black Friday 2026: rota explícita, fora de `content/pages`, no
-   * mesmo ponto cego das anteriores. Peça de campanha com prazo — sai daqui
-   * quando a campanha encerrar.
-   */
-  const blackFridayEntry: MetadataRoute.Sitemap = [
-    {
-      url: absoluteUrl(BLACK_FRIDAY_SLUG),
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-  ]
-
   const presentationEntries: MetadataRoute.Sitemap = ['para-condominios', 'para-construtoras'].map(
     (slug) => ({ url: absoluteUrl(slug), lastModified: now }),
   )
 
-  return [
-    ...pageEntries,
-    ...cityEntries,
-    ...blackFridayEntry,
-    ...presentationEntries,
-    ...postEntries,
-  ]
+  return [...pageEntries, ...cityEntries, ...presentationEntries, ...postEntries]
 }

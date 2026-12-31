@@ -110,7 +110,7 @@ export function PropostaForm({
    */
   cidade?: PropostaValues['cidade']
   /**
-   * Campanha de origem (ex.: a landing de Black Friday). Vai como texto da
+   * Campanha de origem (landing de campanha). Vai como texto da
    * `mensagem`, num hidden da variante compacta, para o lead chegar ao CRM e ao
    * e-mail da equipe já dizendo de que oferta veio — a atribuição por cookie
    * guarda só o primeiro toque, que pode ser outra página.
@@ -489,7 +489,7 @@ export function PropostaForm({
             permitirCapturaRd
             as="select"
             label="Seu papel"
-            placeholder="Selecione uma opção (opcional)"
+            placeholder="Opcional"
             options={CARGO_OPTIONS}
             error={errors.cargo?.message}
             {...register('cargo', { setValueAs: (value) => (value === '' ? undefined : value) })}
@@ -499,9 +499,9 @@ export function PropostaForm({
       <Field
         permitirCapturaRd
         label="Nome do condomínio"
-        hint="Opcional — se ainda não tiver um nome definido, pode deixar em branco"
+        hint="Se ainda não tiver nome, deixe em branco."
         autoComplete="off"
-        placeholder="Ex.: Residencial Jardins do Atlântico"
+        placeholder="Opcional"
         error={errors.nomeCondominio?.message}
         {...register('nomeCondominio')}
       />

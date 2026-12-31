@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 const root = resolve('public/apresentacoes-comerciais')
 
 describe('pacote público das apresentações', () => {
-  it('publica somente as entradas, arte aprovada, PDFs e fontes licenciadas', async () => {
+  it('publica somente as entradas, arte aprovada, PDFs e fontes do site', async () => {
     expect((await readdir(root)).sort()).toEqual(
       [
         'condominios.html',
@@ -20,14 +20,11 @@ describe('pacote público das apresentações', () => {
     )
     expect((await readdir(resolve(root, 'webfonts'))).sort()).toEqual(
       [
-        'Inter-LICENSE.txt',
-        'Saira-OFL.txt',
-        'Inter-Regular.woff2',
-        'Inter-Medium.woff2',
-        'Inter-SemiBold.woff2',
-        'Saira-Light.woff2',
-        'Saira-Regular.woff2',
-        'Saira-Medium.woff2',
+        'clash-display-500.woff2',
+        'clash-display-600.woff2',
+        'satoshi-400.woff2',
+        'satoshi-500.woff2',
+        'satoshi-700.woff2',
       ].sort(),
     )
   })
@@ -37,6 +34,7 @@ describe('pacote público das apresentações', () => {
       const content = await readFile(resolve(root, name), 'utf8')
       expect(content).not.toMatch(/\.\.\/|googletagmanager|rdstation|clarity\.ms/)
       expect(content).not.toContain('{{')
+      expect(content).not.toMatch(/Semog Garante|\/garante/)
     }
   })
 })

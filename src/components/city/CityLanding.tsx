@@ -12,6 +12,7 @@ import { Container } from '@/components/ui/Container'
 import { Creditos } from '@/components/ui/Creditos'
 import { Destaque } from '@/components/ui/Destaque'
 import type { CityLandingData } from '@/data/cityLandings'
+import { TROCA } from '@/data/troca'
 import { scriptTesteFormulario } from '@/lib/testeFormulario'
 import { AoVer } from '@/motion/AoVer'
 import { Words } from '@/motion/Words'
@@ -36,16 +37,6 @@ const NUMEROS = [
   { valor: '35 anos', texto: 'administrando condomínios' },
   { valor: '650', texto: 'condomínios com a Semog' },
   { valor: '70 mil', texto: 'clientes atendidos' },
-]
-
-const TROCA = [
-  { titulo: 'A gente conversa', texto: 'Você conta como é o condomínio e o que incomoda hoje.' },
-  { titulo: 'A proposta chega', texto: 'Em até 24 horas úteis, feita para o seu condomínio.' },
-  { titulo: 'A assembleia aprova', texto: 'A decisão de trocar é dos condôminos.' },
-  {
-    titulo: 'A gente faz a mudança',
-    texto: 'Documentos, avisos e transição financeira, sem parar boletos nem pagamentos.',
-  },
 ]
 
 export function CityLanding({ data }: { data: CityLandingData }) {

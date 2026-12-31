@@ -41,7 +41,7 @@ test.describe('Home', () => {
 })
 
 test.describe('Páginas institucionais', () => {
-  for (const rota of ['/semog', '/solucoes', '/garante', '/contato', '/proposta', '/blog']) {
+  for (const rota of ['/semog', '/solucoes', '/contato', '/proposta', '/blog']) {
     test(`${rota} responde 200 e tem h1`, async ({ page }) => {
       const res = await page.goto(`http://localhost:3000${rota}`)
       expect(res?.status()).toBe(200)

@@ -58,7 +58,7 @@ export const administracaoDeCondominios: PageData = {
           iconSvg: '<path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/>',
           title: 'Cobrança e inadimplência',
           description:
-            'Régua de cobrança profissional e, com o Semog Garante, receita 100% assegurada em contrato.',
+            'Cobrança acompanhada mês a mês, dentro da lei e com respeito a quem está em atraso.',
         },
         {
           iconSvg:
@@ -145,7 +145,7 @@ export const administracaoDeCondominios: PageData = {
           text: 'No mercado, a taxa de administração varia conforme o porte do condomínio e o escopo contratado. Desconfie de preço único sem conhecer o condomínio: gestão séria começa com diagnóstico.',
         },
         {
-          text: 'Na Semog, a proposta é personalizada, sem custos escondidos, e o Semog Garante pode zerar a inadimplência por 1% da arrecadação.',
+          text: 'Na Semog, a proposta é personalizada, sem custos escondidos, com o escopo detalhado antes de você decidir.',
         },
       ],
       cta: { label: 'Solicitar proposta', href: '/proposta' },
@@ -176,7 +176,7 @@ export const administracaoDeCondominios: PageData = {
         {
           question: 'Quanto custa contratar?',
           answer:
-            'Depende do porte e do escopo. A Semog envia proposta personalizada em até 24 horas úteis, sem compromisso, com tudo discriminado: taxa de administração, serviços incluídos e opcionais como o Semog Garante.',
+            'Depende do porte e do escopo. A Semog envia proposta personalizada em até 24 horas úteis, sem compromisso, com tudo discriminado: taxa de administração, serviços incluídos e o que é opcional.',
         },
         {
           question: 'Como escolher a administradora certa?',

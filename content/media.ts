@@ -25,7 +25,7 @@ const ALT_BY_FILENAME: Record<string, string> = {
   'associacoes.webp': 'Reunião de associação de moradores ao entardecer',
   'incorporadoras.webp': 'Obra de torre residencial ao amanhecer',
   'garante.webp':
-    'Escudo de vidro protegendo torres residenciais em miniatura, símbolo do Semog Garante',
+    'Escudo de vidro protegendo torres residenciais em miniatura',
   'prestacao-contas.webp':
     'Prestação de contas digital da Semog em um notebook: gráficos, documentos e assinatura digital',
   'app-phone.webp': 'Aplicativo Semog em um smartphone',
@@ -65,8 +65,6 @@ const ALT_BY_FILENAME: Record<string, string> = {
   // ---- Vídeos (_reference/assets/video/) ----
   'hero.mp4':
     'Vídeo do hero: dolly lento sobre três torres residenciais à noite, com neblina e janelas acendendo',
-  'garante.mp4':
-    'Vídeo do Semog Garante: escudo de vidro protegendo uma maquete de três torres residenciais',
   // ---- Telas do aplicativo (public/app-screens/) ----
   'app-inicio.webp': 'Tela inicial do aplicativo Semog, com atalhos para Portaria e Área do condômino',
   'app-encomenda.webp': 'Detalhe de uma encomenda no aplicativo Semog, com QR code para retirada',
@@ -176,19 +174,12 @@ const DIMENSIONS_BY_FILENAME: Record<string, { width: number; height: number }> 
 /**
  * Arquivos servidos do próprio repositório (`public/`) em vez do bucket.
  *
- * `garante.mp4` saiu do Supabase em 30/07/2026 por dois motivos medidos: o
- * arquivo no bucket era o export cru (1080p a 9,7 Mbps, **7,3 MB** para 6
- * segundos de loop decorativo) e o bucket responde mais devagar que a CDN da
- * Vercel (TTFB 464ms × 210ms). A versão local tem 272 KB — 27× menor, sem
- * diferença visível atrás do gradiente da banda.
- *
- * Mesma ressalva do `/hero/:file*.mp4` em `next.config.ts`: o nome é semântico,
+ * Vale a ressalva do `/hero/:file*.mp4` em `next.config.ts`: o nome é semântico,
  * não versionado por hash, e o arquivo vai com cache imutável de 1 ano. Para
  * trocar o clipe, **renomear o arquivo** e atualizar o caminho aqui — sobrepor
  * o mesmo nome deixaria visitantes recorrentes com o clipe antigo por até 1 ano.
  */
 const LOCAL_BY_FILENAME: Record<string, string> = {
-  'garante.mp4': '/media/garante.mp4',
   // As fotos das atividades nascem no repositório (não passaram pelo seed do
   // bucket, que era do Payload). Servidas de `/public`, entram no build e no
   // CDN da Vercel junto com o resto — e trocar a imagem de uma atividade é

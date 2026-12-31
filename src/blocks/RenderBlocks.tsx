@@ -16,19 +16,17 @@ import { DevQuoteBlock } from './DevQuote/Component'
 import { FaqBlock } from './Faq/Component'
 import { FeatureGridBlock } from './FeatureGrid/Component'
 import { FormEmbedBlock } from './FormEmbed/Component'
-import { GaranteBlock } from './Garante/Component'
 import { HeroBlock } from './Hero/Component'
 import { HumanQuoteBlock } from './HumanQuote/Component'
 import { LegalHeroBlock } from './LegalHero/Component'
 import { ObraEtapasBlock } from './Obra/Etapas'
 import { ObraGanhosBlock } from './Obra/Ganhos'
 import { ObraPapeisBlock } from './Obra/Papeis'
-import { PartnerSplitBlock } from './PartnerSplit/Component'
 import { PillarsBlock } from './Pillars/Component'
 import { PrestacaoBlock } from './Prestacao/Component'
-import { PriceMomentBlock } from './PriceMoment/Component'
 import { ProcessoTimelineBlock } from './ProcessoTimeline/Component'
 import { ProdutosGridBlock } from './ProdutosGrid/Component'
+import { PropostaAberturaBlock } from './PropostaAbertura/Component'
 import { PropostaBandBlock } from './PropostaBand/Component'
 import { QuickLinksBlock } from './QuickLinks/Component'
 import { ReconhecimentoBlock } from './Reconhecimento/Component'
@@ -48,7 +46,6 @@ import { StatsBlock } from './Stats/Component'
 import { TecnologiaRoadmapBlock } from './TecnologiaRoadmap/Component'
 import { TestimonialsBlock } from './Testimonials/Component'
 import { TimelineBlock } from './Timeline/Component'
-import { TrustPanelBlock } from './TrustPanel/Component'
 import { ValuesMarqueeBlock } from './ValuesMarquee/Component'
 import { WordsSectionBlock } from './WordsSection/Component'
 
@@ -64,7 +61,6 @@ const map: Record<string, (props: any) => React.ReactNode> = {
   solutionSplit: SolutionSplitBlock,
   produtosGrid: ProdutosGridBlock,
   featureGrid: FeatureGridBlock,
-  garante: GaranteBlock,
   cities: CitiesBlock,
   humanQuote: HumanQuoteBlock,
   prestacao: PrestacaoBlock,
@@ -85,16 +81,14 @@ const map: Record<string, (props: any) => React.ReactNode> = {
   benefits: BenefitsBlock,
   contactInfo: ContactInfoBlock,
   formEmbed: FormEmbedBlock,
+  propostaAbertura: PropostaAberturaBlock,
   propostaBand: PropostaBandBlock,
-  priceMoment: PriceMomentBlock,
   compare: CompareBlock,
-  partnerSplit: PartnerSplitBlock,
   devQuote: DevQuoteBlock,
   processoTimeline: ProcessoTimelineBlock,
   bairros: BairrosBlock,
   quickLinks: QuickLinksBlock,
   selfServe: SelfServeBlock,
-  trustPanel: TrustPanelBlock,
   legalHero: LegalHeroBlock,
   reconhecimento: ReconhecimentoBlock,
   semogOne: SemogOneBlock,

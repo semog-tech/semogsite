@@ -4,7 +4,6 @@ const ROTAS = [
   '/',
   '/semog',
   '/solucoes',
-  '/garante',
   '/incorporadoras',
   '/contato',
   '/proposta',

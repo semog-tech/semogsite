@@ -76,7 +76,7 @@ test('assets, PDF e CSP são servidos na rota pública sem terceiros', async ({ 
   expect(response?.headers()['content-security-policy']).toContain("script-src 'self'")
   await expect(page.locator('html')).not.toHaveClass(/sem-js/)
   await page.evaluate(() => document.fonts.ready)
-  expect(await page.evaluate(() => document.fonts.check('300 32px Saira'))).toBe(true)
+  expect(await page.evaluate(() => document.fonts.check('500 32px "Clash Display"'))).toBe(true)
   expect(violations).toEqual([])
   for (const publico of ['condominios', 'construtoras']) {
     const pdf = `${base}/apresentacoes-comerciais/semog-${publico}.pdf`
@@ -91,7 +91,7 @@ test('assets, PDF e CSP são servidos na rota pública sem terceiros', async ({ 
 test('mobile mantém página dentro da viewport e pausa os desenhos', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto(`${base}/para-construtoras`)
-  await page.getByRole('button', { name: 'Pausar movimento', exact: true }).click()
+  await page.locator('#k-linha [data-pausa]').click()
   await page.waitForTimeout(450)
   await expect(page.locator('html')).toHaveClass(/pausado/)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
@@ -105,7 +105,18 @@ test('mobile mantém página dentro da viewport e pausa os desenhos', async ({ p
   )
   await page.locator('[data-publico-btn="construtoras"]').click()
   await page.locator('#k-comeco').scrollIntoViewIfNeeded()
-  await expect(page.locator('#k-comeco a[href="https://www.semog.com.br/proposta"]')).toBeVisible()
+  await expect(page.locator('#k-comeco a[href="/incorporadoras#proposta"]')).toBeVisible()
+})
+
+test('setas percorrem as etapas da cena', async ({ page }) => {
+  await page.goto(`${base}/para-condominios#c-demanda`)
+  const cena = page.locator('#c-demanda')
+  await expect(cena.locator('.passo-conta')).toHaveText('1 de 6')
+  await expect(cena.getByRole('button', { name: 'Etapa anterior' })).toBeDisabled()
+  await cena.getByRole('button', { name: 'Próxima etapa' }).click()
+  await expect(cena.locator('.passo-conta')).toHaveText('2 de 6')
+  await cena.getByRole('button', { name: 'Etapa anterior' }).click()
+  await expect(cena.locator('.passo-conta')).toHaveText('1 de 6')
 })
 
 test('sitemap preserva páginas existentes e inclui as duas URLs canônicas', async ({ request }) => {

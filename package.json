@@ -24,6 +24,7 @@
     "content:build": "node scripts/build-mdx.mjs",
     "postinstall": "node scripts/build-mdx.mjs",
     "presentations:build": "node scripts/build-presentations.mjs",
+    "presentations:pdf": "node presentations/pdf/build.mjs",
     "presentations:check": "node scripts/build-presentations.mjs --check"
   },
   "dependencies": {

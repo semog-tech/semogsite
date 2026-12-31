@@ -12,7 +12,6 @@ import type { PageData } from '@/types/content'
 import { administracaoDeCondominios } from './administracao-de-condominios'
 import { blog } from './blog'
 import { contato } from './contato'
-import { garante } from './garante'
 import { home } from './home'
 import { incorporadoras } from './incorporadoras'
 import { prestacaoDeContasCondominio } from './prestacao-de-contas-condominio'
@@ -28,7 +27,6 @@ export const pages: Record<string, PageData> = {
   semog,
   solucoes,
   'administracao-de-condominios': administracaoDeCondominios,
-  garante,
   incorporadoras,
   'prestacao-de-contas-condominio': prestacaoDeContasCondominio,
   'software-de-gestao-condominial': softwareDeGestaoCondominial,

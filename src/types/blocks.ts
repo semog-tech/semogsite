@@ -319,43 +319,6 @@ export interface FeatureGridBlock {
 }
 
 // ---------------------------------------------------------------------------
-// Garante
-// ---------------------------------------------------------------------------
-
-export interface GaranteBlock {
-  blockType: 'garante'
-  id?: string | number | null
-  blockName?: string | null
-  eyebrow?: string | null
-  title: string
-  text?: string | null
-  video?: (number | null) | Media
-  poster?: (number | null) | Media
-  features?:
-    | {
-        title: string
-        description: string
-        id?: string | null
-      }[]
-    | null
-  cta?: {
-    label?: string | null
-    href?: string | null
-  }
-  /** Chip de vidro "1%" da banda com vídeo. */
-  priceChip?: {
-    value?: string | null
-    label?: string | null
-  }
-  note?: string | null
-  /** Só sem `video`/`poster`. Porcentagem tipográfica gigante da variante split. */
-  pct?: {
-    value?: string | null
-    label?: string | null
-  }
-}
-
-// ---------------------------------------------------------------------------
 // Cities
 // ---------------------------------------------------------------------------
 
@@ -844,11 +807,30 @@ export interface FormEmbedBlock {
   blockType: 'formEmbed'
   id?: string | number | null
   blockName?: string | null
-  formType: 'contato' | 'proposta'
-  eyebrow?: string | null
+  formType: 'contato'
   title?: string | null
   titleAccent?: string | null
   text?: string | null
+}
+
+// ---------------------------------------------------------------------------
+// PropostaAbertura
+// ---------------------------------------------------------------------------
+
+export interface PropostaAberturaBlock {
+  blockType: 'propostaAbertura'
+  id?: string | number | null
+  blockName?: string | null
+  imagem: Media
+  title: string
+  titleAccent: string
+  text: string
+  whatsapp: { label: string; href: string }
+  phone: { label: string; href: string }
+  formTitle: string
+  formText: string
+  passosTitle: string
+  passosAccent: string
 }
 
 // ---------------------------------------------------------------------------
@@ -858,7 +840,6 @@ export interface FormEmbedBlock {
 /**
  * Faixa full-bleed de captação (argumento à esquerda, formulário em card de
  * vidro à direita) — a composição das landings de cidade trazida pra home.
- * Diferente de `formEmbed`, que é o card centralizado da `/proposta`.
  */
 export interface PropostaBandBlock {
   blockType: 'propostaBand'
@@ -909,20 +890,6 @@ export interface PropostaBandBlock {
 }
 
 // ---------------------------------------------------------------------------
-// PriceMoment
-// ---------------------------------------------------------------------------
-
-export interface PriceMomentBlock {
-  blockType: 'priceMoment'
-  id?: string | number | null
-  blockName?: string | null
-  /** Número gigante em gradiente (`.huge`), ex.: "1%". */
-  value: string
-  sub?: string | null
-  fine?: string | null
-}
-
-// ---------------------------------------------------------------------------
 // Compare
 // ---------------------------------------------------------------------------
 
@@ -945,20 +912,6 @@ export interface CompareBlock {
       id?: string | null
     }[]
   }
-}
-
-// ---------------------------------------------------------------------------
-// PartnerSplit
-// ---------------------------------------------------------------------------
-
-export interface PartnerSplitBlock {
-  blockType: 'partnerSplit'
-  id?: string | number | null
-  blockName?: string | null
-  title: string
-  text: string
-  /** Trecho de `text` a destacar em `<strong>` navy-500, ex.: "G5 Partners". */
-  highlight?: string | null
 }
 
 // ---------------------------------------------------------------------------
@@ -1066,38 +1019,6 @@ export interface SelfServeBlock {
         id?: string | null
       }[]
     | null
-}
-
-// ---------------------------------------------------------------------------
-// TrustPanel
-// ---------------------------------------------------------------------------
-
-export interface TrustPanelBlock {
-  blockType: 'trustPanel'
-  id?: string | number | null
-  blockName?: string | null
-  /** Fundo do cartão de estatísticas (`.hero-card`), escurecido por um overlay. */
-  photo?: (number | null) | Media
-  /** Os 4 números do `.trust-stats`. Fixos, sem animação de contador. */
-  stats?:
-    | {
-        value: string
-        label: string
-        id?: string | null
-      }[]
-    | null
-  /** Citação sobre o Semog Garante (`.trust-quote`). */
-  quote: string
-  /** Trecho final de `quote` a destacar (`.trust-quote em`, cor sólida, sem itálico). */
-  quoteAccent?: string | null
-  quoteText: string
-  whatsappTitle: string
-  /** Texto antes do número, ex.: "Chame no WhatsApp:" */
-  whatsappText?: string | null
-  /** Dígitos puros, usado no link `https://wa.me/<whatsapp>`. */
-  whatsapp: string
-  /** Telefone formatado, ex.: "(81) 9 9999-9999". */
-  whatsappDisplay: string
 }
 
 // ---------------------------------------------------------------------------
@@ -1282,7 +1203,6 @@ export type Block =
   | SolutionSplitBlock
   | ProdutosGridBlock
   | FeatureGridBlock
-  | GaranteBlock
   | CitiesBlock
   | HumanQuoteBlock
   | PrestacaoBlock
@@ -1302,16 +1222,14 @@ export type Block =
   | BenefitsBlock
   | ContactInfoBlock
   | FormEmbedBlock
+  | PropostaAberturaBlock
   | PropostaBandBlock
-  | PriceMomentBlock
   | CompareBlock
-  | PartnerSplitBlock
   | DevQuoteBlock
   | ProcessoTimelineBlock
   | BairrosBlock
   | QuickLinksBlock
   | SelfServeBlock
-  | TrustPanelBlock
   | LegalHeroBlock
   | ReconhecimentoBlock
   | SemogOneBlock

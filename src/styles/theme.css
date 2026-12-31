@@ -10194,3 +10194,52 @@ body:has(.cid-fim) .foot-cta {
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
   }
 }
+/* Proposta */
+.prop-pag .cid-abre {
+  align-items: start;
+  padding-bottom: clamp(7rem, 11vw, 10rem);
+}
+.prop-pag .cid-abre-grade {
+  align-items: start;
+}
+.prop-pag .cid-abre h1 {
+  max-width: 10ch;
+}
+.prop-pag .cid-fundo {
+  bottom: auto;
+  height: min(100%, 62rem);
+}
+.prop-form form > .grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.prop-pag .cid-troca {
+  padding-bottom: clamp(3rem, 5vw, 4rem);
+}
+.prop-pag .cid-troca .pf-creditos {
+  margin-top: clamp(3rem, 6vw, 5rem);
+  color: #c3cde6;
+}
+/* A página já é o convite que o rodapé repetiria. */
+body:has(.prop-pag) .foot-cta {
+  display: none;
+}
+@media (min-width: 640px) {
+  .prop-form form > .grid:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1000px) {
+  .prop-pag .cid-abre-grade {
+    grid-template-columns: 1fr minmax(0, 36rem);
+  }
+  .prop-diz {
+    position: sticky;
+    top: 8rem;
+    padding-top: clamp(1rem, 9vh, 6rem);
+  }
+}
+@media (max-width: 999px) {
+  .prop-pag .cid-fundo {
+    height: 40rem;
+  }
+}
