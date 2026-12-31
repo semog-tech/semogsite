@@ -20,8 +20,10 @@ export function ServicoPrecoBlock({ title, titleAccent, text, cta, listTitle, it
             {cta.label}
           </Button>
         </div>
-        <fieldset>
-          <legend>{listTitle}</legend>
+        {/* Sem <fieldset>/<legend>: o Safari desenha a legenda fora da caixa. */}
+        {/* biome-ignore lint/a11y/useSemanticElements: ver o comentário acima */}
+        <div role="group" aria-labelledby="srv-lista-titulo" className="srv-lista">
+          <h3 id="srv-lista-titulo">{listTitle}</h3>
           {items.map((item) => (
             <label key={item}>
               <input
@@ -37,9 +39,9 @@ export function ServicoPrecoBlock({ title, titleAccent, text, cta, listTitle, it
             </label>
           ))}
           <p aria-live="polite">
-            {marcadas.length > 0 && `${marcadas.length} de ${items.length} respondidas`}
+            {marcadas.length} de {items.length} respondidas
           </p>
-        </fieldset>
+        </div>
       </Container>
     </section>
   )
