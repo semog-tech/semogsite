@@ -4073,14 +4073,15 @@ body:has(.proposta-final) .manifesto .big em {
 }
 .jan-passagem {
   position: absolute;
-  inset: auto 0 0;
+  /* 4px por baixo da próxima seção: é a SOBRA de `Janelas.tsx`. */
+  inset: auto 0 -4px;
   width: 100%;
-  height: clamp(200px, 26vw, 400px);
+  height: calc(clamp(200px, 26vw, 400px) + 4px);
   pointer-events: none;
 }
 .rec-foto {
   padding-bottom: calc(clamp(200px, 26vw, 400px) + 3rem);
-  background: linear-gradient(180deg, var(--color-navy-950) 0%, var(--color-navy-700) 38%, #2a3f96 66%, #5895bd 86%, #add5eb 100%);
+  background: #add5eb linear-gradient(180deg, var(--color-navy-950) 0%, var(--color-navy-700) 38%, #2a3f96 66%, #5895bd 86%, #add5eb 100%) no-repeat;
 }
 .rec-foto .text-fg-2 {
   color: #cdd5ea;

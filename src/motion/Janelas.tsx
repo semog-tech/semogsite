@@ -4,6 +4,13 @@ import { useEffect, useRef } from 'react'
 /** Proporção da janela no guia de marca: 10 × 25, com vão de 4,47 × 5,1. */
 const PROPORCAO = { alto: 2.5, vaoX: 0.447, vaoY: 0.51 }
 
+/**
+ * Quanto a malha entra por baixo da próxima seção (`bottom` de `.jan-passagem`).
+ * Terminando rente, a altura fracionada deixava um fio do degradê entre as
+ * janelas e o fundo claro.
+ */
+const SOBRA = 4
+
 /** Sorteio fixo por posição: a mesma janela tem sempre a mesma sorte. */
 function sorte(coluna: number, linha: number): number {
   const n = Math.sin(coluna * 127.1 + linha * 311.7) * 43758.5453
@@ -49,7 +56,8 @@ export function Janelas({ cor, className }: { cor: string; className?: string })
       const alto = largo * PROPORCAO.alto
       const passoY = alto + largo * PROPORCAO.vaoY
       const colunas = Math.ceil(caixa.width / passoX)
-      const linhas = Math.ceil(caixa.height / passoY)
+      const base = caixa.height - SOBRA
+      const linhas = Math.ceil(base / passoY)
       const avanco = calmo
         ? 1
         : Math.min(
@@ -60,13 +68,13 @@ export function Janelas({ cor, className }: { cor: string; className?: string })
       for (let c = 0; c < colunas; c++) {
         for (let l = 0; l < linhas; l++) {
           const s = sorte(c, l)
-          // Conta de baixo para cima: a última linha encosta na próxima seção.
-          const y = caixa.height - (l + 1) * passoY + (passoY - alto)
+          // Conta de baixo para cima: a última linha entra por baixo da próxima seção.
+          const y = base - (l + 1) * passoY + (passoY - alto)
           const cobre = (1 - (l + 0.4) / linhas) ** 1.5 * 1.15
           const luz = Math.min(1, Math.max(0, (cobre * avanco - s * 0.98) / 0.1))
           if (luz <= 0.01) continue
           ctx.globalAlpha = luz
-          ctx.fillRect(c * passoX, y, largo, alto)
+          ctx.fillRect(c * passoX, y, largo, l === 0 ? alto + SOBRA : alto)
         }
       }
     }
